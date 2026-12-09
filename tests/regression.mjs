@@ -1,0 +1,307 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const htmlPath = path.resolve(__dirname, '../dist/cad_planning.html');
+const html = fs.readFileSync(htmlPath, 'utf-8');
+
+const startIdx = html.lastIndexOf('<script>');
+const endIdx = html.lastIndexOf('</script>');
+assert.ok(startIdx !== -1 && endIdx > startIdx, 'Failed to locate main <script> block in dist/cad_planning.html');
+const scriptCode = html.slice(startIdx + '<script>'.length, endIdx);
+
+// Minimal DOM & Browser shim for headless Node VM execution
+const storage = new Map();
+function makeEl(id = '') {
+  return {
+    id,
+    value: '',
+    checked: false,
+    innerHTML: '',
+    textContent: '',
+    style: {},
+    dataset: {},
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    addEventListener() {},
+    removeEventListener() {},
+    querySelector() { return makeEl(); },
+    querySelectorAll() { return []; },
+    appendChild() {},
+    remove() {},
+    setAttribute() {},
+    getAttribute() { return null; },
+    getBoundingClientRect() { return { left: 0, top: 0, width: 600, height: 200 }; },
+  };
+}
+const elCache = new Map();
+const doc = {
+  getElementById(id) {
+    if (!elCache.has(id)) elCache.set(id, makeEl(id));
+    return elCache.get(id);
+  },
+  querySelector() { return makeEl(); },
+  querySelectorAll() { return []; },
+  createElement(tag) { return makeEl(tag); },
+  addEventListener() {},
+  body: makeEl('body'),
+};
+
+const ctx = {
+  console,
+  Math,
+  Date,
+  JSON,
+  Array,
+  Object,
+  Number,
+  String,
+  Boolean,
+  RegExp,
+  Map,
+  Set,
+  Error,
+  parseInt,
+  parseFloat,
+  isNaN,
+  isFinite,
+  encodeURIComponent,
+  decodeURIComponent,
+  btoa: (s) => Buffer.from(s, 'utf-8').toString('base64'),
+  atob: (s) => Buffer.from(s, 'base64').toString('utf-8'),
+  setTimeout: () => 0,
+  clearTimeout: () => {},
+  requestAnimationFrame: () => 0,
+  document: doc,
+  localStorage: {
+    getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+    setItem: (k, v) => storage.set(k, String(v)),
+    removeItem: (k) => storage.delete(k),
+  },
+  navigator: { clipboard: { writeText: async () => {} } },
+  fetch: async () => { throw new Error('Network disabled in regression tests'); },
+  alert: () => {},
+  confirm: () => true,
+};
+ctx.window = ctx;
+ctx.globalThis = ctx;
+
+vm.createContext(ctx);
+vm.runInContext(scriptCode, ctx, { filename: 'cad_planning.js' });
+
+// 1. Built-in SelfTest
+const selfTest = ctx.window.runSelfTest();
+assert.equal(selfTest.pass, true, `runSelfTest failed: ${JSON.stringify(selfTest.failed)}`);
+assert.equal(selfTest.catalogTotal, 136, 'Expected 136 catalog workouts');
+assert.equal(selfTest.dslErrors, 0, 'Expected 0 DSL errors');
+assert.equal(selfTest.hangulLeft, 0, 'Expected 0 Hangul characters left');
+console.log('✓ [1/6] window.runSelfTest passed (136 workouts, 0 DSL errors, 0 Hangul)');
+
+// 2. Real 30-combo Scheduling Matrix (2-7 trainDays x 4/8/12/16/24 weeks) — fixes C0
+const matrixCheck = vm.runInContext(`(() => {
+  const backup = JSON.parse(JSON.stringify(STATE));
+  const failures = [];
+  const schedules = {
+    2: { trainDays: [1, 5], longDays: [5] },
+    3: { trainDays: [1, 3, 5], longDays: [5] },
+    4: { trainDays: [0, 2, 4, 5], longDays: [5] },
+    5: { trainDays: [0, 1, 3, 4, 5], longDays: [5] },
+    6: { trainDays: [0, 1, 2, 3, 4, 5], longDays: [5] },
+    7: { trainDays: [0, 1, 2, 3, 4, 5, 6], longDays: [5] }
+  };
+  const daysList = [2, 3, 4, 5, 6, 7];
+  const weeksList = [4, 8, 12, 16, 24];
+  try {
+    for (const dpw of daysList) {
+      for (const wks of weeksList) {
+        STATE = defaultState();
+        STATE.planConfig.trainDays = [...schedules[dpw].trainDays];
+        STATE.planConfig.longDays = [...schedules[dpw].longDays];
+        STATE.planConfig.weeks = wks;
+        generateFullPlan(false);
+        const inv = auditPlanInvariants(STATE.plan, STATE.planConfig);
+        if (inv.passed !== inv.total) {
+          failures.push({ dpw, wks, failed: inv.items.filter(x => !x.ok).map(x => x.id) });
+        }
+      }
+    }
+  } finally {
+    STATE = backup;
+  }
+  return { total: daysList.length * weeksList.length, failures };
+})()`, ctx);
+assert.equal(matrixCheck.failures.length, 0, `Matrix failures: ${JSON.stringify(matrixCheck.failures)}`);
+console.log(`✓ [2/6] Real scheduling matrix passed (${matrixCheck.total}/${matrixCheck.total} combos, 12/12 invariants each)`);
+
+// 3. Archery A-TSS Engine Sanity & Monotonicity Checks
+const archeryCheck = vm.runInContext(`(() => {
+  const rLight = calcArcheryLoad({ bow: 'recurve', DW: 34, N: 60, T: 45, RPE: 5 });
+  const rHeavy = calcArcheryLoad({ bow: 'recurve', DW: 40, N: 180, T: 120, RPE: 8 });
+  const cMid   = calcArcheryLoad({ bow: 'compound', DW: 50, N: 108, T: 60, RPE: 6 });
+  const zero   = calcArcheryLoad({ bow: 'recurve', DW: 34, N: 0, T: 0 });
+  return { rLight: rLight.atss, rHeavy: rHeavy.atss, cMid: cMid.atss, zero: zero.atss };
+})()`, ctx);
+assert.equal(archeryCheck.zero, 0, 'Zero archery session should yield 0 A-TSS');
+assert.ok(archeryCheck.rLight > 0 && archeryCheck.rHeavy > archeryCheck.rLight, `Unexpected archery A-TSS scaling: ${JSON.stringify(archeryCheck)}`);
+assert.ok(archeryCheck.cMid > 0, `Expected positive compound A-TSS, got ${archeryCheck.cMid}`);
+console.log(`✓ [3/6] Archery A-TSS engine passed (light=${archeryCheck.rLight}, compound=${archeryCheck.cMid}, heavy=${archeryCheck.rHeavy})`);
+
+// 4. R1-R4 Remote Plan Continuation, Duplicate-W1 Regression & activeWeek Alignment
+const contCheck = vm.runInContext(`(() => {
+  const backup = JSON.parse(JSON.stringify(STATE));
+  try {
+    // 4A: 11/30 + 12/07 present, anchorWeekNum=1 -> must NOT duplicate W1 or force 11/30 as W1
+    STATE = defaultState();
+    STATE.remotePlannedEvents = [
+      { id: 'old1', category: 'WORKOUT', start_date_local: '2026-12-02T00:00:00', name: '上周旧课', icu_training_load: 50, moving_time: 3600 },
+      { id: 'cur1', category: 'WORKOUT', start_date_local: '2026-12-08T00:00:00', name: '[CAD W1/12] Z2 基础有氧 60m', icu_training_load: 48, moving_time: 3600 },
+      { id: 'cur2', category: 'WORKOUT', start_date_local: '2026-12-10T00:00:00', name: '[CAD W1/12] 甜蜜点 2x15m', icu_training_load: 72, moving_time: 3600 },
+    ];
+    continuePlanFromRemote({ anchorWeekNum: 1, totalWeeks: 12, continueStartDate: '2026-12-14', persist: true });
+    const wNumsA = STATE.plan.weeks.map(w => w.weekNum);
+    const startsA = STATE.plan.weeks.map(w => w.startDate);
+    const activeA = getActiveWeek();
+    const persistedRaw = localStorage.getItem(STORAGE_KEY);
+
+    // 4B: anchorWeekNum=2 (12/07 only) -> W2..W12, activeWeek=3 resolves to W3(12/14)
+    STATE = defaultState();
+    STATE.remotePlannedEvents = [
+      { id: 'e1', category: 'WORKOUT', start_date_local: '2026-12-07T00:00:00', name: '[CAD W2/12] Z2 基础有氧 60m', icu_training_load: 48, moving_time: 3600 },
+      { id: 'e2', category: 'WORKOUT', start_date_local: '2026-12-09T00:00:00', name: '[CAD W2/12] 甜蜜点 2x15m', icu_training_load: 72, moving_time: 3600 },
+    ];
+    const ok = continuePlanFromRemote({ anchorWeekNum: 2, totalWeeks: 12, continueStartDate: '2026-12-14', persist: false });
+    const wLocked = STATE.plan && STATE.plan.weeks.filter(w => w.locked).length;
+    const totalW = STATE.plan && STATE.plan.weeks.length;
+    const firstWk = STATE.plan && STATE.plan.weeks[0]?.weekNum;
+    const lastWk = STATE.plan && STATE.plan.weeks[STATE.plan.weeks.length - 1]?.weekNum;
+    const activeB = getActiveWeek();
+    return {
+      ok: !!ok, wLocked, totalW, firstWk, lastWk,
+      activeBNum: activeB?.weekNum, activeBStart: activeB?.startDate,
+      wNumsA, startsA, activeANum: activeA?.weekNum, activeAStart: activeA?.startDate,
+      persistedRaw
+    };
+  } finally {
+    STATE = backup;
+  }
+})()`, ctx);
+assert.equal(contCheck.ok, true, 'continuePlanFromRemote returned falsy');
+assert.equal(contCheck.wNumsA.filter(n => n === 1).length, 1, `Duplicate W1 found: ${JSON.stringify(contCheck.wNumsA)}`);
+assert.equal(contCheck.startsA.includes('2026-11-30'), false, `11/30 should not be forced as W1: ${JSON.stringify(contCheck.startsA)}`);
+assert.equal(contCheck.startsA[0], '2026-12-07', `Expected W1 to be 2026-12-07, got ${contCheck.startsA[0]}`);
+assert.equal(contCheck.activeANum, 2, `Expected activeWeek=2, got ${contCheck.activeANum}`);
+assert.equal(contCheck.activeAStart, '2026-12-14', `Expected activeWeek start=2026-12-14, got ${contCheck.activeAStart}`);
+assert.ok(contCheck.wLocked >= 1, `Expected locked imported weeks, got ${contCheck.wLocked}`);
+assert.equal(contCheck.totalW, 11, `Expected 11 remaining weeks (W2..W12), got ${contCheck.totalW}`);
+assert.equal(contCheck.firstWk, 2, `Expected first weekNum=2, got ${contCheck.firstWk}`);
+assert.equal(contCheck.lastWk, 12, `Expected last weekNum=12, got ${contCheck.lastWk}`);
+assert.equal(contCheck.activeBNum, 3, `Expected activeWeek=3 on W2..W12 plan, got ${contCheck.activeBNum}`);
+assert.equal(contCheck.activeBStart, '2026-12-14', `Expected activeWeek=3 start=2026-12-14, got ${contCheck.activeBStart}`);
+console.log(`✓ [4/6] R1–R4 Continuation & W1/activeWeek alignment passed (no 11/30 dup W1, W${contCheck.firstWk}..W${contCheck.lastWk})`);
+
+// 5. R1 Reload Persistence (fresh VM) + R5 FTP Ramp DSL Check
+const reloadStorage = new Map([[ 'CAD_PLANNING_V21_STATE', contCheck.persistedRaw ]]);
+const ctx2 = {
+  ...ctx,
+  localStorage: {
+    getItem: (k) => (reloadStorage.has(k) ? reloadStorage.get(k) : null),
+    setItem: (k, v) => reloadStorage.set(k, String(v)),
+    removeItem: (k) => reloadStorage.delete(k),
+  }
+};
+ctx2.window = ctx2;
+ctx2.globalThis = ctx2;
+vm.createContext(ctx2);
+vm.runInContext(scriptCode, ctx2, { filename: 'cad_planning_reload.js' });
+const r1r5Check = vm.runInContext(`(() => {
+  const lockedWk = STATE.plan.weeks.find(w => w.locked);
+  const resolvedAll = lockedWk.days.filter(d => d.workoutId).every(d => !!CATALOG_BY_ID[d.workoutId]);
+  const inv = auditPlanInvariants(STATE.plan, STATE.planConfig);
+  const rampW = CATALOG_BY_ID['FTP_RAMP_L2'];
+  const rampDsl = compileIntervalsDsl(rampW, getEffectiveSegments(rampW, STATE.planConfig.filters, {}));
+  const test20W = CATALOG_BY_ID['FTP_TEST_20'];
+  const test20Dsl = compileIntervalsDsl(test20W, getEffectiveSegments(test20W, STATE.planConfig.filters, {}));
+  return {
+    resolvedAll,
+    auditPassed: inv.passed,
+    auditTotal: inv.total,
+    auditFailed: inv.items.filter(x => !x.ok).map(x => x.id),
+    rampHasFreeride: /freeride/i.test(rampDsl),
+    rampHas90Pct: /- 1m 90%/.test(rampDsl),
+    test20Has20mFreeride: /- 20m freeride/.test(test20Dsl),
+  };
+})()`, ctx2);
+assert.equal(r1r5Check.resolvedAll, true, 'R1 reload failed: REMOTE_* workout stub lost after page reload');
+assert.equal(r1r5Check.auditPassed, r1r5Check.auditTotal, `R1 reload audit failed: ${JSON.stringify(r1r5Check.auditFailed)}`);
+assert.equal(r1r5Check.rampHasFreeride, false, 'R5 failed: FTP_RAMP_L2 must NOT compile ramp steps as freeride');
+assert.equal(r1r5Check.rampHas90Pct, true, 'R5 failed: FTP_RAMP_L2 should emit exact single-point 90% step');
+assert.equal(r1r5Check.test20Has20mFreeride, true, 'R5 failed: FTP_TEST_20 must keep 20m freeride block');
+console.log('✓ [5/6] R1 reload persistence (12/12 audit) & R5 FTP_RAMP / FTP_TEST_20 DSL passed');
+
+// 6. Batch 2 Checks: C1/C2 Net CTL & C8/C9 Archery Protection Fallback + Revert
+const batch2Check = vm.runInContext(`(() => {
+  const backup = JSON.parse(JSON.stringify(STATE));
+  try {
+    // C8/C9: workout without recoveryStretch (ANA_30_30) must not claim stretch, and unchecking must revert
+    STATE = defaultState();
+    generateFullPlan(false);
+    const wk = STATE.plan.weeks[1]; // W2
+    wk.days[1] = { dayIdx: 1, date: wk.days[1].date, role: 'HI', workoutId: 'ANA_30_30', mod: { stretchBand: 5, repDelta: 0, z2DeltaMin: 0 }, skipped: false };
+    STATE.weeklyCrossByWeek[wk.weekNum] = [{ id: 'a1', dayIdx: 0, name: '射箭', T: 120, N: 180, bow: 'recurve', DW: 40, RPE: 8, atss: 95, nativeLoad: 20, stackedTss: 95, checked: true }];
+    const p1 = applyArcheryNextDayProtection(wk, 0);
+    const modAfter = JSON.parse(JSON.stringify(wk.days[1].mod));
+    STATE.weeklyCrossByWeek[wk.weekNum][0].checked = false;
+    const p2 = applyArcheryNextDayProtection(wk, 0);
+    const modReverted = JSON.parse(JSON.stringify(wk.days[1].mod));
+
+    // C1/C2: maintain vs build Net CTL separation with synthetic wellness
+    const simNet = (mode) => {
+      STATE = defaultState();
+      STATE.wellness = [{ id: localDateStr(new Date()), ctl: 50, atl: 50 }];
+      STATE.planConfig.goalMode = mode;
+      STATE.planConfig.weeks = 12;
+      generateFullPlan(false);
+      let c = 50;
+      for (const w of STATE.plan.weeks) {
+        const wt = getWeekSummary(w, STATE.planConfig.filters).sumTss;
+        for (let k = 0; k < 7; k++) c += (wt / 7 - c) / 42;
+      }
+      const inv = auditPlanInvariants(STATE.plan, STATE.planConfig);
+      return { net: +(c - 50).toFixed(2), passed: inv.passed, total: inv.total, floorNote: STATE.plan.floorNote };
+    };
+    const mRes = simNet('maintain');
+    const bRes = simNet('build');
+
+    // Future gap continuation: locked 2026-12-07 + new start 2027-01-04 -> no 12/14..12/28 weeks, activeWeek opens on 2027-01-04
+    STATE = defaultState();
+    STATE.remotePlannedEvents = [
+      { id: 'c1', category: 'WORKOUT', start_date_local: '2026-12-08T00:00:00', name: '[CAD W1/12] Z2 60m', icu_training_load: 48, moving_time: 3600 },
+    ];
+    continuePlanFromRemote({ anchorWeekNum: 1, totalWeeks: 12, continueStartDate: '2026-12-14', persist: false });
+    const lkWks = STATE.plan.weeks.filter(w => w.locked);
+    continuePlanFromRemote({ anchorWeekNum: 1, totalWeeks: 12, continueStartDate: '2027-01-04', keepLockedWeeks: lkWks, persist: false });
+    const gapStarts = STATE.plan.weeks.map(w => w.startDate);
+    const gapActive = getActiveWeek();
+    const gapInv = auditPlanInvariants(STATE.plan, STATE.planConfig);
+
+    return { p1Mode: p1.mode, p1Triggered: p1.triggered, modAfter, modReverted, p2Triggered: p2.triggered, mRes, bRes, gapStarts, gapActiveStart: gapActive?.startDate, gapInvOk: gapInv.passed === gapInv.total };
+  } finally {
+    STATE = backup;
+  }
+})()`, ctx);
+assert.equal(batch2Check.p1Triggered, true, 'C8/C9: expected archery protection to trigger');
+assert.notEqual(batch2Check.p1Mode, 'stretch', 'C9: ANA_30_30 has no recoveryStretch and must not claim stretch mode');
+assert.equal(batch2Check.modReverted.repDelta, 0, 'C8: unchecking archery must revert next-day repDelta');
+assert.equal(batch2Check.modReverted.stretchBand, 5, 'C8: unchecking archery must revert next-day stretchBand');
+assert.equal(batch2Check.mRes.passed, batch2Check.mRes.total, 'C1/C2: maintain 12w plan should pass 12/12 audit');
+assert.equal(batch2Check.bRes.passed, batch2Check.bRes.total, 'C1/C2: build 12w plan should pass 12/12 audit');
+assert.ok(batch2Check.bRes.net > batch2Check.mRes.net, `C1: build net CTL (${batch2Check.bRes.net}) should exceed maintain (${batch2Check.mRes.net})`);
+assert.equal(batch2Check.gapStarts.includes('2026-12-14'), false, `Gap weeks should stay empty: ${JSON.stringify(batch2Check.gapStarts)}`);
+assert.equal(batch2Check.gapStarts.includes('2026-12-21'), false, `Gap weeks should stay empty: ${JSON.stringify(batch2Check.gapStarts)}`);
+assert.equal(batch2Check.gapActiveStart, '2027-01-04', `Expected activeWeek to open on 2027-01-04, got ${batch2Check.gapActiveStart}`);
+assert.equal(batch2Check.gapInvOk, true, 'Future-gap continuation plan should pass 12/12 audit');
+console.log(`✓ [6/6] Batch 2 & future-gap passed (archery mode=${batch2Check.p1Mode} & revert ok; Net CTL maintain=${batch2Check.mRes.net}, build=${batch2Check.bRes.net}; 2027-01 gap ok)`);
+
+console.log('\nALL REGRESSION CHECKS PASSED.');

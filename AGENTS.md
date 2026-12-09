@@ -1,0 +1,71 @@
+# CAD Planning (v16.0) — Antigravity 架构交接书与开发规则
+
+本项目是 **CAD Planning（当前版本 v16.0）**：单文件、零后端、纯前端的骑行 + 射箭自适应训练规划系统，直连 Intervals.icu API，面向 Garmin Edge + Tacx NEO 2T 室内外骑行与反曲/复合弓射箭跨项负荷管理。
+
+## 一、五条开发铁律（修改前必读）
+
+1. **唯一源码真相**：所有 HTML/CSS/JS 改动必须在 `src/build_cad_app.py` 完成，严禁直接手改 `dist/cad_planning.html`。修改后运行 `python3 src/build_cad_app.py` 重新编译。
+2. **保持单文件零后端**：禁止引入需要打包器（Webpack/Vite）或后端服务器的运行时依赖；Chart.js 等外部 CDN 必须保留 `chartReady` 离线降级保护，确保断网或本地 `file://` 双击可正常打开。
+3. **保护核心数据契约**：
+   - `WORKOUT_CATALOG` 必须保持 136 堂课（133 Riduck + 3 户外课，常规池上限 132），0 DSL 错误，0 韩文残留。
+   - `auditPlanInvariants()` 的 12 项独立审计 ID 不可随意删减或弱化。
+   - 云端同步命名与 ID 契约不可破坏：`[CAD Wx/Y] 课程名` 与 `external_id = cad_plan_{id}_w{X}of{Y}_{date}`。
+4. **尊重硬件与训练边界**：
+   - Intervals.icu 推送默认采用 **±3% 且总宽度 ≤15W** 的对称功率区间（`Math.floor(7.5/ftp*100)` 封顶），并保留 `singlePointPower` 单点开关；`FTP_RAMP_*` 台阶输出精确单点 `%`，`FTP_TEST_20` 主段保持 `freeride`，短 `SPRINT` 固定单点功率（已验证适配 Garmin Edge + Tacx NEO 2T ERG）。
+   - 课程库中 91/136 堂为原生自由踏频课（45 堂带目标踏频），`#set-auto-cadence` 自动补踏频默认关闭，不可强制改写原库踏频意图。
+   - 绝不向用户隐藏关键调整（所有高影响修改走 M8 非静默提案确认，禁止静默覆盖已同步课表）。
+5. **每次改动必跑回归**：每次修改并编译后，必须执行 `node tests/regression.mjs` 全部通过方可交付。
+
+## 二、构建与验收命令
+
+```bash
+python3 src/build_cad_app.py   # 编译 src/build_cad_app.py + data/riduck_workout_catalog.json -> dist/cad_planning.html
+node tests/regression.mjs      # 运行自检 + 30组排课矩阵 + 射箭A-TSS验收 + R1~R4云端续写测试
+```
+
+## 三、v10–v15 核心能力总览（补充早期白皮书）
+
+### 1. 生理准备度、防过载与执行度引擎（M1–M5, M8, M9）
+- **M1 准备度模型**：中位数 HRV/RHR + SD 偏离评估，基线计算排除近 4 天并引入 `steps` 信号。
+- **M2 四重负荷护栏**：G1 单调性（Monotony）、G2 48h 内 Z5+ ≤ 25m、G3 Treff 极化指数（PI）、G4 ACWR（覆盖 W1–W2 与排课联动）。
+- **M3 Pmax 能力封顶**：`applyPmaxCapacityCap` 仅向下封顶短冲刺目标，不盲目拔高。
+- **M4 执行度评分**：`computeExecutionScore`（0–100 TiZ），v15 起采用云端优先回读链：`paired_activity_id → remote date → local plan`。
+- **M5 12 项独立审计**：`auditPlanInvariants` 校验高强 48h 间距、周负荷上限、`<50%` 欠交付、非训练日留空、单日时长帽、课程 ID 有效性、轻松槽无高强渗透、周高强上限、减量周低于前周、周预测 ACWR ≤1.50（跳过稀疏锁定周）及无空周；`window.runSelfTest()` 另校验周 TSS/h ≤ 65、3:1 减量比与赛前 Taper（`APP_OPENER_RACE`）。
+- **M8 非静默调整提案**：涵盖欠练/高疲劳/优先级裁剪（`#btn-adj-prio-trim`）及云端漂移提案（`remote_sync_drift`）。
+- **M9 能力地板衰减**：`computeCapacityFloorFtp` 基于 90d PDC 计算能力地板。
+
+### 2. 排课器与日历推送契约（v11–v14）
+- **CTL 周响应反演**：`CTL_INV_K ≈ 6.52`，维持期支持 `ctl_floor`，三层 Net CTL 补齐 + 双向 Net CTL 向下裁剪（12 周目标 `maintain 0 / build +4 / breakthrough +7`）。
+- **节假日与第三方保护**：遵循 Intervals.icu 独占 `end_date_local`（`cur < eDt`）；推送时自动跳过已完成骑行、节假日和第三方非 CAD 课表，支持可选 0-TSS 节假日 NOTE 占位。
+- **中途周与补给**：正确处理 `d.past` / `wk.partial`；≥90 分钟课程自动提示 60–90 g/h 碳水补给卡片。
+- **SVG 交互预览**：课程功率图支持悬停提示 `#svg-seg-tooltip`。
+
+### 3. 射箭负荷测算模块（A-TSS，v13–v14）
+- 详见 `docs/射箭负荷测算模块_设计说明_v1.md`。
+- 核心函数：`calcArcheryLoad`、`migrateArcheryItem`、`applyArcheryNextDayProtection`。
+- 四分量模型（箭数/磅数/距离强度/持弓疲劳）按 0.30 CTL（由 `#arch-count-ctl` 勾选开关控制，默认开启）与 0.60 ATL 融入 `computeProductiveState()`，并在高负荷射箭次日触发保护。
+
+### 4. 云端课表镜像、对账与延续排课（R1–R4，v15）
+- **R1 云端镜像**：同步时并行拉取 `-28d ~ +28d` 的 `WORKOUT` 事件至 `STATE.remotePlannedEvents`。
+- **R2 标题与 ID 标记**：推送课表带 `[CAD Wx/Y]` 前缀与 `external_id`，回读时自动识别当前周序号与总周期。
+- **R3 非静默漂移检测**：当 Intervals.icu 当周课表与本地不一致时，弹出 `remote_sync_drift` 提案，不静默覆写。
+- **R4 延续排课与 v16 加固**：`openContinueFromRemoteModal` + `continuePlanFromRemote`：
+  - 按真实日历周差对齐锚定周（自动排除 `<W1` 历史旧周与重叠周），`REMOTE_*` 临时课表持久化至 `STATE.remoteWorkoutStubs`；
+  - 统一 `getActiveWeek()` / `getWeekByNum()` 解耦 `weekNum` 与数组下标，周日滚动刷新保留 `cycleStartDate`；
+  - 推送采用「先 POST 并校验全部返回 `id`，再清理旧 `cad_plan_` 未配对事件」零丢课机制；
+  - 支持 JSON 档案导出与导入恢复（自动保留现有 API Key）、离线 CSS 兜底、强正则 `validateDsl` 语法校验。
+
+## 四、关键函数索引（位于 `src/build_cad_app.py`）
+
+- `calcArcheryLoad(o)`：射箭 A-TSS 四分量计算
+- `computeProductiveState()`：CTL/ATL/TSB + 射箭负荷融合
+- `generateFullPlan()`：长期周期计划生成主入口
+- `continuePlanFromRemote(...)`：基于云端课表的延续排课引擎
+- `computeExecutionScore(act, plan, remoteEvents)`：云端优先执行度评分
+- `auditPlanInvariants(plan, cfg)`：12 项独立计划不变量审计
+- `window.runSelfTest()`：内置全库与核心不变量自检
+
+## 五、隐私与安全边界
+
+- 切勿在源码、测试脚本或 Git 提交中硬编码任何 Intervals.icu `athleteId` 或 `API_KEY`。
+- 如需离线调试真实数据，请将导出的 JSON 放在 `.gitignore` 忽略的路径（如 `fixtures/private/`）下。

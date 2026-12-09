@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三款开源骑行排课项目深度拆解与 CAD Planning 融合方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Utilitarian Deep Research · Answer-first compact hero · Verdict → Matrix → 3 Repo Teardowns → Architecture Flow → Rejections → 2 Modification Plans → Sources · Inter + Noto Sans SC + JetBrains Mono · Crisp White (#FFFFFF) + Deep Teal (#0F766E) & Cobalt (#1D4ED8) · 0px radius · Emphasis: 3-column quantitative KPI strip · Signature element: Full-bleed modification plan band · Charts: Impact-vs-Effort scatter SVG + 3-layer pipeline SVG */
+:root {
+  --paper: #FFFFFF;
+  --band: #F1F5F9;
+  --ink: #0F172A;
+  --ink2: #334155;
+  --mute: #475569;
+  --hair: #CBD5E1;
+  --accent: #0F766E;
+  --accent-text: #115E59;
+  --accent-2: #1D4ED8;
+  --accent-2-text: #1E40AF;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.68;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.page {
+  padding: 64px clamp(24px, 9.5vw, 112px) 92px;
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.span-12 { grid-column: 1 / -1; }
+.span-8 { grid-column: span 8; }
+.span-7 { grid-column: span 7; }
+.span-5 { grid-column: span 5; }
+.span-4 { grid-column: span 4; }
+
+.measure { max-width: 68ch; }
+
+/* Hero */
+h1 {
+  margin: 0 0 18px;
+  font-size: clamp(34px, 4.2vw, 50px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.deck {
+  margin: 0 0 28px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink2);
+  max-width: 66ch;
+}
+
+.verdict-line {
+  margin: 0 0 36px;
+  padding: 18px 0 18px 20px;
+  border-left: 3px solid var(--accent);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--ink);
+  max-width: 68ch;
+}
+
+.verdict-line strong { color: var(--accent-text); }
+
+/* Emphasis KPI Strip (Open Canvas, Hairline Top) */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  padding: 24px 0 12px;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.kpi-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(32px, 3.6vw, 44px);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--accent-text);
+  margin: 0 0 6px;
+  white-space: nowrap;
+}
+
+.kpi-label {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin: 0;
+}
+
+/* Sections */
+.sec {
+  margin-top: 66px;
+  padding-top: 28px;
+  border-top: 1px solid var(--hair);
+}
+
+.sec-tight {
+  margin-top: 56px;
+}
+
+h2 {
+  margin: 0 0 18px;
+  font-size: clamp(24px, 2.5vw, 31px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+h3 {
+  margin: 26px 0 10px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 15px;
+  font-size: 16px;
+  color: var(--ink2);
+}
+
+p strong { color: var(--ink); }
+
+a {
+  color: var(--accent-2-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover { color: var(--accent-text); }
+
+.mono-val {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* Open Lists */
+ul.clean-list {
+  margin: 12px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+ul.clean-list li {
+  position: relative;
+  padding: 0 0 10px 18px;
+  font-size: 15.5px;
+  color: var(--ink2);
+}
+
+ul.clean-list li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+/* Open Tables (max 3, no zebra, nowrap on numbers) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 20px 0 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+thead th {
+  font-family: "JetBrains Mono", "Noto Sans SC", monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 12px 10px 0;
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.tag-high { color: var(--accent-text); font-weight: 600; }
+.tag-mid { color: var(--accent-2-text); font-weight: 600; }
+.tag-skip { color: var(--mute); }
+
+/* Figures & Inline SVG */
+figure {
+  margin: 28px 0 12px;
+  padding: 0;
+}
+
+.fig-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+/* Open 3-Column Strip for Repo Deep-Dive */
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 20px;
+}
+
+.col-item {
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
+}
+
+.col-item.teal { border-top-color: var(--accent); }
+.col-item.cobalt { border-top-color: var(--accent-2); }
+
+.col-meta {
+  font-family: "JetBrains Mono", "Noto Sans SC", monospace;
+  font-size: 12.5px;
+  color: var(--mute);
+  margin: 0 0 10px;
+}
+
+/* Full-Bleed Band (Signature Element, max 1) */
+.full-band {
+  margin: 68px calc(-1 * clamp(24px, 9.5vw, 112px)) 0;
+  padding: 56px clamp(24px, 9.5vw, 112px);
+  background: var(--band);
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.plan-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px;
+  margin-top: 24px;
+}
+
+.plan-col {
+  padding-top: 18px;
+  border-top: 2px solid var(--ink);
+}
+
+.plan-col.recommended { border-top-color: var(--accent); }
+
+.plan-col h3 { margin-top: 0; }
+
+/* Pull Quote */
+blockquote.pull {
+  margin: 56px 0 0;
+  padding: 20px 0 20px 24px;
+  border-left: 3px solid var(--accent-2);
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 48ch;
+}
+
+/* Sources */
+ol.sources {
+  margin: 14px 0 0;
+  padding-left: 22px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink2);
+}
+
+ol.sources li { margin-bottom: 6px; }
+
+@media (max-width: 900px) {
+  .span-8, .span-7, .span-5, .span-4 { grid-column: 1 / -1; }
+  .kpi-strip, .three-col, .plan-split { grid-template-columns: 1fr; gap: 24px; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header>
+    <h1>拆解三款开源骑行排课系统：九项可直接融入 CAD Planning 的核心算法</h1>
+    <p class="deck">基于 2026 年 12 月 3 日拉取的实时源码，全面评估 <a href="https://github.com/platypus45/domestique" target="_blank" rel="noopener noreferrer">platypus45/domestique</a>、<a href="https://github.com/zamiang/workout-planner" target="_blank" rel="noopener noreferrer">zamiang/workout-planner</a> 与 <a href="https://github.com/dacronje-quant/Apex-Velo-Lab" target="_blank" rel="noopener noreferrer">dacronje-quant/Apex-Velo-Lab</a> 的排课引擎与护栏机制，筛选出零后端依赖、与 CAD 纯前端架构零冲突的升级项。</p>
+    <p class="verdict-line"><strong>核心结论：</strong><strong>Domestique</strong> 的防伤病护栏链（G1–G7）、实测短冲刺功率封顶、0–100 单课执行评分与独立不变量审计最契合 CAD 的下一阶段演进；<strong>workout-planner</strong> 的中位数抗噪准备度与周期化每日补给模型能以极低代码量补齐 CAD 的盲区；<strong>Apex-Velo-Lab</strong> 仅建议吸收“骑行后调整提案不静默改写”和“亚极限能力底线 FTP 参考”，其余全栈硬件与 LLM 聊天模块不建议引入。</p>
+  </header>
+
+  <section class="kpi-strip" aria-label="核心评估摘要">
+    <div>
+      <p class="kpi-num">3 / 11</p>
+      <p class="kpi-label">深度拆解 3 个开源仓库共 11 份核心算法模块与科学文档，全部核对至真实代码实现。</p>
+    </div>
+    <div>
+      <p class="kpi-num">9 项</p>
+      <p class="kpi-label">筛选出可 100% 在纯前端单文件运行的增量能力（5 项核心护栏 + 4 项进阶体验模块）。</p>
+    </div>
+    <div>
+      <p class="kpi-num">0 后端</p>
+      <p class="kpi-label">全部融入项仅依赖 CAD 现有的 Intervals.icu API 与本地状态，不增加任何服务端或蓝牙硬件复杂度。</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>三个项目的底层定位差异决定了各自的借鉴边界</h2>
+    <p class="measure">虽然三个仓库都围绕周期化骑行排课展开，但它们的工程重心截然不同。在决定把哪些算法搬进 CAD Planning 之前，必须先厘清各项目赖以成立的运行环境与数据前提，避免把依赖本地 Python 数据库或蓝牙 ERG 控台的重型设计硬塞进单文件网页。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>仓库</th>
+            <th>技术栈与协议</th>
+            <th>排课引擎范式</th>
+            <th>核心独创机制</th>
+            <th>对 CAD 适配度</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://github.com/platypus45/domestique" target="_blank" rel="noopener noreferrer">platypus45/domestique</a></td>
+            <td>Python / FastAPI<br><span class="mono-val">Apache-2.0 · 73★</span></td>
+            <td>确定性规则引擎 + 4,232 课 ZWO 内容分类池（17 类）</td>
+            <td>G1–G7 每日防护护栏、Pmax 实测冲刺封顶、0–100 执行评分、12 项独立不变量校验、A/B/C 赛减量</td>
+            <td class="tag-high">极高（同构）</td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/zamiang/workout-planner" target="_blank" rel="noopener noreferrer">zamiang/workout-planner</a></td>
+            <td>TypeScript / Node 22<br><span class="mono-val">MIT · 0★</span></td>
+            <td>Intervals.icu 80/20 周滚动排课 + 力量训练协同</td>
+            <td>中位数抗噪准备度、周期化每日碳水/热量目标、精确 CTL 周响应、力量日双日门控</td>
+            <td class="tag-high">高（轻量化）</td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/dacronje-quant/Apex-Velo-Lab" target="_blank" rel="noopener noreferrer">dacronje-quant/Apex-Velo-Lab</a></td>
+            <td>Vanilla JS + SQLite<br><span class="mono-val">MIT · 22★</span></td>
+            <td>规则排课骨架 + 可选外部 LLM 教练 + 蓝牙 ERG 控台</td>
+            <td>骑行后调整提案（待确认生效）、单次能力底线 FTP 衰减模型、A/B/C 级证据防幻觉库</td>
+            <td class="tag-mid">中（局部吸收）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>逐项源码拆解：哪些机制真正补齐了 CAD 的短板</h2>
+    <p class="measure">CAD Planning 现已具备 136 节结构化课程、3:1 渐进超负荷、5×6 <code>readiness × growth</code> 二维状态机、<code>250s/470s/1350s</code> FTP 判据与交叉运动保护。对比这三个仓库的源码，以下机制精准命中了 CAD 当前尚未覆盖的生理与工程盲区。</p>
+
+    <div class="three-col">
+      <div class="col-item teal">
+        <h3>1. Domestique</h3>
+        <p class="col-meta">clean-main · 12 项不变量 · G1–G7 护栏</p>
+        <p><strong>防伤病护栏链（<a href="https://github.com/platypus45/domestique/blob/clean-main/docs/SCIENCE.md" target="_blank" rel="noopener noreferrer">docs/SCIENCE.md</a>）：</strong>在 TSS 之外叠加 G1 负荷单调性（Foster 1998）、G2 48 小时 Z5+ 累计时长 ≤ 25 分钟（Hulin 2014）、G3 Treff 极化指数防“灰区陷阱”、G4 ACWR &gt; 1.5 下周减量 15% 与 G5/G6 晨起 Hooper 4 项主观打分，首次触发即降阶。</p>
+        <p><strong>实测冲刺功率封顶（<a href="https://github.com/platypus45/domestique/blob/clean-main/src/capacity_cap.py" target="_blank" rel="noopener noreferrer">capacity_cap.py</a>）：</strong>用实测 Pmax 与 CP 构造衰减包络 <span class="mono-val">CP + (Pmax - CP)·e^(-t/26)</span>，对短冲刺段<strong>只降不升</strong>裁剪，防止高 %FTP 冲刺超出骑手真实峰值。</p>
+        <p><strong>轻量执行评分与独立不变量（<a href="https://github.com/platypus45/domestique/blob/clean-main/src/execution_score.py" target="_blank" rel="noopener noreferrer">execution_score.py</a> / <a href="https://github.com/platypus45/domestique/blob/clean-main/src/plan_invariants.py" target="_blank" rel="noopener noreferrer">plan_invariants.py</a>）：</strong>基于区间时间分布计算 0–100 执行分（甜区跨 Z3/Z4、超阈跨 Z4/Z5 不罚边界）；并用完全独立于排课器的 12 个检查函数验证最终输出的真实课表内容。</p>
+      </div>
+
+      <div class="col-item cobalt">
+        <h3>2. workout-planner</h3>
+        <p class="col-meta">main · 纯 TS 函数式模块</p>
+        <p><strong>中位数抗噪准备度（<a href="https://github.com/zamiang/workout-planner/blob/main/src/readiness.ts" target="_blank" rel="noopener noreferrer">readiness.ts</a>）：</strong>近期 3–4 天 HRV 与静息心率窗口强制取 <strong>median（中位数）</strong>，而非平均值，并计算 HRV 相对基线的标准差偏离 <code>hrvDeviationSd</code>，彻底规避单晚手表漂移导致的误降载。</p>
+        <p><strong>周期化每日补给目标（<a href="https://github.com/zamiang/workout-planner/blob/main/src/fueling.ts" target="_blank" rel="noopener noreferrer">fueling.ts</a>）：</strong>按排课器当天实际排出的课程计算单课千卡消耗 <code>sessionKcal</code>、骑行中碳水速率（g/h）与每日宏量目标——强度日/长距离日足额补给，休息日承接温和热量缺口，避免低能量可用性。</p>
+        <p><strong>精确 CTL 响应与力量间隔（<a href="https://github.com/zamiang/workout-planner/blob/main/src/blocks.ts" target="_blank" rel="noopener noreferrer">blocks.ts</a> / <a href="https://github.com/zamiang/workout-planner/blob/main/src/scheduler.ts" target="_blank" rel="noopener noreferrer">scheduler.ts</a>）：</strong>采用精确离散公式 <span class="mono-val">1 - e^(-7/42)</span> 推演周 TSS 与 CTL 变化，并明确规定两次力量训练最小间隔 2 天及“疲惫降一档”策略。</p>
+      </div>
+
+      <div class="col-item">
+        <h3>3. Apex-Velo-Lab</h3>
+        <p class="col-meta">main · 浏览器本地全栈</p>
+        <p><strong>非静默“审阅提案”闭环（<a href="https://github.com/dacronje-quant/Apex-Velo-Lab/blob/main/js/velo-block-planner.js" target="_blank" rel="noopener noreferrer">velo-block-planner.js</a>）：</strong>每次骑行后 <code>review()</code> 对比计划与实际完成度，输出具体调整提案（顺延缺席核心课 / 疲劳降载 / 连续达标微幅推进），<strong>绝不静默改写日历</strong>，必须由骑手点击确认才生效。</p>
+        <p><strong>单次能力底线与衰减模型（<a href="https://github.com/dacronje-quant/Apex-Velo-Lab/blob/main/js/velo-ftp-model.js" target="_blank" rel="noopener noreferrer">velo-ftp-model.js</a>）：</strong>用单次骑行的 <span class="mono-val">max(60m, 0.97×45m, 0.93×20m)</span> 定义能力底线 <code>Cfloor</code>，超过 14 天未刷新则按每天 0.3% 衰减；配合稳态功率-心率回归，可在不做全力测试时给出 FTP 参考区间。</p>
+        <p><strong>A/B/C 分级科学依据卡片（<a href="https://github.com/dacronje-quant/Apex-Velo-Lab/blob/main/js/velo-sport-science.js" target="_blank" rel="noopener noreferrer">velo-sport-science.js</a>）：</strong>将每条生理护栏映射为通俗解释（<code>plain</code>）与 A/B/C 证据等级，显著提升用户对降载决策的信任度。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>收益与改造成本量化评估：优先落地护栏、抗噪与执行闭环</h2>
+    <p class="measure">下表与象限图从“对 CAD 训练科学性的实际增益”和“纯前端单文件改造成本”两个维度，对筛选出的 9 项高价值能力进行了排序。最左上方区域代表高收益、低改造成本的必选项。</p>
+
+    <figure>
+      <p class="fig-title">Domestique 贡献了最高密度的排课安全护栏，workout-planner 补齐抗噪与补给</p>
+      <svg viewBox="0 0 680 410" width="100%" role="img" aria-label="9项可融入能力的收益与改造成本散点图">
+        <!-- Axes & Grid -->
+        <line x1="76" y1="340" x2="640" y2="340" stroke="#0F172A" stroke-width="1.5"/>
+        <line x1="76" y1="36" x2="76" y2="340" stroke="#0F172A" stroke-width="1.5"/>
+
+        <!-- Horizontal grid (Impact 5 to 10) -->
+        <line x1="76" y1="280" x2="640" y2="280" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="76" y1="220" x2="640" y2="220" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="76" y1="160" x2="640" y2="160" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="76" y1="100" x2="640" y2="100" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="76" y1="40" x2="640" y2="40" stroke="#CBD5E1" stroke-width="1"/>
+
+        <!-- Vertical grid (Effort 1 to 5) -->
+        <line x1="188" y1="36" x2="188" y2="340" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="300" y1="36" x2="300" y2="340" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="412" y1="36" x2="412" y2="340" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="524" y1="36" x2="524" y2="340" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- Priority Zone highlight (subtle tint) -->
+        <rect x="77" y="40" width="223" height="145" fill="#0F766E" opacity="0.06"/>
+        <text x="86" y="60" font-family="Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#115E59">优先落地区（高收益 / 低改造成本）</text>
+
+        <!-- Y-axis ticks -->
+        <text x="64" y="344" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">5</text>
+        <text x="64" y="284" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">6</text>
+        <text x="64" y="224" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">7</text>
+        <text x="64" y="164" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">8</text>
+        <text x="64" y="104" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">9</text>
+        <text x="64" y="44" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">10</text>
+        <text x="20" y="190" text-anchor="middle" transform="rotate(-90 20 190)" font-family="Noto Sans SC, sans-serif" font-size="13" fill="#334155">对 CAD 的训练科学收益（10分制）</text>
+
+        <!-- X-axis ticks -->
+        <text x="132" y="362" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">1 极低</text>
+        <text x="244" y="362" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">2 低</text>
+        <text x="356" y="362" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">3 中</text>
+        <text x="468" y="362" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">4 较高</text>
+        <text x="580" y="362" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">5 高</text>
+        <text x="358" y="388" text-anchor="middle" font-family="Noto Sans SC, sans-serif" font-size="13" fill="#334155">纯前端单文件改造成本（复杂度）</text>
+
+        <!-- Legend -->
+        <circle cx="388" cy="20" r="6" fill="#0F766E"/>
+        <text x="400" y="25" font-family="Noto Sans SC, sans-serif" font-size="13" fill="#0F172A">Domestique</text>
+        <circle cx="490" cy="20" r="6" fill="#1D4ED8"/>
+        <text x="502" y="25" font-family="Noto Sans SC, sans-serif" font-size="13" fill="#0F172A">workout-planner</text>
+        <circle cx="614" cy="20" r="6" fill="#475569"/>
+        <text x="626" y="25" font-family="Noto Sans SC, sans-serif" font-size="13" fill="#0F172A">Apex</text>
+
+        <!-- Data Points (cx = 76 + (effort - 0.5)*112, cy = 340 - (impact - 5)*60) -->
+        <!-- 1. Median HRV/RHR (wp: effort 1.2, impact 9.2 -> x=154, y=88) -->
+        <circle cx="154" cy="88" r="7" fill="#1D4ED8"/>
+        <text x="166" y="92" font-family="Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#1E40AF">中位数抗噪 HRV/RHR</text>
+
+        <!-- 2. Pmax Cap (dom: effort 1.5, impact 8.6 -> x=188, y=124) -->
+        <circle cx="188" cy="124" r="7" fill="#0F766E"/>
+        <text x="200" y="128" font-family="Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#115E59">Pmax 实测冲刺封顶</text>
+
+        <!-- 3. Plan Invariants (dom: effort 1.8, impact 9.5 -> x=222, y=70) -->
+        <circle cx="222" cy="70" r="7" fill="#0F766E"/>
+        <text x="234" y="66" font-family="Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#115E59">12项计划独立不变量</text>
+
+        <!-- 4. G1-G4 Guardrails (dom: effort 2.5, impact 9.6 -> x=300, y=64) -->
+        <circle cx="300" cy="64" r="8" fill="#0F766E"/>
+        <text x="312" y="68" font-family="Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#115E59">G1单调性+G2 48h Z5+封顶+G3极化</text>
+
+        <!-- 5. Execution Score 0-100 (dom: effort 2.3, impact 8.8 -> x=278, y=112) -->
+        <circle cx="278" cy="112" r="7" fill="#0F766E"/>
+        <text x="290" y="116" font-family="Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#115E59">TiZ 0–100 单课执行评分</text>
+
+        <!-- 6. Periodized Fueling (wp: effort 2.4, impact 8.1 -> x=289, y=154) -->
+        <circle cx="289" cy="154" r="7" fill="#1D4ED8"/>
+        <text x="301" y="158" font-family="Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#1E40AF">周期化每日碳水与热量补给</text>
+
+        <!-- 7. Hooper Subjective Check-in (dom: effort 2.1, impact 7.5 -> x=255, y=190) -->
+        <circle cx="255" cy="190" r="7" fill="#0F766E"/>
+        <text x="267" y="194" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#115E59">晨起 Hooper 主观状态打卡</text>
+
+        <!-- 8. Review Proposal + Missed Refit (apex/dom: effort 3.6, impact 8.9 -> x=423, y=106) -->
+        <circle cx="423" cy="106" r="7" fill="#475569"/>
+        <text x="435" y="110" font-family="Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#334155">缺课周内重排 + 调整提案确认</text>
+
+        <!-- 9. Capacity Floor FTP Decay (apex: effort 3.1, impact 7.2 -> x=367, y=208) -->
+        <circle cx="367" cy="208" r="7" fill="#475569"/>
+        <text x="379" y="212" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#334155">能力底线 FTP 衰减模型</text>
+      </svg>
+      <figcaption>横轴为纯前端改造复杂度（1=极低，5=高），纵轴为对 CAD Planning 的训练科学增益（10分制）。数据基于三个仓库源码复杂度与 CAD 现有模块接口匹配度评估。</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec">
+    <h2>九项候选能力的融合位置与实现规格</h2>
+    <p class="measure">所有候选能力均可直接挂接至 CAD Planning 现有的四层纯前端数据流（Intervals 同步层 → 状态机与排课层 → 课程渲染与推送层 → 历史复盘层），无需引入任何第三方运行时。</p>
+
+    <figure>
+      <p class="fig-title">九项新能力无须后端即可嵌入 CAD 现有四层纯前端管线</p>
+      <svg viewBox="0 0 680 260" width="100%" role="img" aria-label="CAD四层纯前端管线融合架构图">
+        <!-- Layer 1 -->
+        <rect x="10" y="24" width="196" height="200" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+        <text x="24" y="50" font-family="Noto Sans SC, sans-serif" font-size="15" font-weight="700" fill="#115E59">1. 信号输入与抗噪层</text>
+        <line x1="24" y1="62" x2="192" y2="62" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="24" y="88" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#0F172A">• HRV/RHR 中位数滤波</text>
+        <text x="24" y="114" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#0F172A">• HRV 标准差偏离 (SD)</text>
+        <text x="24" y="140" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#0F172A">• 晨起 Hooper 4项打卡</text>
+        <text x="24" y="166" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#0F172A">• 能力底线 FTP 衰减</text>
+        <text x="24" y="206" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">数据源: ICU + localStorage</text>
+
+        <!-- Arrow 1->2 -->
+        <line x1="206" y1="124" x2="236" y2="124" stroke="#0F172A" stroke-width="1.5"/>
+        <polygon points="236,119 246,124 236,129" fill="#0F172A"/>
+
+        <!-- Layer 2 -->
+        <rect x="246" y="24" width="196" height="200" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+        <text x="260" y="50" font-family="Noto Sans SC, sans-serif" font-size="15" font-weight="700" fill="#1E40AF">2. 排课与安全护栏层</text>
+        <line x1="260" y1="62" x2="428" y2="62" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="260" y="88" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#0F172A">• G1 单调性 / G2 Z5+≤25m</text>
+        <text x="260" y="114" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#0F172A">• G3 极化指数 / G4 ACWR</text>
+        <text x="260" y="140" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#0F172A">• Pmax 短冲刺包络封顶</text>
+        <text x="260" y="166" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#0F172A">• 12 项独立不变量自检</text>
+        <text x="260" y="206" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">输出: 锁定安全课表</text>
+
+        <!-- Arrow 2->3 -->
+        <line x1="442" y1="124" x2="472" y2="124" stroke="#0F172A" stroke-width="1.5"/>
+        <polygon points="472,119 482,124 472,129" fill="#0F172A"/>
+
+        <!-- Layer 3 -->
+        <rect x="482" y="24" width="188" height="200" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+        <text x="496" y="50" font-family="Noto Sans SC, sans-serif" font-size="15" font-weight="700" fill="#0F172A">3. 复盘与补给闭环层</text>
+        <line x1="496" y1="62" x2="656" y2="62" stroke="#CBD5E1" stroke-width="1"/>
+        <text x="496" y="88" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#0F172A">• TiZ 0–100 单课执行分</text>
+        <text x="496" y="114" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#0F172A">• 缺课周内重排提案</text>
+        <text x="496" y="140" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#0F172A">• 15% 体能漂移重算提示</text>
+        <text x="496" y="166" font-family="Noto Sans SC, sans-serif" font-size="13.5" fill="#0F172A">• 周期化每日补给建议</text>
+        <text x="496" y="206" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">交互: 骑手确认后生效</text>
+      </svg>
+      <figcaption>所有新增模块均以纯函数形式写入 CAD 单文件架构，保留现有 Intervals.icu 双向推送与本地持久化机制。</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>编号与能力</th>
+            <th>来源仓库</th>
+            <th>CAD 现有缺口</th>
+            <th>落地方式（纯前端）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>M1 · 中位数抗噪准备度</td>
+            <td>workout-planner</td>
+            <td>近期 HRV/RHR 易受单日异常值拉偏</td>
+            <td><code>computeProductiveState()</code> 改用近 4 天中位数与 HRV 标准差偏离</td>
+          </tr>
+          <tr>
+            <td>M2 · G1–G3 防伤病护栏</td>
+            <td>domestique</td>
+            <td>缺少 48h Z5+ 封顶、单调性与极化指数</td>
+            <td>近 7 天活动计算 Foster 单调性、48h Z5+ 时长（≤25m）与 Treff PI，超限降阶</td>
+          </tr>
+          <tr>
+            <td>M3 · Pmax 实测冲刺封顶</td>
+            <td>domestique</td>
+            <td>短冲刺课按固定 %FTP 下发，可能超峰值</td>
+            <td>当 90d PDC 含实测 5s Pmax 时，按衰减包络只降不升裁剪短间歇目标并标注原因</td>
+          </tr>
+          <tr>
+            <td>M4 · TiZ 0–100 执行评分</td>
+            <td>domestique</td>
+            <td>复盘高度依赖拉取秒级流，缺少轻量总分</td>
+            <td>按 0.3 时长 + 0.3 负荷 + 0.4 区间驻留（跨区宽容）输出 0–100 分与评级</td>
+          </tr>
+          <tr>
+            <td>M5 · 12 项独立不变量自检</td>
+            <td>domestique</td>
+            <td><code>runSelfTest()</code> 仅查基本 DSL 与池容量</td>
+            <td>新增独立审计函数校验硬课间距、轻松日真实强度、减量周最轻等 12 条不变量</td>
+          </tr>
+          <tr>
+            <td>M6 · 周期化每日补给建议</td>
+            <td>workout-planner</td>
+            <td>课表卡片未展示单课耗能与碳水策略</td>
+            <td>在课程详情与周览自动显示单课千卡、骑行中碳水速率（g/h）与日内补给档位</td>
+          </tr>
+          <tr>
+            <td>M7 · 晨起 Hooper 主观打卡</td>
+            <td>domestique</td>
+            <td>无 HRV 穿戴设备时状态机缺少主观兜底</td>
+            <td>顶部新增轻量 4 项（睡眠/疲劳/酸痛/压力 1–5 分）打卡，自动并入准备度权重</td>
+          </tr>
+          <tr>
+            <td>M8 · 缺课重排与调整提案</td>
+            <td>domestique / Apex</td>
+            <td>缺席核心课或体能漂移 15% 时需手动重算</td>
+            <td>复盘页生成“周内顺延 / 降载 / 重建”提案条，骑手点击接受才写入计划</td>
+          </tr>
+          <tr>
+            <td>M9 · 能力底线 FTP 衰减参考</td>
+            <td>Apex-Velo-Lab</td>
+            <td>长时间未做全力测试时 <code>ftpBasis</code> 易滞后</td>
+            <td>在 <code>ftpBasis.alternatives</code> 新增 <code>capacityFloor</code>（14 天后每日衰减 0.3%）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>明确不引入的功能：守住纯前端单文件的轻量化边界</h2>
+    <p class="measure">好的架构升级既要“做加法”，更要“做减法”。三个项目中以下模块虽然亮眼，但与 CAD Planning 的定位存在结构冲突，建议明确排除：</p>
+    <ul class="clean-list">
+      <li><strong>4,232 节外部 ZWO 课程库打包（Domestique）：</strong>全量内联会使单文件 HTML 膨胀至 10 MB 以上且失去 Riduck 课程结构一致性；CAD 已有自定义 <code>.zwo</code> 导入器，按需导入即可。</li>
+      <li><strong>ANT+ / 蓝牙 ERG 骑行台直连与虚拟路线（Domestique / Apex-Velo-Lab）：</strong>CAD 的定位是“排课引擎 + Intervals.icu 推送中枢”，执行端交给 Garmin 码表、Zwift 或 MyWhoosh 更稳定。</li>
+      <li><strong>内置 LLM 对话式 AI 教练（Apex-Velo-Lab）：</strong>需要用户额外配置 OpenAI/Claude/Gemini 密钥并引入不可控的幻觉风险；CAD 坚持可审计、可复现的确定性运动科学规则引擎。</li>
+      <li><strong>SQLite 本地数据库与桌面安装包（Domestique / Apex-Velo-Lab）：</strong>破坏 CAD 零安装、浏览器打开即用的核心优势。</li>
+    </ul>
+  </section>
+
+  <section class="full-band" aria-label="修改方案选择">
+    <h2>推荐修改方案：按改动幅度二选一</h2>
+    <p class="measure">为确保每一次迭代都可回归测试且不破坏现有 335 KB 单文件的清爽体验，建议在以下两套落地方案中选择一套，我确认后即刻修改网页并执行全量自检。</p>
+
+    <div class="plan-split">
+      <div class="plan-col recommended">
+        <h3>方案一：核心护栏与闭环精简版（推荐）</h3>
+        <p><strong>纳入模块：</strong>M1（中位数抗噪准备度）+ M2（G1 单调性 / G2 48h Z5+ 封顶 / G3 极化指数）+ M3（Pmax 实测短冲刺封顶）+ M4（TiZ 0–100 单课执行评分）+ M5（12 项独立不变量自检）。</p>
+        <p><strong>预期收益：</strong>把 CAD 的安全护栏和复盘精度直接拉齐至 Domestique 标杆水平，杜绝“手表单日误读触发降载”与“短冲刺目标超出实测峰值”，同时用 12 项不变量锁死排课回归质量。</p>
+        <p><strong>改动评估：</strong>约 +15 KB 纯逻辑代码，UI 仅在状态栏、课程详情与复盘卡片增加紧凑徽标，不改变现有页面结构，风险极低。</p>
+      </div>
+
+      <div class="plan-col">
+        <h3>方案二：完整进阶生态版（含补给、打卡与提案）</h3>
+        <p><strong>纳入模块：</strong>包含方案一全部 5 项，额外叠加 M6（周期化每日碳水与热量补给建议）+ M7（晨起 Hooper 4 项主观打卡）+ M8（缺课周内重排与 15% 漂移确认提案）+ M9（能力底线 FTP 衰减参考）。</p>
+        <p><strong>预期收益：</strong>形成“晨起主观+客观状态输入 → 防伤病排课 → 骑行中补给指导 → 赛后 0–100 执行打分 → 非静默重排提案”的完整训练闭环。</p>
+        <p><strong>改动评估：</strong>约 +32 KB 代码，会在顶部状态区新增 Hooper 快捷打卡入口，在课表与复盘区新增补给标签及确认提案条，交互面增幅略大但体验最完整。</p>
+      </div>
+    </div>
+  </section>
+
+  <blockquote class="pull">“一个值得信赖的自适应排课器，骨架必须稳定、护栏必须硬核、调整必须由骑手点头——而不是每次同步都静默重写下周课表。”</blockquote>
+
+  <section class="sec">
+    <h2>参考来源</h2>
+    <ol class="sources">
+      <li><a href="https://github.com/platypus45/domestique" target="_blank" rel="noopener noreferrer">platypus45/domestique</a> — 自适应骑行排课器主仓库（Apache-2.0），核心算法核对自 <a href="https://github.com/platypus45/domestique/blob/clean-main/docs/SCIENCE.md" target="_blank" rel="noopener noreferrer">docs/SCIENCE.md</a>、<a href="https://github.com/platypus45/domestique/blob/clean-main/src/capacity_cap.py" target="_blank" rel="noopener noreferrer">src/capacity_cap.py</a>、<a href="https://github.com/platypus45/domestique/blob/clean-main/src/execution_score.py" target="_blank" rel="noopener noreferrer">src/execution_score.py</a> 与 <a href="https://github.com/platypus45/domestique/blob/clean-main/src/plan_invariants.py" target="_blank" rel="noopener noreferrer">src/plan_invariants.py</a>。</li>
+      <li><a href="https://github.com/zamiang/workout-planner" target="_blank" rel="noopener noreferrer">zamiang/workout-planner</a> — Intervals.icu 80/20 骑行与力量排课器（MIT），核心算法核对自 <a href="https://github.com/zamiang/workout-planner/blob/main/src/readiness.ts" target="_blank" rel="noopener noreferrer">src/readiness.ts</a>、<a href="https://github.com/zamiang/workout-planner/blob/main/src/fueling.ts" target="_blank" rel="noopener noreferrer">src/fueling.ts</a>、<a href="https://github.com/zamiang/workout-planner/blob/main/src/blocks.ts" target="_blank" rel="noopener noreferrer">src/blocks.ts</a> 与 <a href="https://github.com/zamiang/workout-planner/blob/main/src/scheduler.ts" target="_blank" rel="noopener noreferrer">src/scheduler.ts</a>。</li>
+      <li><a href="https://github.com/dacronje-quant/Apex-Velo-Lab" target="_blank" rel="noopener noreferrer">dacronje-quant/Apex-Velo-Lab</a> — 本地骑行全栈与周期化排课工具（MIT），核心算法核对自 <a href="https://github.com/dacronje-quant/Apex-Velo-Lab/blob/main/js/velo-block-planner.js" target="_blank" rel="noopener noreferrer">js/velo-block-planner.js</a>、<a href="https://github.com/dacronje-quant/Apex-Velo-Lab/blob/main/js/velo-ftp-model.js" target="_blank" rel="noopener noreferrer">js/velo-ftp-model.js</a>、<a href="https://github.com/dacronje-quant/Apex-Velo-Lab/blob/main/js/velo-sport-science.js" target="_blank" rel="noopener noreferrer">js/velo-sport-science.js</a> 与 <a href="https://github.com/dacronje-quant/Apex-Velo-Lab/blob/main/docs/FTP-HISTORY.md" target="_blank" rel="noopener noreferrer">docs/FTP-HISTORY.md</a>。</li>
+    </ol>
+  </section>
+
+</main>
+</body>
+</html>

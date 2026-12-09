@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Runyala 骑行训练计划生成机制逆向分析与 CAD Planning 复刻重构蓝图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Utilitarian · Technical Reverse-Engineering & Architecture Blueprint · Compact Answer-First Hero · 5-Section Audit-to-Blueprint Order · IBM Plex Sans + Noto Sans SC + IBM Plex Mono · Crisp Gallery White (#FFFFFF) + Cobalt (#005A8D / #007CC3) + Crimson (#991B1B / #DC2626) · 0px Radius · Single Emphasis Numeral (461 TSS) · Signature Element: 13-Week TSS & Deload Audit Chart · Chart Types: Combo Bar-Band SVG Chart + Stacked Workout Anatomy SVG Chart */
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #111827;
+  --ink2: #374151;
+  --mute: #4B5563;
+  --hair: #D1D5DB;
+  --accent: #007CC3;
+  --accent-text: #005A8D;
+  --accent-2: #DC2626;
+  --accent-2-text: #991B1B;
+  --band-bg: #0F172A;
+  --band-ink: #F8FAFC;
+  --band-mute: #CBD5E1;
+  --band-hair: #334155;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.65;
+  padding: 68px clamp(24px, 10.4vw, 112px) 92px;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.measure {
+  max-width: 68ch;
+}
+
+/* Hero */
+.hero {
+  padding-bottom: 40px;
+  border-bottom: 2px solid var(--ink);
+}
+
+h1 {
+  font-size: clamp(36px, 4.2vw, 52px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  max-width: 24ch;
+  color: var(--ink);
+}
+
+.deck {
+  margin-top: 18px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink2);
+  max-width: 64ch;
+}
+
+.hero-verdict {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.verdict-copy {
+  grid-column: 1 / 9;
+}
+
+.verdict-copy p {
+  font-size: 16px;
+  color: var(--ink2);
+}
+
+.verdict-copy strong {
+  color: var(--ink);
+}
+
+.hero-metric {
+  grid-column: 9 / 13;
+  border-left: 2px solid var(--accent-2);
+  padding-left: 20px;
+}
+
+.emphasis-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(44px, 4.8vw, 64px);
+  font-weight: 600;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  color: var(--accent-2-text);
+  white-space: nowrap;
+}
+
+.emphasis-sub {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+
+/* Sections */
+.sec {
+  margin-top: 68px;
+}
+
+h2 {
+  font-size: clamp(24px, 2.5vw, 31px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+  margin-bottom: 18px;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+p {
+  font-size: 16px;
+  color: var(--ink2);
+  margin-bottom: 16px;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+.mono {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+}
+
+.val-good {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.val-bad {
+  color: var(--accent-2-text);
+  font-weight: 600;
+}
+
+/* Open 3-column strip (0 cards) */
+.strip-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 28px;
+}
+
+.strip-col {
+  border-top: 2px solid var(--ink);
+  padding-top: 16px;
+}
+
+.strip-col.accent-top {
+  border-top-color: var(--accent);
+}
+
+.strip-col.warn-top {
+  border-top-color: var(--accent-2);
+}
+
+.strip-col ul {
+  list-style: none;
+  margin-top: 10px;
+}
+
+.strip-col li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink2);
+  margin-bottom: 8px;
+}
+
+.strip-col li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.strip-col.warn-top li::before {
+  color: var(--accent-2-text);
+}
+
+/* Figures & SVGs */
+figure {
+  margin: 32px 0;
+}
+
+.fig-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+  border-top: 1px solid var(--hair);
+  padding-top: 8px;
+}
+
+/* Open Tables (max 3, no zebra stripes) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 28px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', 'Noto Sans SC', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 10px 10px 10px 0;
+  vertical-align: bottom;
+}
+
+tbody td {
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid var(--hair);
+  color: var(--ink2);
+  vertical-align: top;
+}
+
+tbody tr.row-highlight td {
+  border-bottom: 1.5px solid var(--accent-2);
+}
+
+td.num, th.num {
+  font-family: 'IBM Plex Mono', monospace;
+  white-space: nowrap;
+  text-align: right;
+  padding-right: 14px;
+}
+
+td.nowrap {
+  white-space: nowrap;
+}
+
+/* Asymmetric Split */
+.split-sec {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.split-left {
+  grid-column: 1 / 5;
+}
+
+.split-right {
+  grid-column: 5 / 13;
+}
+
+/* Open 2-column list */
+.cols-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 24px;
+}
+
+.col-block {
+  border-top: 1px solid var(--hair);
+  padding-top: 16px;
+}
+
+/* Single Full-Bleed Band */
+.full-band {
+  margin: 68px calc(-1 * clamp(24px, 10.4vw, 112px));
+  padding: 52px clamp(24px, 10.4vw, 112px);
+  background: var(--band-bg);
+  color: var(--band-ink);
+}
+
+.full-band h2 {
+  color: var(--band-ink);
+  max-width: 28ch;
+}
+
+.full-band p {
+  color: var(--band-mute);
+}
+
+.band-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 36px;
+  margin-top: 28px;
+}
+
+.band-item {
+  border-top: 1px solid var(--band-hair);
+  padding-top: 16px;
+}
+
+.band-item h3 {
+  color: var(--band-ink);
+  font-size: 17px;
+}
+
+.band-item p {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--band-mute);
+  margin-top: 6px;
+}
+
+.band-code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: #7DD3FC;
+}
+
+/* Pull Quote */
+.pull-quote {
+  margin: 48px 0;
+  padding-left: 24px;
+  border-left: 3px solid var(--accent);
+  max-width: 56ch;
+}
+
+.pull-quote p {
+  font-size: 22px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.pull-quote footer {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--mute);
+}
+
+/* Sources */
+.sources-list {
+  list-style: none;
+  counter-reset: src;
+  margin-top: 16px;
+  columns: 2;
+  column-gap: 36px;
+}
+
+.sources-list li {
+  counter-increment: src;
+  position: relative;
+  padding-left: 26px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink2);
+  margin-bottom: 10px;
+  break-inside: avoid;
+}
+
+.sources-list li::before {
+  content: counter(src) ".";
+  position: absolute;
+  left: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+@media (max-width: 900px) {
+  .hero-verdict, .split-sec {
+    grid-template-columns: 1fr;
+  }
+  .verdict-copy, .hero-metric, .split-left, .split-right {
+    grid-column: 1 / -1;
+  }
+  .hero-metric {
+    border-left: none;
+    border-top: 2px solid var(--accent-2);
+    padding-left: 0;
+    padding-top: 16px;
+  }
+  .strip-3, .cols-2, .band-grid {
+    grid-template-columns: 1fr;
+  }
+  .sources-list {
+    columns: 1;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>Runyala 骑行排课逆向剖析：为什么第 12 周减量反变 461 TSS，以及如何用硬约束引擎重构</h1>
+  <p class="deck">基于 2026 年 11 月 29 日对 Runyala 账户内 2026-09-07 十三周真实骑行计划的全量审计，拆解其双层排课架构、FTP 突变失控根因，并对照现有 CAD Planning 架构规范给出可落地的工程升级蓝图。</p>
+  <div class="hero-verdict">
+    <div class="verdict-copy">
+      <p><strong>核心结论：</strong><a href="https://runyala.com/app/dashboard" target="_blank" rel="noopener noreferrer">Runyala</a> 的骑行训练计划生成并非纯确定性生理算法，而是<strong>「固定 16 周宏周期骨架 + 每周 LLM 滚动生成」</strong>的混合架构。该架构能动态读取 CTL/TSB 并生成结构清晰的四段式教练文案，但因为<strong>缺少代码级硬约束校验器、减量锁与 FTP 阶跃缓冲机制</strong>，13 周内有 6 周触发了提示词违规。要在自研网站中复刻并超越它，必须将自由文本约束前置为结构化规则引擎，并强制采用 <code>%FTP</code> 相对功率编译。</p>
+    </div>
+    <div class="hero-metric">
+      <div class="emphasis-num">461 TSS</div>
+      <div class="emphasis-sub">第 12 周（预设减量周）在 FTP 由 175W 调至 189W 后实际生成的负荷，较第 11 周反升 35.6%，同时突破 9 小时周上限。</div>
+    </div>
+  </div>
+</header>
+
+<section class="sec">
+  <h2>Runyala 骑行排课采用「预置骨架 + 按周滚动 LLM」双层架构</h2>
+  <p class="measure">剥离跑步、铁三与力量模块后，<a href="https://runyala.com/app/dashboard" target="_blank" rel="noopener noreferrer">Runyala</a> 围绕骑行构建了「健康晨报（恢复度/稳定性双雷达）→ 个人状态（CTL/ATL/TSB）→ 计划向导 → 周视图与单课详情 → 历史复盘」的完整闭环。在三方接入页（<a href="https://runyala.com/app/profile/third-party" target="_blank" rel="noopener noreferrer">Third-Party Sync</a>）中，系统已明确区分 Garmin 中国区（仅同步数据、不支持下发课表）、Garmin 国际区与 Intervals.icu（支持双向/课表写入）。</p>
+  <p class="measure">在创建计划时，系统仅一次性生成 16 周的阶段名称骨架（第 14～16 周如「模拟比赛周」「目标达成与测试周」均保持「计划待后续生成」状态），而每周具体 7 天课表则在周切换时结合实时 <code>CTL/TSB</code>、当前 FTP 与 400 字以内的「补充信息」提示词即时生成。</p>
+
+  <div class="strip-3">
+    <div class="strip-col">
+      <h3>第 1 层：建课向导输入契约</h3>
+      <ul>
+        <li><strong>提升骑行能力（3 步）</strong>：当前 FTP（自动回填 189W）、目标 FTP（如 215W）、周期（4/6/8/12/16 周）、周训练天数（3–7 天）、具体训练星期、长距离日，以及 400 字自由文本提示词。</li>
+        <li><strong>骑行赛事备赛（4 步）</strong>：额外增加赛事名称、距离（km）、累计爬升（m）、比赛日期与目标完赛时间。</li>
+        <li><strong>基础生理档案</strong>：最大心率 188 bpm、静息心率 54 bpm、阈值心率 165 bpm、Z1–Z7 与 SS 甜区（159–183W）。</li>
+      </ul>
+    </div>
+    <div class="strip-col accent-top">
+      <h3>第 2 层：按周滚动生成与状态注入</h3>
+      <ul>
+        <li><strong>3:1 预设宏周期</strong>：第 4、8、12 周在骨架上预标记为「减量恢复与吸收周」，其余周次依次推进基础构建、力量耐力、阈值突破、高强度间歇与峰值。</li>
+        <li><strong>动态负荷响应</strong>：阶段重点文案直接引用实时指标（如第 3 周 <code>TSB=-7</code>、第 4 周 <code>CTL=50, TSB=2</code>），第 5 周检测到 <code>TSB=-36</code> 时主动将周四阈值课降级为 Tempo 节奏课。</li>
+        <li><strong>奇偶周周六模式</strong>：严格响应提示词，单数周排室内 180 分钟 LSD，双数周排 55km 路骑强度课（仅第 12 周错位至周日）。</li>
+      </ul>
+    </div>
+    <div class="strip-col warn-top">
+      <h3>第 3 层：纯 LLM 生成的四大工程硬伤</h3>
+      <ul>
+        <li><strong>无后置数值校验</strong>：大模型直接输出每段分钟与瓦数，导致周总时长、单日 TSS 与最短分段频繁漂移越界。</li>
+        <li><strong>文案与算术割裂</strong>：第 8 周文案宣称「总 TSS 降低 30%–40%」，实际仅降 11.9%；第 12 周甚至直接把减量周写成了高密度强化期。</li>
+        <li><strong>绝对瓦数硬编码</strong>：课表以 <code>180-185W</code> 固化保存，缺乏 <code>%FTP</code> 相对锚定与 FTP 上调后的适应期缓冲。</li>
+        <li><strong>自由文本承载硬规则</strong>：把 Erg 延迟限制（≥1 分钟）、踏频走廊与单日上限塞入 400 字自然语言，稳定性远低于结构化参数。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>13 周全量审计：第 10 周与第 12 周突破上限，三次减量周全部失真</h2>
+  <p class="measure">对 <a href="https://runyala.com/app/plan?planId=01M1WRVW03XCP4EN231CZTAB5X" target="_blank" rel="noopener noreferrer">2026 年 9 月 7 日骑行能力提升计划</a>（起始基准 FTP 175W，第 1 周阶段重点按 178W 量化，第 11 周末手动调整为 189W，目标 FTP 215W）已生成的 13 周进行逐周核对，发现周目标 TSS 落在 <code>282–502</code> 之间、周时长落在 <code>5.9–9.1 小时</code> 之间，表面贴合框架，但关键周次的硬约束失守直接造成过度负荷风险。</p>
+
+  <figure>
+    <div class="fig-title">第 10 周与第 12 周突破负荷上限，三次预设减量周均未达成 30% 减量目标</div>
+    <svg viewBox="0 0 700 410" width="100%" role="img" aria-label="13周计划周目标TSS与预设减量周对比图">
+      <!-- Target TSS Band 350-500 -->
+      <rect x="64" y="60" width="600" height="90" fill="#EFF6FF" />
+      <line x1="64" y1="60" x2="664" y2="60" stroke="#007CC3" stroke-width="1.5" stroke-dasharray="5,4" />
+      <line x1="64" y1="150" x2="664" y2="150" stroke="#007CC3" stroke-width="1" stroke-dasharray="4,4" />
+      <text x="660" y="52" text-anchor="end" font-family="IBM Plex Mono, Noto Sans SC, monospace" font-size="13" fill="#005A8D">上限 500 TSS</text>
+      <text x="660" y="143" text-anchor="end" font-family="IBM Plex Mono, Noto Sans SC, monospace" font-size="13" fill="#005A8D">目标下限 350 TSS</text>
+
+      <!-- Horizontal gridlines (0 to 550, scale: y = 360 - tss * 0.6) -->
+      <line x1="64" y1="360" x2="664" y2="360" stroke="#111827" stroke-width="1.5" />
+      <line x1="64" y1="300" x2="664" y2="300" stroke="#E5E7EB" stroke-width="1" />
+      <line x1="64" y1="240" x2="664" y2="240" stroke="#E5E7EB" stroke-width="1" />
+      <line x1="64" y1="180" x2="664" y2="180" stroke="#E5E7EB" stroke-width="1" />
+      <line x1="64" y1="120" x2="664" y2="120" stroke="#E5E7EB" stroke-width="1" />
+
+      <!-- Y-axis ticks -->
+      <text x="54" y="365" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">0</text>
+      <text x="54" y="305" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">100</text>
+      <text x="54" y="245" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">200</text>
+      <text x="54" y="185" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">300</text>
+      <text x="54" y="125" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">400</text>
+      <text x="54" y="65" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">500</text>
+
+      <!-- Bars: 13 weeks, x step = 45, start x = 76, width = 28 -->
+      <!-- W1: 335 -> y=159, h=201 -->
+      <rect x="76" y="159" width="28" height="201" fill="#94A3B8" />
+      <text x="90" y="152" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">335</text>
+      <!-- W2: 343 -> y=154.2, h=205.8 -->
+      <rect x="121" y="154" width="28" height="206" fill="#94A3B8" />
+      <text x="135" y="147" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">343</text>
+      <!-- W3: 318 -> y=169.2, h=190.8 -->
+      <rect x="166" y="169" width="28" height="191" fill="#94A3B8" />
+      <text x="180" y="162" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">318</text>
+      <!-- W4 (Deload): 334 -> y=159.6, h=200.4 -->
+      <rect x="211" y="160" width="28" height="200" fill="#F59E0B" />
+      <text x="225" y="153" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#92400E">334</text>
+      <!-- W5: 347 -> y=151.8, h=208.2 -->
+      <rect x="256" y="152" width="28" height="208" fill="#007CC3" />
+      <text x="270" y="145" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">347</text>
+      <!-- W6: 371 -> y=137.4, h=222.6 -->
+      <rect x="301" y="137" width="28" height="223" fill="#007CC3" />
+      <text x="315" y="130" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">371</text>
+      <!-- W7: 320 -> y=168, h=192 -->
+      <rect x="346" y="168" width="28" height="192" fill="#007CC3" />
+      <text x="360" y="161" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">320</text>
+      <!-- W8 (Deload): 282 -> y=190.8, h=169.2 -->
+      <rect x="391" y="191" width="28" height="169" fill="#F59E0B" />
+      <text x="405" y="184" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#92400E">282</text>
+      <!-- W9: 366 -> y=140.4, h=219.6 -->
+      <rect x="436" y="140" width="28" height="220" fill="#007CC3" />
+      <text x="450" y="133" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">366</text>
+      <!-- W10 (Spike): 502 -> y=58.8, h=301.2 -->
+      <rect x="481" y="59" width="28" height="301" fill="#DC2626" />
+      <text x="495" y="51" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#991B1B">502</text>
+      <!-- W11: 340 -> y=156, h=204 -->
+      <rect x="526" y="156" width="28" height="204" fill="#007CC3" />
+      <text x="540" y="149" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">340</text>
+      <!-- FTP Jump marker between W11 and W12 -->
+      <line x1="562" y1="30" x2="562" y2="360" stroke="#991B1B" stroke-width="1.5" stroke-dasharray="3,3" />
+      <text x="568" y="42" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#991B1B">FTP 175W→189W</text>
+      <!-- W12 (Deload exploded): 461 -> y=83.4, h=276.6 -->
+      <rect x="571" y="83" width="28" height="277" fill="#DC2626" />
+      <text x="585" y="76" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="#991B1B">461</text>
+      <!-- W13: 372 -> y=136.8, h=223.2 -->
+      <rect x="616" y="137" width="28" height="223" fill="#007CC3" />
+      <text x="630" y="130" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">372</text>
+
+      <!-- X-axis labels -->
+      <text x="90" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">W1</text>
+      <text x="135" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">W2</text>
+      <text x="180" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">W3</text>
+      <text x="225" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#92400E">W4*</text>
+      <text x="270" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">W5</text>
+      <text x="315" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">W6</text>
+      <text x="360" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">W7</text>
+      <text x="405" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#92400E">W8*</text>
+      <text x="450" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">W9</text>
+      <text x="495" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#991B1B">W10</text>
+      <text x="540" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">W11</text>
+      <text x="585" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#991B1B">W12*</text>
+      <text x="630" y="382" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">W13</text>
+
+      <!-- Legend -->
+      <rect x="64" y="396" width="12" height="10" fill="#007CC3" />
+      <text x="82" y="406" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13" fill="#4B5563">常规强化周</text>
+      <rect x="174" y="396" width="12" height="10" fill="#F59E0B" />
+      <text x="192" y="406" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13" fill="#4B5563">预设减量周（W4/W8*）</text>
+      <rect x="354" y="396" width="12" height="10" fill="#DC2626" />
+      <text x="372" y="406" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13" fill="#4B5563">严重越界 / 失控周（W10/W12*）</text>
+    </svg>
+    <figcaption>单位：计划周目标 TSS。标 * 为骨架预设的「减量恢复与吸收周」。数据提取自 Runyala 历史计划 <code>planId=01M1WRVW03XCP4EN231CZTAB5X</code>（2026-09-07 至 2026-12-06）。</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>周次</th>
+          <th>日期</th>
+          <th>预设阶段</th>
+          <th class="num">周时长</th>
+          <th class="num">周 TSS</th>
+          <th>周一 / 周四高强度</th>
+          <th>周末长距离日</th>
+          <th>硬约束审计结果</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="nowrap">W1</td>
+          <td class="nowrap">9/7–9/13</td>
+          <td>基础构建 I</td>
+          <td class="num">7.3h</td>
+          <td class="num">335</td>
+          <td>SS 72m (71) / 阈值 75m (89)</td>
+          <td>周六 室内 LSD 180m (121)</td>
+          <td>周 TSS 略低于 350（起步可接受）</td>
+        </tr>
+        <tr>
+          <td class="nowrap">W2</td>
+          <td class="nowrap">9/14–9/20</td>
+          <td>基础构建 II</td>
+          <td class="num">5.9h</td>
+          <td class="num">343</td>
+          <td>O-U 52m (63) / VO2 63m (92)</td>
+          <td>周六 55km 路骑 130m (125)</td>
+          <td>周四 92 TSS 略超 90 上限</td>
+        </tr>
+        <tr>
+          <td class="nowrap">W3</td>
+          <td class="nowrap">9/21–9/27</td>
+          <td>有氧耐力提升</td>
+          <td class="num">7.0h</td>
+          <td class="num">318</td>
+          <td>SS 69m (69) / O-U 51m (49)</td>
+          <td>周六 室内 LSD 180m (134)</td>
+          <td><span class="val-bad">违规</span>：周四含 30s 微间歇与 105–115 rpm</td>
+        </tr>
+        <tr>
+          <td class="nowrap"><strong>W4*</strong></td>
+          <td class="nowrap">9/28–10/4</td>
+          <td>减量恢复与吸收</td>
+          <td class="num">6.6h</td>
+          <td class="num">334</td>
+          <td>SS 74m (70) / O-U 57m (62)</td>
+          <td>周六 55km 路骑 145m (135)</td>
+          <td><span class="val-bad">假减量</span>：TSS 较 W3 反增 5.0%</td>
+        </tr>
+        <tr>
+          <td class="nowrap">W5</td>
+          <td class="nowrap">10/5–10/11</td>
+          <td>力量耐力 I</td>
+          <td class="num">7.3h</td>
+          <td class="num">347</td>
+          <td>SS 79m (86) / Tempo 67m (65)</td>
+          <td>周六 室内 LSD 180m (134)</td>
+          <td><span class="val-good">正向响应</span>：TSB -36 触发周四降级</td>
+        </tr>
+        <tr>
+          <td class="nowrap">W6</td>
+          <td class="nowrap">10/12–10/18</td>
+          <td>力量耐力 II</td>
+          <td class="num">6.8h</td>
+          <td class="num">371</td>
+          <td>SS 82m (85) / 爬坡 71m (79)</td>
+          <td>周六 55km 路骑 104m (118)</td>
+          <td>周六 104m 略短于 2h 下限</td>
+        </tr>
+        <tr>
+          <td class="nowrap">W7</td>
+          <td class="nowrap">10/19–10/25</td>
+          <td>阈值突破 I</td>
+          <td class="num">6.6h</td>
+          <td class="num">320</td>
+          <td>SS 67m (69) / VO2 59m (75)</td>
+          <td>周六 室内 LSD 170m (123)</td>
+          <td>符合单日与踏频约束</td>
+        </tr>
+        <tr>
+          <td class="nowrap"><strong>W8*</strong></td>
+          <td class="nowrap">10/26–11/1</td>
+          <td>减量恢复与吸收</td>
+          <td class="num">6.0h</td>
+          <td class="num">282</td>
+          <td>SS 60m (58) / Tempo 65m (59)</td>
+          <td>周六 55km 路骑 98m (94)</td>
+          <td><span class="val-bad">文案失真</span>：宣称降 30–40%，实降 11.9%</td>
+        </tr>
+        <tr>
+          <td class="nowrap">W9</td>
+          <td class="nowrap">11/2–11/8</td>
+          <td>高强度间歇 I</td>
+          <td class="num">7.5h</td>
+          <td class="num">366</td>
+          <td>SS 79m (85) / O-U 66m (82)</td>
+          <td>周六 室内 LSD 180m (129)</td>
+          <td>全部约束命中（最标准的一周）</td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="nowrap"><strong>W10</strong></td>
+          <td class="nowrap">11/9–11/15</td>
+          <td>高强度间歇 II</td>
+          <td class="num">8.4h</td>
+          <td class="num"><span class="val-bad">502</span></td>
+          <td>SS <span class="val-bad">139m (174)</span> / VO2 76m (97)</td>
+          <td>周六 55km 路骑 137m (145)</td>
+          <td><span class="val-bad">严重违规</span>：周一超 90m 且 TSS 翻倍</td>
+        </tr>
+        <tr>
+          <td class="nowrap">W11</td>
+          <td class="nowrap">11/16–11/22</td>
+          <td>综合体能峰值</td>
+          <td class="num">7.2h</td>
+          <td class="num">340</td>
+          <td>SS 85m (91) / O-U 61m (66)</td>
+          <td>周六 室内 LSD 180m (128)</td>
+          <td>周日将 FTP 由 175W 上调至 189W</td>
+        </tr>
+        <tr class="row-highlight">
+          <td class="nowrap"><strong>W12*</strong></td>
+          <td class="nowrap">11/23–11/29</td>
+          <td>减量恢复与吸收</td>
+          <td class="num"><span class="val-bad">9.1h</span></td>
+          <td class="num"><span class="val-bad">461</span></td>
+          <td>阈值 86m (<span class="val-bad">98</span>) / VO2 63m (73)</td>
+          <td>周六休 / <span class="val-bad">周日 235m (190)</span></td>
+          <td><span class="val-bad">全面失控</span>：无视减量标签、周二 104m、超 9h</td>
+        </tr>
+        <tr>
+          <td class="nowrap">W13</td>
+          <td class="nowrap">11/30–12/6</td>
+          <td>长途耐力专项</td>
+          <td class="num">8.4h</td>
+          <td class="num">372</td>
+          <td>SS 65m (69) / O-U 48m (55)</td>
+          <td>周六 室内 LSD <span class="val-bad">250m</span> (174)</td>
+          <td><span class="val-bad">违规</span>：周六 250m 超 4h (240m) 上限</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="split-sec" style="margin-top: 28px;">
+    <div class="split-left">
+      <h3>为什么 FTP 从 175W 升至 189W 会引爆第 12 周</h3>
+    </div>
+    <div class="split-right">
+      <p>第 11 周末将 FTP 上调 <strong>+8.0%（+14W）</strong>后，发生了两重叠加失真。其一，生理层面：在相同强度系数（IF）和时长下，绝对做功随功率线性提升、代谢压力近似呈平方级跃升，且历史旧记录按新 FTP 重新折算后会导致表观急性负荷（ATL）偏低、TSB 虚高，使系统误判为「体能充沛、急需加压」。</p>
+      <p>其二，架构层面：Runyala 的周生成器没有把骨架上的「减量恢复与吸收周」作为硬参数锁死，Prompt 生成器直接覆盖了阶段目标，将原本应控制在 <code>230–250 TSS</code> 的减量周改写成了「高密度阈值 + VO2max 强化期」，并把周二耐力拉长至 104 分钟、把周六路骑移至周日并膨胀至 235 分钟 / 190 TSS。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>单堂课表解构：结构化块状逻辑成熟，但存在微间歇与硬编码瓦数盲区</h2>
+  <p class="measure">抽样检查第 1～11 周的 7 堂代表性课程后可见，Runyala 的单课输出 schema 非常规整：由<strong>汇总指标（时长、TSS、平均功率）</strong>、<strong>四段式「教练说」（训练目标、训练重点、训练补给、训练恢复）</strong>与<strong>支持嵌套循环（如 <code>×3</code>、<code>×4</code>、<code>×5</code>）的功率步骤列表</strong>组成。这种结构极易复刻，但在细节上暴露了两大隐患。</p>
+
+  <figure>
+    <div class="fig-title">样本课表高度模板化，但第 3 周热身激活段出现 30 秒微间歇违规</div>
+    <svg viewBox="0 0 700 390" width="100%" role="img" aria-label="6堂典型Runyala骑行课表的结构分段时长占比图">
+      <!-- Row spacing = 52px, bar height = 24px, left label x=156, bar start x=166, max width = 430px (proportional to 180m = 430px -> 2.388 px/min) -->
+      <!-- Row 1: W1 Sat LSD 180m (15m WU, 150m Z2 Main, 15m CD) -->
+      <text x="156" y="42" text-anchor="end" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#111827">W1 周六 室内LSD</text>
+      <rect x="166" y="25" width="36" height="24" fill="#CBD5E1" />
+      <rect x="202" y="25" width="358" height="24" fill="#007CC3" />
+      <rect x="560" y="25" width="36" height="24" fill="#E2E8F0" />
+      <text x="606" y="42" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">180m · 121 TSS</text>
+
+      <!-- Row 2: W2 Sat 55km 130m (15m WU, 30m Z2, 45m SS work, 30m Rec, 10m CD) -->
+      <text x="156" y="94" text-anchor="end" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#111827">W2 周六 55km路骑</text>
+      <rect x="166" y="77" width="36" height="24" fill="#CBD5E1" />
+      <rect x="202" y="77" width="72" height="24" fill="#007CC3" />
+      <rect x="274" y="77" width="107" height="24" fill="#0284C7" />
+      <rect x="381" y="77" width="72" height="24" fill="#94A3B8" />
+      <rect x="453" y="77" width="24" height="24" fill="#E2E8F0" />
+      <text x="487" y="94" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">130m · 125 TSS</text>
+
+      <!-- Row 3: W4 Fri Endurance 70m (10m WU, 50m Z2, 10m CD) -->
+      <text x="156" y="146" text-anchor="end" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#111827">W4 周五 基础耐力</text>
+      <rect x="166" y="129" width="24" height="24" fill="#CBD5E1" />
+      <rect x="190" y="129" width="119" height="24" fill="#007CC3" />
+      <rect x="309" y="129" width="24" height="24" fill="#E2E8F0" />
+      <text x="343" y="146" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">70m · 50 TSS</text>
+
+      <!-- Row 4: W11 Thu Over-Under 61m (15m WU, 4m Act, 24m O-U, 8m Rec, 10m CD) -->
+      <text x="156" y="198" text-anchor="end" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#111827">W11 周四 阈值O-U</text>
+      <rect x="166" y="181" width="36" height="24" fill="#CBD5E1" />
+      <rect x="202" y="181" width="10" height="24" fill="#F59E0B" />
+      <rect x="212" y="181" width="57" height="24" fill="#1D4ED8" />
+      <rect x="269" y="181" width="19" height="24" fill="#94A3B8" />
+      <rect x="288" y="181" width="24" height="24" fill="#E2E8F0" />
+      <text x="322" y="198" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">61m · 66 TSS</text>
+
+      <!-- Row 5: W7 Thu VO2max 59m (10m WU, 9m Act/Prep, 15m VO2, 15m Rec, 10m CD) -->
+      <text x="156" y="250" text-anchor="end" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#111827">W7 周四 VO2max</text>
+      <rect x="166" y="233" width="24" height="24" fill="#CBD5E1" />
+      <rect x="190" y="233" width="21" height="24" fill="#F59E0B" />
+      <rect x="211" y="233" width="36" height="24" fill="#1D4ED8" />
+      <rect x="247" y="233" width="36" height="24" fill="#94A3B8" />
+      <rect x="283" y="233" width="24" height="24" fill="#E2E8F0" />
+      <text x="317" y="250" font-family="IBM Plex Mono, monospace" font-size="13" fill="#374151">59m · 75 TSS</text>
+
+      <!-- Row 6: W3 Thu Over-Under 51m (15m WU, 3m Act [VIOLATION 30s!], 9m O-U, 9m Rec, 15m CD) -->
+      <text x="156" y="302" text-anchor="end" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#991B1B">W3 周四 阈值O-U</text>
+      <rect x="166" y="285" width="36" height="24" fill="#CBD5E1" />
+      <rect x="202" y="285" width="8" height="24" fill="#DC2626" />
+      <rect x="210" y="285" width="22" height="24" fill="#1D4ED8" />
+      <rect x="232" y="285" width="22" height="24" fill="#94A3B8" />
+      <rect x="254" y="285" width="36" height="24" fill="#E2E8F0" />
+      <text x="300" y="302" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#991B1B">51m · 含 30s 激活 (105–115 rpm 违规)</text>
+
+      <!-- Legend -->
+      <rect x="166" y="346" width="12" height="10" fill="#CBD5E1" />
+      <text x="184" y="356" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13" fill="#4B5563">热身/冷身</text>
+      <rect x="262" y="346" width="12" height="10" fill="#007CC3" />
+      <text x="280" y="356" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13" fill="#4B5563">Z2/甜区主项</text>
+      <rect x="372" y="346" width="12" height="10" fill="#1D4ED8" />
+      <text x="390" y="356" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13" fill="#4B5563">阈值/VO2 主组</text>
+      <rect x="498" y="346" width="12" height="10" fill="#94A3B8" />
+      <text x="516" y="356" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13" fill="#4B5563">组间恢复</text>
+      <rect x="588" y="346" width="12" height="10" fill="#DC2626" />
+      <text x="606" y="356" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="13" fill="#991B1B">违规微段</text>
+    </svg>
+    <figcaption>横向条宽按实际分钟数等比绘制。样本来源：Runyala 单课详情页（W1 周六、W2 周六、W3 周四、W4 周五、W7 周四、W11 周四）。</figcaption>
+  </figure>
+
+  <div class="cols-2">
+    <div class="col-block">
+      <h3>值得保留的优秀课表基因</h3>
+      <p><strong>渐进式热身与分块耐力</strong>：长距离 LSD（如 <a href="https://runyala.com/app/workout/01M1WS047EM619FC21QE16JHDT" target="_blank" rel="noopener noreferrer">W1 周六</a>）将 150 分钟 Z2 拆为 45m×3 + 15m 阶梯小幅递进，避免单调；<a href="https://runyala.com/app/workout/01M57HPFPHRTGQ1941Y6S22A8S" target="_blank" rel="noopener noreferrer">W7 周四 VO2max</a> 采用 5×3m（3m 组间恢复），既达到 15 分钟有效心肺刺激，又完全兼容骑行台 Erg 响应。</p>
+      <p><strong>四段式教练文案</strong>：每堂课固定输出「训练目标 / 训练重点 / 训练补给 / 训练恢复」，让骑行者在踩踏前明确补水、碳水克数与目标踏频，这部分非常适合在自研系统中由 LLM 按模板生成。</p>
+    </div>
+    <div class="col-block">
+      <h3>复刻时必须根除的两大缺陷</h3>
+      <p><strong>Erg 致命微段与异常踏频</strong>：<a href="https://runyala.com/app/workout/01M2ZF2NC6K2A0HVF8P4H9PQ24" target="_blank" rel="noopener noreferrer">W3 周四</a>在热身中插入了 2×30 秒 190–205W 且要求 105–115 rpm 的激活段，直接违背用户提示词；<a href="https://runyala.com/app/workout/01M7FMRGFYVYBWPXJ4M4Q29N3T" target="_blank" rel="noopener noreferrer">W11 周四</a>则未折叠循环，而是把 3 组 Over-Under 展开为 20 个零散步骤。</p>
+      <p><strong>绝对瓦数脱离 FTP 演进</strong>：样本课表均将目标写成固定瓦数区间（如 <code>180-185W</code>），而非 <code>95%–100% FTP</code>。一旦用户调整 FTP，旧模板既无法平滑重算，也会让 LLM 在跨周衔接时失去功率基准锚点。</p>
+    </div>
+  </div>
+</section>
+
+<section class="full-band">
+  <h2>超越 Runyala 的四道代码级硬防线</h2>
+  <p class="measure">你在附件 <code>CAD Planning</code> 规范中已经规划了「本地算法引擎 + 大模型 API 双引擎」以及佳明/Intervals 双源同步。要彻底杜绝 Runyala 在第 3、8、10、12、13 周出现的失控问题，必须在排课输出与写入 Intervals.icu 之间插入四道不可绕过的确定性代码防线。</p>
+  <div class="band-grid">
+    <div class="band-item">
+      <h3>1. 结构化约束校验与自动修复器 <span class="band-code">HardConstraintValidator</span></h3>
+      <p>将时长、TSS、踏频与最短分段从自然语言提示词升级为 JSON 硬参数。无论由本地算法还是 DeepSeek/Gemini 生成，凡出现 <code>&lt;60s</code> 分段自动合并为 60s 激活；凡工作日单课超过 90 分钟或高强度 TSS 超过 90，自动按比例裁剪主项组数并重算 IF/TSS；凡踏频越出 <code>80–100 rpm</code> 自动钳位（除非显式标记专项踏频课）。</p>
+    </div>
+    <div class="band-item">
+      <h3>2. 不可覆盖的减量周硬锁 <span class="band-code">DeloadWeekLock</span></h3>
+      <p>在 <code>macroScheduler.ts</code> 中将每第 4 周（W4/W8/W12）的负荷上限硬编码锁定为前三周均值的 <code>65%–70%</code>，并强制禁止该周出现 VO2max 与超过 150 分钟的路骑/LSD。LLM 仅负责在已锁定的 TSS 预算内编排课表与撰写文案，彻底杜绝「减量周变 461 TSS 强化周」的架构漏洞。</p>
+    </div>
+    <div class="band-item">
+      <h3>3. FTP 跃迁防震缓冲器 <span class="band-code">FtpShockAbsorber</span></h3>
+      <p>全站课表统一以 <code>%FTP</code> 存储、渲染时实时换算瓦数。当检测到 <code>newFTP / oldFTP ≥ 1.04</code>（如 175W→189W，涨幅 8%）时，自动激活 1–2 周适应期保护：保留减量周优先级、将新 FTP 下的高强度主项容量系数暂调为 <code>0.85×</code>，同时在计算 TSB 时使用平滑过渡基线，避免误判疲劳归零。</p>
+    </div>
+    <div class="band-item">
+      <h3>4. 严格 Intervals.icu DSL 编译器 <span class="band-code">dslCompiler.ts</span></h3>
+      <p>所有课表推送至 Intervals.icu 日历前统一经由确定性编译器输出：循环块（如 <code>3x</code>、<code>4x</code>）前后强制插入空行、循环体内零缩进、所有步骤时长 <code>≥ 1m</code>、功率统一采用 <code>%FTP</code> 区间（如 <code>88-92%</code>），并自动将单双周周六锁定为「单周室内 LSD / 双周 55km 路骑」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Runyala 现状 vs CAD Planning 现有规范 vs 升级落地方案</h2>
+  <p class="measure">对比你上一轮整理的 <code>CAD Planning</code> 架构文档与本次逆向拆解结果，你现有的 6 大 Tab 规划、Garmin Personal API + Intervals.icu 双源架构、工作日消耗容量守恒器与射箭/潜水 CAD 跨项叠加模型已经明显领先于 Runyala；当前只需补齐以下 6 项排课内核契约，即可直接进入工程开发。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>核心维度</th>
+          <th>Runyala 实测现状</th>
+          <th>CAD Planning 现有规范</th>
+          <th>本次补充升级项（必做）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>计划生成架构</strong></td>
+          <td>固定 16 周骨架 + 按周 LLM 滚动生成</td>
+          <td>4–24 周本地算法 + DeepSeek/Gemini 双引擎</td>
+          <td>确立「确定性预算分配 → 课表生成 → 硬约束校验」三段管道</td>
+        </tr>
+        <tr>
+          <td><strong>用户约束承载</strong></td>
+          <td>400 字自由文本提示词，极易越界</td>
+          <td>部分约束硬编码，保留自定义 Prompt</td>
+          <td>抽离为结构化 <code>PlanConstraints</code> Schema，自然语言仅作风格补充</td>
+        </tr>
+        <tr>
+          <td><strong>减量周控制</strong></td>
+          <td>仅软标签，W4/W8/W12 均未达 30% 减量</td>
+          <td>3:1 节律下调 30%–35%</td>
+          <td>增加 <code>isDeloadLocked</code> 代码锁，禁止 LLM 改写阶段属性与周 TSS 上限</td>
+        </tr>
+        <tr>
+          <td><strong>FTP 变更处理</strong></td>
+          <td>绝对瓦数固化，突变直接引爆 W12 负荷</td>
+          <td>设置页可改 FTP，无跃迁缓冲逻辑</td>
+          <td>新增 <code>FtpShockAbsorber</code>（涨幅 ≥4% 触发 1–2 周容量缓冲）与全量 <code>%FTP</code> 建模</td>
+        </tr>
+        <tr>
+          <td><strong>跨项与日程扰动</strong></td>
+          <td>无跨项负荷叠加，W12 擅自将周六移至周日</td>
+          <td>已设计按周隔离 CAD 叠加（射箭/潜水/徒步）</td>
+          <td>补充「周六长距离日锚定锁」，仅在用户手动排休或潜水锁触发时才允许平移</td>
+        </tr>
+        <tr>
+          <td><strong>设备与平台下发</strong></td>
+          <td>Garmin 中国区不可下发；依赖 Intervals 同步</td>
+          <td>Intervals.icu <code>POST /events</code> 写回日历</td>
+          <td>内置 Intervals DSL 语法校验（循环头前空行、零缩进、单段 ≥60s）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>约束字段（<code>PlanConstraints</code>）</th>
+          <th>默认值 / 范围</th>
+          <th>校验器自动修复策略（Auto-Repair）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">weeklyHoursRange</td>
+          <td class="mono">[5.0, 9.0] h</td>
+          <td>超出上限时优先缩减周二/周五 Z2 尾段与周六主项，不破坏热身与冷身</td>
+        </tr>
+        <tr>
+          <td class="mono">weekdayMaxMinutes</td>
+          <td class="mono">90 min</td>
+          <td>单堂工作日课 >90m 时强制裁切主项重复次数并重算周 TSS</td>
+        </tr>
+        <tr>
+          <td class="mono">saturdayDurationRange</td>
+          <td class="mono">[120, 240] min</td>
+          <td>锁定周六执行；单数周室内 LSD ≤240m，双数周路骑模拟 120–180m</td>
+        </tr>
+        <tr>
+          <td class="mono">weekdayHighIntensityTss</td>
+          <td class="mono">[60, 90] TSS</td>
+          <td>高强度课（周一/周四，高压时顺延周二/周五）超 90 TSS 时缩减工作组数</td>
+        </tr>
+        <tr>
+          <td class="mono">weeklyTssRange</td>
+          <td class="mono">[350, 500] TSS</td>
+          <td>常规周钳位在 350–500；减量周硬锁为前三周均值的 <code>0.65–0.70×</code></td>
+        </tr>
+        <tr>
+          <td class="mono">minSegmentSeconds</td>
+          <td class="mono">60 s</td>
+          <td>严禁 <code>&lt;60s</code> 微段（防 Erg 10s 延迟）；发现 30s 激活自动合并为 1m 或删除</td>
+        </tr>
+        <tr>
+          <td class="mono">cadenceRangeRpm</td>
+          <td class="mono">[80, 100] rpm</td>
+          <td>非专项高频课强制钳位至 80–100 rpm，过滤异常高/低踏频指令</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <blockquote class="pull-quote">
+    <p>大模型最擅长写「教练说」与在约束内做人性化微调，最不擅长做跨周算术守恒。把周期预算、减量锁、FTP 缓冲和 Erg 防呆全部交给确定性代码，再把创意排课与四段式教练点评交给 LLM，才是复刻并超越 Runyala 的最优解。</p>
+    <footer>基于 13 周实测审计与 CAD Planning 架构规范的工程拆解建议</footer>
+  </blockquote>
+</section>
+
+<section class="sec">
+  <h2>参考来源</h2>
+  <ol class="sources-list">
+    <li><a href="https://runyala.com/app/dashboard" target="_blank" rel="noopener noreferrer">Runyala 主界面（Dashboard）</a> — 导航架构、健康晨报、训练状态与计划入口</li>
+    <li><a href="https://runyala.com/app/profile/plans" target="_blank" rel="noopener noreferrer">Runyala 历史计划列表</a> — 2026 年 9 月 7 日骑行能力提升计划定位</li>
+    <li><a href="https://runyala.com/app/plan?planId=01M1WRVW03XCP4EN231CZTAB5X" target="_blank" rel="noopener noreferrer">2026-09-07 骑行能力提升计划（16 周，目标 FTP 215W）</a> — 第 1～13 周逐周阶段重点、时长与 TSS 审计数据</li>
+    <li><a href="https://runyala.com/app/profile/third-party" target="_blank" rel="noopener noreferrer">Runyala 三方接入设置</a> — Garmin 中国区/国际区与 Intervals.icu 同步能力差异</li>
+    <li><a href="https://runyala.com/app/workout/01M1WS047EM619FC21QE16JHDT" target="_blank" rel="noopener noreferrer">W1 周六：室内长距离 LSD 骑行（180m / 121 TSS）</a> — 单数周 LSD 阶梯分段样本</li>
+    <li><a href="https://runyala.com/app/workout/01M2DEKC361GAKM6K2MR8B4WSF" target="_blank" rel="noopener noreferrer">W2 周六：55KM 进阶路骑强度课（130m / 125 TSS）</a> — 双数周路骑循环分段样本</li>
+    <li><a href="https://runyala.com/app/workout/01M2ZF2NC6K2A0HVF8P4H9PQ24" target="_blank" rel="noopener noreferrer">W3 周四：阈值上下（Over-Under）间歇（51m / 49 TSS）</a> — 30 秒微间歇与 105–115 rpm 违规样本</li>
+    <li><a href="https://runyala.com/app/workout/01M3HFRNB7SFPZR40YJ8J539CB" target="_blank" rel="noopener noreferrer">W4 周五：基础耐力积累（70m / 50 TSS）</a> — 工作日低强度耐力块样本</li>
+    <li><a href="https://runyala.com/app/workout/01M57HPFPHRTGQ1941Y6S22A8S" target="_blank" rel="noopener noreferrer">W7 周四：VO2MAX 最大摄氧量间歇训练（59m / 75 TSS）</a> — 5×3m 高强度间歇样本</li>
+    <li><a href="https://runyala.com/app/workout/01M5SJERWJSYCKFTHPPHS15MBW" target="_blank" rel="noopener noreferrer">W8 周六：55KM 路骑强度课（98m / 94 TSS）</a> — 减量周实战检验课样本</li>
+    <li><a href="https://runyala.com/app/workout/01M7FMRGFYVYBWPXJ4M4Q29N3T" target="_blank" rel="noopener noreferrer">W11 周四：阈值上下交替间歇（61m / 66 TSS）</a> — 非折叠展开式 20 步阈值样本</li>
+  </ol>
+</section>
+
+</body>
+</html>

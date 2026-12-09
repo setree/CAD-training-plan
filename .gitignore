@@ -1,0 +1,12 @@
+# Personal data & credentials — NEVER commit
+.env
+*.local.json
+icu_*.json
+fixtures/private/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.vscode/

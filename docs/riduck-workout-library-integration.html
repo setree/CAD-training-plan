@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riduck 133 堂结构化骑行课程库解析与 CAD Planning 排课引擎融合方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Utilitarian · Technical Library Audit & Scheduler Integration · Answer-First Split Hero · 5-Section Audit-to-Integration Order · IBM Plex Sans + Noto Sans SC + IBM Plex Mono · Cool Technical Grey (#F8FAFC) + Deep Slate Ink (#0F172A) + Teal Accent (#0F766E / #0D9488) + Amber (#92400E / #D97706) · 0px Radius · Single Emphasis Numeral (133) · Signature Element: Constraint Filter Funnel SVG · Chart Types: Horizontal Funnel SVG + Weekly Progression Matrix */
+
+:root {
+  --paper: #F8FAFC;
+  --ink: #0F172A;
+  --ink2: #334155;
+  --mute: #475569;
+  --hair: #CBD5E1;
+  --accent: #0D9488;
+  --accent-text: #115E59;
+  --accent-2: #D97706;
+  --accent-2-text: #92400E;
+  --band-bg: #0F172A;
+  --band-ink: #F8FAFC;
+  --band-mute: #CBD5E1;
+  --band-hair: #334155;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', 'Noto Sans SC', -apple-system, sans-serif;
+  line-height: 1.65;
+  padding: 68px clamp(24px, 10.4vw, 112px) 92px;
+}
+
+.measure { max-width: 68ch; }
+.mono { font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+.val-ok { color: var(--accent-text); font-weight: 600; }
+.val-warn { color: var(--accent-2-text); font-weight: 600; }
+
+.hero {
+  padding-bottom: 36px;
+  border-bottom: 2px solid var(--ink);
+}
+
+h1 {
+  font-size: clamp(34px, 4vw, 50px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  max-width: 24ch;
+}
+
+.deck {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink2);
+  max-width: 64ch;
+}
+
+.hero-split {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--hair);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.hero-left { grid-column: 1 / 9; }
+.hero-right {
+  grid-column: 9 / 13;
+  border-left: 2px solid var(--accent);
+  padding-left: 20px;
+}
+
+.emphasis-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(46px, 5vw, 66px);
+  font-weight: 600;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.emphasis-sub {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+
+.sec { margin-top: 64px; }
+
+h2 {
+  font-size: clamp(23px, 2.4vw, 30px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin-bottom: 16px;
+}
+
+h3 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+p { font-size: 16px; color: var(--ink2); margin-bottom: 14px; }
+p:last-child { margin-bottom: 0; }
+
+code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.strip-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 24px;
+}
+
+.strip-col {
+  border-top: 2px solid var(--ink);
+  padding-top: 14px;
+}
+
+.strip-col.teal { border-top-color: var(--accent); }
+.strip-col.amber { border-top-color: var(--accent-2); }
+
+.strip-col ul { list-style: none; margin-top: 10px; }
+.strip-col li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink2);
+  margin-bottom: 8px;
+}
+.strip-col li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.strip-col.amber li::before { color: var(--accent-2-text); }
+
+figure { margin: 28px 0; }
+.fig-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+figure svg { display: block; width: 100%; height: auto; }
+figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+  border-top: 1px solid var(--hair);
+  padding-top: 8px;
+}
+
+.table-wrap { width: 100%; overflow-x: auto; margin: 24px 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+}
+thead th {
+  font-family: 'IBM Plex Mono', 'Noto Sans SC', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 10px 10px 10px 0;
+  vertical-align: bottom;
+}
+tbody td {
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid var(--hair);
+  color: var(--ink2);
+  vertical-align: top;
+}
+td.num, th.num {
+  font-family: 'IBM Plex Mono', monospace;
+  white-space: nowrap;
+  text-align: right;
+  padding-right: 14px;
+}
+td.nowrap { white-space: nowrap; }
+
+.full-band {
+  margin: 64px calc(-1 * clamp(24px, 10.4vw, 112px));
+  padding: 48px clamp(24px, 10.4vw, 112px);
+  background: var(--band-bg);
+  color: var(--band-ink);
+}
+.full-band h2 { color: var(--band-ink); max-width: 28ch; }
+.full-band p { color: var(--band-mute); }
+
+.band-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 36px;
+  margin-top: 24px;
+}
+.band-item {
+  border-top: 1px solid var(--band-hair);
+  padding-top: 16px;
+}
+.band-item h3 { color: var(--band-ink); font-size: 17px; }
+.band-item p { font-size: 14.5px; line-height: 1.6; color: var(--band-mute); margin-top: 6px; }
+.band-code { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #5EEAD4; }
+
+.pull-quote {
+  margin: 44px 0 0;
+  padding-left: 24px;
+  border-left: 3px solid var(--accent);
+  max-width: 58ch;
+}
+.pull-quote p {
+  font-size: 21px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--ink);
+}
+.pull-quote footer {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--mute);
+}
+
+@media (max-width: 900px) {
+  .hero-split { grid-template-columns: 1fr; }
+  .hero-left, .hero-right { grid-column: 1 / -1; }
+  .hero-right { border-left: none; border-top: 2px solid var(--accent); padding-left: 0; padding-top: 16px; }
+  .strip-3, .band-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>Riduck 课程库深度解码：133 堂结构化模板如何彻底消灭排课越界</h1>
+  <p class="deck">对上传的 <code>zwoSources-CuGi7eDZ.js</code> 进行完整静态解析，发现其中实际包含 65 堂基础/专项课与 68 堂分级追踪课（共 133 堂），并自带恢复拉伸、合法变更矩阵与课后留存追踪等高阶排课元数据。</p>
+  <div class="hero-split">
+    <div class="hero-left">
+      <p><strong>核心融合结论：</strong>与其像 Runyala 那样让大模型从零拼凑分段导致 30 秒微间歇和 461 TSS 失控，不如把 Riduck 这套 <code>riduck.workout.v1</code> 课程库作为 <strong>CAD Planning 的确定性底层积木</strong>。按你的 Erg 防延迟（<code>≥60s</code>）与常规踏频（<code>80–100 rpm</code>）硬约束过滤后，共有 <strong>48 堂核心课表</strong>（32 堂工作日高强度 + 7 堂工作日低强度 + 9 堂周六长距离）可直接进入主排课池；LLM 仅负责「周期选课 + 四段式教练文案」，从此彻底消除分段算术幻觉。</p>
+    </div>
+    <div class="hero-right">
+      <div class="emphasis-num">133 堂</div>
+      <div class="emphasis-sub">结构化 JSON 课表（56 基础 + 9 专项 = 65 堂常规课，外加 68 堂 <code>applied-v2</code> 进阶追踪课），另有 10 份 Legacy ZWO。</div>
+    </div>
+  </div>
+</header>
+
+<section class="sec">
+  <h2>为什么你看到的是 65 堂，而文件里实际藏着 133 堂课表</h2>
+  <p class="measure">解析 <code>WORKOUT_JSON</code> 与 <code>LEGACY_ZWO_SOURCES</code> 后可见，Riduck 将课程库按用途划分为三个目录。前端常规选课列表展示的 65 堂对应 <code>base</code>（56 堂）与 <code>special</code>（9 堂），而另外 68 堂 <code>applied-v2</code> 是 Riduck 专门为「周度目标进阶」设计的 Tier 1–5 阶梯课，每一堂都额外绑定了课后自动评分指标（<code>tracking</code>）。</p>
+
+  <div class="strip-3">
+    <div class="strip-col">
+      <h3>基础常规库 <code>base</code>（56 堂）</h3>
+      <ul>
+        <li>覆盖全功率区间：<code>BASE_60/90/120/180/240</code>、<code>RECOVERY_45</code>、<code>END_150/180_FUEL</code>、<code>TEMPO_60/80/100</code>、<code>SST_3X15/2X24/2X30/2X36</code>。</li>
+        <li>高强度主力：<code>THRD_2X15/2X20/2X25/3X12/4X10/1X40</code>、<code>OU_3X8/3X10/2X15</code>、<code>VO2MAX_4X4..6X5</code>。</li>
+        <li>低踏频/冲刺/微间歇：<code>LCT</code>（3 堂）、<code>HILL</code>（5 堂）、<code>SPR/SPT</code>（5 堂）、<code>HIIT_4020</code>（2 堂）。</li>
+      </ul>
+    </div>
+    <div class="strip-col teal">
+      <h3>进阶追踪库 <code>applied-v2</code>（68 堂）</h3>
+      <ul>
+        <li>按 17 类骑行目标分层（T1→T3/T4/T5），最契合你的目标的是 <code>AW2_FTP_T1~T4</code>、<code>AW2_TT_T1~T4</code>、<code>AW2_STAM_T1~T3</code> 与 <code>AW2_VO2_T1~T5</code>。</li>
+        <li>全部内置 <code>tracking</code> 自动验收集：例如 <code>HOLD</code>（后半组 ÷ 第一组功率维持率）、<code>COMPLETION</code>（目标区间 ±5% 完课率）与 <code>KJ</code>（总做功）。</li>
+        <li>自带 <code>minLevel</code> 门槛，天然适配周日滚动升级逻辑。</li>
+      </ul>
+    </div>
+    <div class="strip-col amber">
+      <h3>专项与旧版库（9 + 10 堂）</h3>
+      <ul>
+        <li><code>special</code>（9 堂）：含 4 堂 FTP 测试（<code>FTP_RAMP_L1/L2/L3</code>、<code>FTP_TEST_20</code>）、<code>APP_OPENER_RACE</code> 赛前开腿、<code>BAL_60/80</code> 综合阶梯与 <code>RPT_30/60</code>。</li>
+        <li><code>FTP_RAMP</code> 额外提供 3 份绝对瓦数版（15s +5W，60W→600W），不依赖旧 FTP 估值。</li>
+        <li><code>LEGACY_ZWO</code>（10 份）：含 <code>HVLI_120/180/240</code> 与 <code>VO2MAX_3X8..6X8</code> 等旧版 XML 模板（含 <code>TEST_100S</code> 调试文件，排课需排除）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>硬约束过滤审计：133 堂课中有 48 堂可直接进入你的主排课池</h2>
+  <p class="measure">将 133 堂课逐一通过你在 Runyala 中验证过的硬约束条件——<strong>① ERG 模式兼容且最短分段 <code>≥60 秒</code></strong>（剔除 33 堂含 10s–40s 微间歇/冲刺课与 13 堂非 ERG 课）、<strong>② 踏频处于 <code>80–100 rpm</code> 或自由踏频</strong>（剔除 33 堂 60–75 rpm 低频爬坡/扭矩课与 105–110 rpm 专项高频课）、<strong>③ 时长与 TSS 命中工作日/周六槽位</strong>——最终精准筛出可直接落地的 48 堂主力模板。</p>
+
+  <figure>
+    <div class="fig-title">经 Erg ≥60s 与常规踏频双道硬过滤后，48 堂主力模板完美覆盖工作日与周六槽位</div>
+    <svg viewBox="0 0 700 360" width="100%" role="img" aria-label="Riduck 133堂课表按用户硬约束逐层过滤漏斗图">
+      <!-- Bar scale: 133 = 420px -> 3.157 px/workout, left label x=196, bar start x=206 -->
+      <!-- Row 1: Total 133 -->
+      <text x="196" y="42" text-anchor="end" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#0F172A">结构化 JSON 总库</text>
+      <rect x="206" y="25" width="420" height="24" fill="#64748B" />
+      <text x="636" y="42" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#0F172A">133</text>
+
+      <!-- Row 2: ERG-Safe (>=60s) 100 -->
+      <text x="196" y="92" text-anchor="end" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#0F172A">通过分段 ≥60s (防Erg延迟)</text>
+      <rect x="206" y="75" width="316" height="24" fill="#0D9488" />
+      <text x="532" y="92" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#115E59">100 (-33 微间歇)</text>
+
+      <!-- Row 3: Standard Cadence + ERG 65 (approx, let's check exact: 32 HI + 7 Low + 9 Sat + 17 other dur/tss = 65!) -->
+      <text x="196" y="142" text-anchor="end" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#0F172A">通过常规踏频 80–100rpm</text>
+      <rect x="206" y="125" width="205" height="24" fill="#0F766E" />
+      <text x="421" y="142" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#115E59">65 (剔除低频/高频与非ERG)</text>
+
+      <!-- Divider -->
+      <line x1="206" y1="168" x2="660" y2="168" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="4,4" />
+
+      <!-- Row 4: Weekday HI Core = 32 -->
+      <text x="196" y="202" text-anchor="end" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#0F172A">槽位 A：工作日高强度</text>
+      <rect x="206" y="185" width="101" height="24" fill="#0284C7" />
+      <text x="317" y="202" font-family="IBM Plex Mono, Noto Sans SC, monospace" font-size="13" fill="#0F172A">32 堂 (≤90m · 50–93 TSS)</text>
+
+      <!-- Row 5: Weekday Low Core = 7 -->
+      <text x="196" y="252" text-anchor="end" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#0F172A">槽位 B：工作日低强度</text>
+      <rect x="206" y="235" width="22" height="24" fill="#0D9488" />
+      <text x="238" y="252" font-family="IBM Plex Mono, Noto Sans SC, monospace" font-size="13" fill="#0F172A">7 堂 (45–90m · 18–66 TSS)</text>
+
+      <!-- Row 6: Sat Indoor LSD = 9 -->
+      <text x="196" y="302" text-anchor="end" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#0F172A">槽位 C：周六长距离 LSD</text>
+      <rect x="206" y="285" width="28" height="24" fill="#D97706" />
+      <text x="244" y="302" font-family="IBM Plex Mono, Noto Sans SC, monospace" font-size="13" fill="#0F172A">9 堂 (120–190m · 76–127 TSS)</text>
+    </svg>
+    <figcaption>数据来源：<code>zwoSources-CuGi7eDZ.js</code> 全量解析。另有 4 堂 FTP 测试课归入独立测试槽位；若周六长距离允许剥离 75rpm 低频限制，还可额外解锁 7 堂 <code>AW2_FONDO</code> / <code>AW2_ULTRA</code> 120–240m 进阶耐力课。</figcaption>
+  </figure>
+</section>
+
+<section class="full-band">
+  <h2>Riduck 课程数据结构自带的四大排课引擎黑科技</h2>
+  <p class="measure">比起单纯的 `.zwo` 功率分段，<code>riduck.workout.v1</code> 真正值钱的是挂载在每堂课上的四个控制字段。它们与你 <code>CAD Planning</code> 中的「佳明准备程度」「工作日消耗」「CAD 跨项叠加」与「周日滚动刷新」几乎是天生绝配。</p>
+  <div class="band-grid">
+    <div class="band-item">
+      <h3>1. 六档恢复拉伸器 <span class="band-code">recoveryStretch.byBand[1..6]</span></h3>
+      <p>每堂含组间恢复的课都预计算了 Band 1（最长恢复）到 Band 6（标准恢复）的时长与 TSS。当晨间准备程度偏低（70–78）或前一日有中高负荷射箭时，引擎无需粗暴砍掉主项，只需把该课从 Band 5 切至 Band 2/3，自动拉长组间恢复并保持主项功率不降质。</p>
+    </div>
+    <div class="band-item">
+      <h3>2. 合法变异状态机 <span class="band-code">coaching.allowedMutations</span></h3>
+      <p>每堂课显式声明允许的调度操作（如 <code>MOVE_WITHIN_WEEK</code>、<code>REDUCE_REPETITIONS</code>、<code>REPLACE_WITH_EASY_SESSION</code>）。在「临时调整」插入潜水（24h 减压锁）或高负荷路骑时，重排状态机可直接查表决定是周内平移、减组还是强制降级，彻底避免写死一堆 <code>if-else</code>。</p>
+    </div>
+    <div class="band-item">
+      <h3>3. 户外转换与替代路由 <span class="band-code">outdoorConversionSupport</span></h3>
+      <p>标记每堂课是否适合户外路骑（<code>SUPPORTED</code> / <code>CONDITIONAL</code> / <code>UNSUPPORTED</code>），并给出官方替代 ID（<code>outdoorAlternativeIds</code>）。双数周周六户外 55km 路骑或用户临时改外骑时，系统可自动将室内的 <code>VO2MAX</code> 映射为 <code>END_TEMPO_BLOCKS</code> 或 <code>BASE_120</code>。</p>
+    </div>
+    <div class="band-item">
+      <h3>4. 课后留存追踪闭环 <span class="band-code">tracking.kind (HOLD / COMPLETION)</span></h3>
+      <p>68 堂 <code>applied-v2</code> 课表自带精确到秒的评估切片（如 <code>AW2_FTP_T2</code> 对比第 2 组与第 1 组 20 分钟的功率维持率 <code>HOLD</code>）。Tab 4 课后复盘直接基于 Intervals 秒级流算出该指标：维持率 ≥95% 则下周日自动解锁 <code>T+1</code>，低于 90% 则原地巩固或触发减量。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>排课引擎融合方案：从「LLM 手写分段」升级为「模板编排 + 动态缩放」</h2>
+  <p class="measure">将 Riduck 48 堂主力模板接入 <code>CAD Planning</code> 的 <code>macroScheduler.ts</code> 后，排课流程变为三步：<strong>① 宏周期与预算锁定</strong>（按 3:1 节律与 FTP 跃迁缓冲确定本周各槽位的目标类型与 TSS 上限）；<strong>② 模板检索与匹配</strong>（根据当前周期阶段、<code>minLevel</code>、用户约束过滤出最佳候选模板 ID，避免连续两周重复同一课）；<strong>③ 动态微调与编译</strong>（按佳明准备程度选择 <code>recoveryStretch</code> 档位，开启「工作日消耗守恒开关」时自动对 <code>REDUCE_REPETITIONS</code> 课表减 1 组并在尾段补 10–12m Z2，最后统一由 <code>dslCompiler.ts</code> 编译为 Intervals.icu 合法语法）。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>宏周期阶段</th>
+          <th>周一高强度（60–90 TSS）</th>
+          <th>周二低强度（≤90m）</th>
+          <th>周四高强度（60–90 TSS）</th>
+          <th>周五恢复/耐力</th>
+          <th>周六长距离（单周 LSD / 双周路骑）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="nowrap"><strong>基础期 (Base)</strong></td>
+          <td class="mono">AW2_FTP_T1 (65m/56)<br>AW2_GEN_T3 (75m/60)</td>
+          <td class="mono">BASE_60 (70m/40)<br>AW2_RET_T2 (63m/41)</td>
+          <td class="mono">OU_TEMPO_3X10 (63m/49)<br>TEMPO_60 (85m/76)</td>
+          <td class="mono">RECOVERY_45 (45m/18)</td>
+          <td class="mono">单：BASE_180 (190m/112)<br>双：END_TEMPO_BLOCKS (130m/101)</td>
+        </tr>
+        <tr>
+          <td class="nowrap"><strong>强化期 I (Build 1)</strong></td>
+          <td class="mono">AW2_FTP_T2 (66m/66)<br>SST_3X15 (83m/76)</td>
+          <td class="mono">AW2_RET_T3 (75m/51)<br>BASE_60 (70m/40)</td>
+          <td class="mono">OU_3X8 (55m/50)<br>THRD_2X15 (60m/57)</td>
+          <td class="mono">RECOVERY_45 (45m/18)<br>AW2_GEN_T1 (45m/30)</td>
+          <td class="mono">单：END_150_FUEL (150m/101)<br>双：AW2_STAM_T2 (120m/89)</td>
+        </tr>
+        <tr>
+          <td class="nowrap"><strong>强化期 II (Build 2)</strong></td>
+          <td class="mono">SST_2X24 (78m/77)<br>AW2_FTP_T3 (69m/69)</td>
+          <td class="mono">AW2_RET_T3 (75m/51)<br>BAL_60 (78m/66)</td>
+          <td class="mono">OU_3X10 (63m/61)<br>VO2MAX_4X5 (61m/54)</td>
+          <td class="mono">RECOVERY_45 (45m/18)</td>
+          <td class="mono">单：END_180_FUEL (180m/127)<br>双：TEMPO_100 (125m/119)</td>
+        </tr>
+        <tr>
+          <td class="nowrap"><strong>峰值突破 (Peak)</strong></td>
+          <td class="mono">THRD_2X20 (70m/72)<br>AW2_FTP_T4 (69m/76)</td>
+          <td class="mono">BASE_60 (70m/40)</td>
+          <td class="mono">VO2MAX_5X5 (71m/65)<br>THRD_2X25 (80m/87)</td>
+          <td class="mono">RECOVERY_45 (45m/18)</td>
+          <td class="mono">单：END_180_FUEL (180m/127)<br>双：AW2_GRAVEL_T4 (122m/112)</td>
+        </tr>
+        <tr>
+          <td class="nowrap"><strong>减量锁 (Deload*)</strong></td>
+          <td class="mono">AW2_FTP_T1 (65m/56)<br>限 1 堂甜区维持</td>
+          <td class="mono">RECOVERY_45 (45m/18)</td>
+          <td class="mono">AW2_GEN_T2 (60m/44)<br>禁 VO2max/高阈值</td>
+          <td class="mono">RECOVERY_45 (45m/18)</td>
+          <td class="mono">BASE_120 (130m/76)<br>总周 TSS 锁在 220–260</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>特殊场景 / 异常事件</th>
+          <th>排课逻辑触发规则</th>
+          <th>自动调用的 Riduck 模板 / 机制</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>FTP 跃迁（涨幅 ≥4%）</strong></td>
+          <td>全库天然使用 <code>basis: "relative"</code> 自动重算瓦数；激活 1–2 周防震缓冲</td>
+          <td>暂停 <code>T+1</code> 升级，高强度槽位锁定 <code>Band 2</code> 拉伸恢复，若恰逢减量周则严格执行 <code>Deload*</code></td>
+        </tr>
+        <tr>
+          <td><strong>高负荷射箭次日（≥60 TSS）</strong></td>
+          <td>中枢神经疲劳保护 + 周容量守恒</td>
+          <td>查询 <code>allowedMutations</code>，将次日阈值/VO2 切为 <code>Band 2</code> 或降一级至 <code>AW2_FTP_T1</code> + 尾段补 10m Z2</td>
+        </tr>
+        <tr>
+          <td><strong>潜水后 24 小时减压锁</strong></td>
+          <td>强制禁止 Z4–Z7 高强度间歇</td>
+          <td>触发 <code>REPLACE_WITH_EASY_SESSION</code>，直接替换为 <code>RECOVERY_45</code> 或 <code>BASE_60</code></td>
+        </tr>
+        <tr>
+          <td><strong>周期末 FTP 重测</strong></td>
+          <td>第 8 周末或第 16 周末触发</td>
+          <td>按需调用 <code>FTP_RAMP_L2</code>（绝对瓦数 15s +5W 版）或 <code>FTP_TEST_20</code>（自动关闭 ERG 提示）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <blockquote class="pull-quote">
+    <p>Runyala 提供了「健康晨报 + 周度复盘」的产品形态，而 Riduck 这 133 堂结构化课程库提供了工业级的「相对功率积木 + 恢复拉伸 + 合法变异」排课底座。两者合体后，你的自研网站在排课稳定性上将直接超越原版 Runyala。</p>
+    <footer>配套清洗后的完整课程库已导出为 <code>riduck_workout_catalog.json</code>，可直接导入前端或后端排课引擎</footer>
+  </blockquote>
+</section>
+
+</body>
+</html>
