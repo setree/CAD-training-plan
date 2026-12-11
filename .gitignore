@@ -2,6 +2,8 @@
 .env
 *.local.json
 icu_*.json
+cad_planning_backup_*.json
+*.secret.*
 fixtures/private/
 
 # OS & Editor

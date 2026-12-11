@@ -447,7 +447,7 @@ tailwind.config = {
     <div class="min-w-0">
       <div class="flex items-center gap-1.5">
         <span class="text-sm font-bold text-[#F3F4F6] tracking-tight truncate">CAD Planning</span>
-        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v17.7</span>
+        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v17.8</span>
       </div>
       <div class="text-[11px] text-[#8B949E] font-mono truncate mt-0.5" id="hdr-subline">FTP — · 课程池加载中</div>
     </div>
@@ -497,7 +497,7 @@ tailwind.config = {
   <div class="flex items-center gap-2 min-w-0">
     <div class="w-7 h-7 rounded bg-[#007CC3] flex items-center justify-center text-white font-bold text-[11px] shrink-0">CAD</div>
     <span class="text-sm font-bold text-[#F3F4F6] truncate">CAD Planning</span>
-    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v17.7</span>
+    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v17.8</span>
   </div>
   <div class="flex items-center gap-1.5 shrink-0">
     <button type="button" id="btn-coach-mobile" data-tab="coach" class="hidden min-h-[36px] px-2.5 py-1 rounded bg-[#151A21] border border-[#007CC3] text-[#00A8E8] text-xs font-semibold shrink-0">AI教练</button>
@@ -1169,7 +1169,7 @@ tailwind.config = {
       <!-- Card 2: Independent Workout Output, Push Contract & Hardware Preferences -->
       <div class="lg:col-span-5 card card-top-green p-3 lg:p-4 space-y-3 min-w-0">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-[#F3F4F6]">课表输出与设备偏好（Garmin / NEO 2T）</h3>
+          <h3 class="text-sm font-bold text-[#F3F4F6]">课表输出与设备偏好（佳明数据体系 / 智能骑行台）</h3>
           <span class="gc-label">DSL &amp; PUSH</span>
         </div>
         <p class="text-[11px] text-[#8B949E]">以下为全局硬件与推送格式偏好，不改变排课计划本身，修改后对当前课表的 DSL 预览与 Intervals.icu 推送立即生效。</p>
@@ -1185,7 +1185,7 @@ tailwind.config = {
             <input type="checkbox" id="set-single-point-pwr" class="w-4 h-4 mt-0.5 accent-[#00A8E8] shrink-0">
             <div class="min-w-0">
               <div class="text-xs font-semibold text-[#F3F4F6]">DSL 功率目标改用单点百分比</div>
-              <div class="text-[11px] text-[#8B949E] mt-0.5">默认关闭（输出约 10–15W 对称区间，佳明码表/NEO 2T 推荐）；测试台阶与短冲刺始终保持精确单点。</div>
+              <div class="text-[11px] text-[#8B949E] mt-0.5">默认关闭（输出约 10–15W 对称区间，佳明数据体系与智能骑行台推荐）；测试台阶与短冲刺始终保持精确单点。</div>
             </div>
           </label>
           <label class="flex items-start gap-2.5 p-2.5 rounded bg-[#0B0E11] border border-[#262E3A] hover:border-[#007CC3] cursor-pointer transition">
@@ -1354,7 +1354,7 @@ const WORKOUT_CATALOG = __CATALOG_JSON__;
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v17.7';
+const APP_VERSION = 'v17.8';
 const isRideType = t => /Ride$/i.test(String(t || ''));
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
@@ -5884,6 +5884,91 @@ function getCoachWeeklySnapshot(weekStart) {
   };
 }
 
+// v17.8: Strict time-anchored weekly review context (never leaks today's live state into historical weeks)
+function buildWeeklyReviewContextPacket(weekStart) {
+  const todayStr = localDateStr(new Date());
+  const snap = getCoachWeeklySnapshot(weekStart);
+  const weekEnd = snap.weekEnd;
+  const isHistorical = weekEnd < todayStr;
+  const flt = STATE.planConfig.filters;
+  const wellStart = addDays(weekStart, -7);
+  const windowWell = (STATE.wellness || [])
+    .filter(w => {
+      const dt = String(w.date || w.id || '').slice(0, 10);
+      return dt >= wellStart && dt <= weekEnd;
+    })
+    .map(w => ({
+      date: String(w.date || w.id || '').slice(0, 10),
+      ctl: w.ctl != null ? +Number(w.ctl).toFixed(1) : null,
+      atl: w.atl != null ? +Number(w.atl).toFixed(1) : null,
+      hrv: w.hrv || w.hrvSDNN || null,
+      rhr: w.restingHR || null,
+      sleepH: w.sleepSecs ? +(w.sleepSecs / 3600).toFixed(2) : null,
+      sleepScore: w.sleepScore != null ? w.sleepScore : null,
+      readiness: w.readiness != null ? w.readiness : null,
+      fatigue: w.fatigue != null ? w.fatigue : null,
+      soreness: w.soreness != null ? w.soreness : null,
+      stress: w.stress != null ? w.stress : null,
+      steps: w.steps != null ? w.steps : null
+    }));
+  const lastW = windowWell[windowWell.length - 1] || null;
+  const endCtl = lastW && lastW.ctl != null ? lastW.ctl : null;
+  const endAtl = lastW && lastW.atl != null ? lastW.atl : null;
+  const weekEndState = {
+    asOfDate: lastW ? lastW.date : weekEnd,
+    ctl: endCtl,
+    atl: endAtl,
+    tsb: (endCtl != null && endAtl != null) ? +(endCtl - endAtl).toFixed(1) : null,
+    acwr: (endCtl != null && endCtl > 5 && endAtl != null) ? +(endAtl / endCtl).toFixed(2) : null,
+    avgHrv: snap.avgHrv,
+    avgSleepH: snap.avgSleepH,
+    avgRhr: snap.avgRhr
+  };
+  const planWk = (STATE.plan && Array.isArray(STATE.plan.weeks)) ? STATE.plan.weeks.find(w => w.startDate === weekStart) : null;
+  const evaluatedWeekPlan = planWk ? {
+    weekNum: planWk.weekNum, phase: planWk.phase, isDeload: !!planWk.isDeload, isTaper: !!planWk.isTaper, targetWkTss: planWk.targetWkTss,
+    days: planWk.days.map(d => {
+      const w = d.workoutId && !d.skipped ? CATALOG_BY_ID[d.workoutId] : null;
+      const m = w ? calcMetricsFromSegments(getEffectiveSegments(w, flt, d.mod || {})) : null;
+      return { date: d.date, role: d.role, skipped: !!d.skipped, workout: w ? `${w.n}(${m.durationMin}m/${m.tss}TSS)` : 'REST' };
+    })
+  } : null;
+
+  const nextStart = addDays(weekStart, 7);
+  const nextPlanWk = (STATE.plan && Array.isArray(STATE.plan.weeks)) ? STATE.plan.weeks.find(w => w.startDate === nextStart) : null;
+  let followingWeek = null;
+  if (isHistorical) {
+    const nextSnap = getCoachWeeklySnapshot(nextStart);
+    followingWeek = {
+      relation: 'historical_following_week_actual',
+      weekStart: nextSnap.weekStart, weekEnd: nextSnap.weekEnd,
+      planTss: nextSnap.planTss, actTss: nextSnap.actTss, adherence: nextSnap.adherence,
+      actCount: nextSnap.actCount, avgRpe: nextSnap.avgRpe, avgHrv: nextSnap.avgHrv, avgSleepH: nextSnap.avgSleepH
+    };
+  } else if (nextPlanWk) {
+    followingWeek = {
+      relation: 'upcoming_next_week_plan',
+      weekNum: nextPlanWk.weekNum, startDate: nextPlanWk.startDate, phase: nextPlanWk.phase,
+      isDeload: !!nextPlanWk.isDeload, isTaper: !!nextPlanWk.isTaper, targetWkTss: nextPlanWk.targetWkTss,
+      plannedTss: getWeekSummary(nextPlanWk, flt).sumTss
+    };
+  }
+
+  return {
+    reviewMode: isHistorical ? 'historical_review' : 'current_week_sunday_review',
+    evaluatedWeekRange: `${weekStart} ~ ${weekEnd}`,
+    athlete: {
+      ftp: STATE.settings.ftp, weight: STATE.settings.weight,
+      rhr: STATE.settings.rhr, lthr: STATE.settings.lthr, maxHr: STATE.settings.maxHr
+    },
+    weekEndState,
+    evaluatedWeekSnapshot: snap,
+    evaluatedWeekPlan,
+    evaluatedAndPrior7dWellness: windowWell,
+    followingWeek
+  };
+}
+
 async function callLlmCoach(userPrompt, { contextPacket = null, history = [], timeoutMs = 25000 } = {}) {
   const s = STATE.settings || {};
   const provider = s.llmProvider || 'none';
@@ -5893,7 +5978,7 @@ async function callLlmCoach(userPrompt, { contextPacket = null, history = [], ti
   if (!apiKey && provider !== 'openai_compat') throw new Error('请先在「系统设置」填入 LLM API Key');
 
   const sysPrompt = [
-    '你是专业自行车耐力与运动康复 AI 教练（熟悉功率训练、Polarized/SweetSpot 周期、Garmin/Tacx ERG 以及反曲/复合弓射箭跨项负荷对冲）。',
+    '你是专业自行车耐力与运动康复 AI 教练（熟悉功率训练、Polarized/SweetSpot 周期、佳明数据体系与智能骑行台 ERG 以及反曲/复合弓射箭跨项负荷对冲）。',
     '规则：1) 严格基于下方 JSON 真实数据作答，绝不编造未提供的数字；2) 尊重 G1-G4 安全护栏与医学红旗（发烧/颈下症状严禁训练，关节痛降级）；3) 输出简洁中文要点（含具体功率/时长/补给/康复建议）；4) 你只提供教练建议，不静默改写用户课表。',
     contextPacket ? `\n【实时训练与生理上下文 JSON】\n${JSON.stringify(contextPacket)}` : ''
   ].join('\n');
@@ -6296,14 +6381,17 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
       const box = document.getElementById('coach-weekly-result');
       if (!isLlmEnabled()) { toast('请先在「系统设置」启用 LLM 引擎', 'warn'); return; }
       const selMon = document.getElementById('coach-weekly-select')?.value || mondayOfDateStr(localDateStr(new Date()));
-      const snap = getCoachWeeklySnapshot(selMon);
-      if (box) { box.classList.remove('hidden'); box.innerHTML = `<span class="text-[#8B949E]">AI 教练正在评价 ${snap.weekStart} ~ ${snap.weekEnd} 一周课程完成度与身体状况...</span>`; }
+      const pkt = buildWeeklyReviewContextPacket(selMon);
+      const snap = pkt.evaluatedWeekSnapshot;
+      const isHist = pkt.reviewMode === 'historical_review';
+      if (box) { box.classList.remove('hidden'); box.innerHTML = `<span class="text-[#8B949E]">AI 教练正在${isHist ? '按历史时间节点复盘' : '评价'} ${snap.weekStart} ~ ${snap.weekEnd} 一周课程完成度与身体状况...</span>`; }
       try {
-        const reply = await callLlmCoach(
-          `请作为周日复盘教练，全面评价过去一周（${snap.weekStart} ~ ${snap.weekEnd}）的训练落实与身体状况：1) 课程完成程度与负荷达成度（计划 ${snap.planTss ?? '--'} vs 实际 ${snap.actTss} TSS，达成率 ${snap.adherence ?? '--'}%，骑行 ${snap.actCount} 场 / ${snap.actHours}h，射箭叠加 ${snap.crossTss} A-TSS）；2) 结合佳明活动 RPE（均值 ${snap.avgRpe ?? '--'}）、有氧解耦（${snap.avgDec ?? '--'}%）与 M4 执行分（${snap.avgExec ?? '--'}）评价训练质量；3) 结合该周 HRV/睡眠/RHR 判断身体疲劳吸收状况；4) 给出下周课表是按期推进、原地巩固还是减量的明确建议。`,
-          { contextPacket: buildCoachContextPacket({ weeklyReviewSnapshot: snap }) }
-        );
-        if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="text-[#F39C12]">AI 周度复盘评估（${esc(snap.weekStart.slice(5))}~${esc(snap.weekEnd.slice(5))}）</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div>${renderSafeMarkdown(reply)}</div>`;
+        const promptTxt = isHist
+          ? `请严格锚定历史周 ${snap.weekStart} ~ ${snap.weekEnd} 的时间节点进行回溯复盘（不要使用今天的实时状态，也不要推断未来的下周）：1) 评价该周课程完成度与负荷达成（计划 ${snap.planTss ?? '--'} vs 实际 ${snap.actTss} TSS，达成率 ${snap.adherence ?? '--'}%，骑行 ${snap.actCount} 场 / ${snap.actHours}h，射箭叠加 ${snap.crossTss} A-TSS）；2) 结合该周佳明 RPE（均值 ${snap.avgRpe ?? '--'}）、解耦（${snap.avgDec ?? '--'}%）与执行分（${snap.avgExec ?? '--'}）点评训练质量；3) 基于该周末（asOfDate）的 CTL/ATL/TSB/ACWR 与该周 HRV/睡眠/RHR 评价当时身体疲劳吸收；4) 结合紧随其后的实际次周（followingWeek）复盘当时衔接是否合理及可吸取的经验。`
+          : `请作为周日复盘教练，全面评价本周（${snap.weekStart} ~ ${snap.weekEnd}）的训练落实与身体状况：1) 课程完成程度与负荷达成度（计划 ${snap.planTss ?? '--'} vs 实际 ${snap.actTss} TSS，达成率 ${snap.adherence ?? '--'}%，骑行 ${snap.actCount} 场 / ${snap.actHours}h，射箭叠加 ${snap.crossTss} A-TSS）；2) 结合佳明活动 RPE（均值 ${snap.avgRpe ?? '--'}）、有氧解耦（${snap.avgDec ?? '--'}%）与 M4 执行分（${snap.avgExec ?? '--'}）评价训练质量；3) 结合截至本周末的 CTL/ATL/TSB/ACWR 与本周 HRV/睡眠/RHR 判断身体疲劳吸收状况；4) 结合下一周计划（followingWeek）给出下周按期推进、原地巩固还是减量的明确建议。`;
+        const reply = await callLlmCoach(promptTxt, { contextPacket: pkt });
+        const titleLabel = isHist ? `AI 历史周回溯复盘（${esc(snap.weekStart.slice(5))}~${esc(snap.weekEnd.slice(5))}）` : `AI 周日复盘评估（${esc(snap.weekStart.slice(5))}~${esc(snap.weekEnd.slice(5))}）`;
+        if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="text-[#F39C12]">${titleLabel}</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div>${renderSafeMarkdown(reply)}</div>`;
       } catch (err) {
         if (box) box.innerHTML = `<span class="text-[#E74C3C]">周度评估失败：${esc(err.message)}</span>`;
       }

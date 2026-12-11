@@ -1,6 +1,6 @@
-# CAD Planning (v17.7) — Antigravity 架构交接书与开发规则
+# CAD Planning (v17.8) — Antigravity 架构交接书与开发规则
 
-本项目是 **CAD Planning（当前版本 v17.7）**：单文件、零后端、纯前端的骑行 + 射箭自适应训练规划系统，直连 Intervals.icu API，面向 Garmin Edge + Tacx NEO 2T 室内外骑行与反曲/复合弓射箭跨项负荷管理。
+本项目是 **CAD Planning（当前版本 v17.8）**：单文件、零后端、纯前端的骑行 + 射箭自适应训练规划系统，直连 Intervals.icu API，基于佳明数据体系与智能骑行台，支持室内外骑行与反曲/复合弓射箭跨项负荷管理。
 
 ## 一、五条开发铁律（修改前必读）
 
@@ -11,7 +11,7 @@
    - `auditPlanInvariants()` 的 12 项独立审计 ID 不可随意删减或弱化。
    - 云端同步命名与 ID 契约不可破坏：`[CAD Wx/Y] 课程名` 与 `external_id = cad_plan_{id}_w{X}of{Y}_{date}`。
 4. **尊重硬件与训练边界**：
-   - Intervals.icu 推送默认采用 **±3% 且总宽度 ≤15W** 的对称功率区间（`Math.floor(7.5/ftp*100)` 封顶），并保留 `singlePointPower` 单点开关；`FTP_RAMP_*` 台阶输出精确单点 `%`，`FTP_TEST_20` 主段保持 `freeride`，短 `SPRINT` 固定单点功率（已验证适配 Garmin Edge + Tacx NEO 2T ERG）。
+   - Intervals.icu 推送默认采用 **±3% 且总宽度 ≤15W** 的对称功率区间（`Math.floor(7.5/ftp*100)` 封顶），并保留 `singlePointPower` 单点开关；`FTP_RAMP_*` 台阶输出精确单点 `%`，`FTP_TEST_20` 主段保持 `freeride`，短 `SPRINT` 固定单点功率（适配佳明数据体系与智能骑行台 ERG）。
    - 课程库中 91/136 堂为原生自由踏频课（45 堂带目标踏频），`#set-auto-cadence` 自动补踏频默认关闭，不可强制改写原库踏频意图。
    - 绝不向用户隐藏关键调整（所有高影响修改走 M8 非静默提案确认，禁止静默覆盖已同步课表）。
 5. **每次改动必跑回归**：每次修改并编译后，必须执行 `node tests/regression.mjs` 全部通过方可交付。
