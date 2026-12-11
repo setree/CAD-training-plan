@@ -97,7 +97,7 @@ assert.equal(selfTest.pass, true, `runSelfTest failed: ${JSON.stringify(selfTest
 assert.equal(selfTest.catalogTotal, 136, 'Expected 136 catalog workouts');
 assert.equal(selfTest.dslErrors, 0, 'Expected 0 DSL errors');
 assert.equal(selfTest.hangulLeft, 0, 'Expected 0 Hangul characters left');
-console.log('✓ [1/6] window.runSelfTest passed (136 workouts, 0 DSL errors, 0 Hangul)');
+console.log('✓ [1/7] window.runSelfTest passed (136 workouts, 0 DSL errors, 0 Hangul)');
 
 // 2. Real 30-combo Scheduling Matrix (2-7 trainDays x 4/8/12/16/24 weeks) — fixes C0
 const matrixCheck = vm.runInContext(`(() => {
@@ -133,7 +133,7 @@ const matrixCheck = vm.runInContext(`(() => {
   return { total: daysList.length * weeksList.length, failures };
 })()`, ctx);
 assert.equal(matrixCheck.failures.length, 0, `Matrix failures: ${JSON.stringify(matrixCheck.failures)}`);
-console.log(`✓ [2/6] Real scheduling matrix passed (${matrixCheck.total}/${matrixCheck.total} combos, 12/12 invariants each)`);
+console.log(`✓ [2/7] Real scheduling matrix passed (${matrixCheck.total}/${matrixCheck.total} combos, 12/12 invariants each)`);
 
 // 3. Archery A-TSS Engine Sanity & Monotonicity Checks
 const archeryCheck = vm.runInContext(`(() => {
@@ -146,7 +146,7 @@ const archeryCheck = vm.runInContext(`(() => {
 assert.equal(archeryCheck.zero, 0, 'Zero archery session should yield 0 A-TSS');
 assert.ok(archeryCheck.rLight > 0 && archeryCheck.rHeavy > archeryCheck.rLight, `Unexpected archery A-TSS scaling: ${JSON.stringify(archeryCheck)}`);
 assert.ok(archeryCheck.cMid > 0, `Expected positive compound A-TSS, got ${archeryCheck.cMid}`);
-console.log(`✓ [3/6] Archery A-TSS engine passed (light=${archeryCheck.rLight}, compound=${archeryCheck.cMid}, heavy=${archeryCheck.rHeavy})`);
+console.log(`✓ [3/7] Archery A-TSS engine passed (light=${archeryCheck.rLight}, compound=${archeryCheck.cMid}, heavy=${archeryCheck.rHeavy})`);
 
 // 4. R1-R4 Remote Plan Continuation, Duplicate-W1 Regression & activeWeek Alignment
 const contCheck = vm.runInContext(`(() => {
@@ -199,7 +199,7 @@ assert.equal(contCheck.firstWk, 2, `Expected first weekNum=2, got ${contCheck.fi
 assert.equal(contCheck.lastWk, 12, `Expected last weekNum=12, got ${contCheck.lastWk}`);
 assert.equal(contCheck.activeBNum, 3, `Expected activeWeek=3 on W2..W12 plan, got ${contCheck.activeBNum}`);
 assert.equal(contCheck.activeBStart, '2026-12-14', `Expected activeWeek=3 start=2026-12-14, got ${contCheck.activeBStart}`);
-console.log(`✓ [4/6] R1–R4 Continuation & W1/activeWeek alignment passed (no 11/30 dup W1, W${contCheck.firstWk}..W${contCheck.lastWk})`);
+console.log(`✓ [4/7] R1–R4 Continuation & W1/activeWeek alignment passed (no 11/30 dup W1, W${contCheck.firstWk}..W${contCheck.lastWk})`);
 
 // 5. R1 Reload Persistence (fresh VM) + R5 FTP Ramp DSL Check
 const reloadStorage = new Map([[ 'CAD_PLANNING_V21_STATE', contCheck.persistedRaw ]]);
@@ -238,7 +238,7 @@ assert.equal(r1r5Check.auditPassed, r1r5Check.auditTotal, `R1 reload audit faile
 assert.equal(r1r5Check.rampHasFreeride, false, 'R5 failed: FTP_RAMP_L2 must NOT compile ramp steps as freeride');
 assert.equal(r1r5Check.rampHas90Pct, true, 'R5 failed: FTP_RAMP_L2 should emit exact single-point 90% step');
 assert.equal(r1r5Check.test20Has20mFreeride, true, 'R5 failed: FTP_TEST_20 must keep 20m freeride block');
-console.log('✓ [5/6] R1 reload persistence (12/12 audit) & R5 FTP_RAMP / FTP_TEST_20 DSL passed');
+console.log('✓ [5/7] R1 reload persistence (12/12 audit) & R5 FTP_RAMP / FTP_TEST_20 DSL passed');
 
 // 6. Batch 2 Checks: C1/C2 Net CTL & C8/C9 Archery Protection Fallback + Revert
 const batch2Check = vm.runInContext(`(() => {
@@ -302,6 +302,53 @@ assert.equal(batch2Check.gapStarts.includes('2026-12-14'), false, `Gap weeks sho
 assert.equal(batch2Check.gapStarts.includes('2026-12-21'), false, `Gap weeks should stay empty: ${JSON.stringify(batch2Check.gapStarts)}`);
 assert.equal(batch2Check.gapActiveStart, '2027-01-04', `Expected activeWeek to open on 2027-01-04, got ${batch2Check.gapActiveStart}`);
 assert.equal(batch2Check.gapInvOk, true, 'Future-gap continuation plan should pass 12/12 audit');
-console.log(`✓ [6/6] Batch 2 & future-gap passed (archery mode=${batch2Check.p1Mode} & revert ok; Net CTL maintain=${batch2Check.mRes.net}, build=${batch2Check.bRes.net}; 2027-01 gap ok)`);
+console.log(`✓ [6/7] Batch 2 & future-gap passed (archery mode=${batch2Check.p1Mode} & revert ok; Net CTL maintain=${batch2Check.mRes.net}, build=${batch2Check.bRes.net}; 2027-01 gap ok)`);
+
+// 7. v16.2 Edge-Case Guards (A1/A2/B1/B2/B3/B4/B5)
+const v162Check = vm.runInContext(`(() => {
+  const backup = JSON.parse(JSON.stringify(STATE));
+  try {
+    // B5: Non-Monday startDate (Wednesday 2026-12-02) normalizes to Monday 2026-11-30
+    STATE = defaultState();
+    STATE.planConfig.startDate = '2026-12-02';
+    generateFullPlan(false);
+    const normMon = STATE.plan.weeks[0].startDate;
+
+    // B1/B2: Shifting continueStartDate +1w (12-21) and +3w (2027-01-04) preserves W1(11-30) & W2(12-07)
+    STATE = defaultState();
+    STATE.undoByWeek = { 3: ['stale_undo'] };
+    STATE.weeklyCrossByWeek = { 3: [{ id: 'old_arch', dayIdx: 0, date: '2026-10-01', atss: 60, checked: true }] };
+    STATE.remotePlannedEvents = [
+      { id: 'r1', category: 'WORKOUT', start_date_local: '2026-12-01T00:00:00', name: '[CAD W1/12] Z2 60m', icu_training_load: 48, moving_time: 3600 },
+      { id: 'r2', category: 'WORKOUT', start_date_local: '2026-12-08T00:00:00', name: '[CAD W2/12] SST', icu_training_load: 72, moving_time: 3600 },
+    ];
+    continuePlanFromRemote({ anchorWeekNum: 2, totalWeeks: 12, continueStartDate: '2026-12-21', persist: false });
+    const b2Locked = STATE.plan.weeks.filter(w => w.locked).map(w => ({ w: w.weekNum, s: w.startDate }));
+    const b2AllNums = STATE.plan.weeks.map(w => w.weekNum);
+    const b3UndoEmpty = Object.keys(STATE.undoByWeek || {}).length === 0;
+    const b3CrossEmpty = Object.keys(STATE.weeklyCrossByWeek || {}).length === 0;
+
+    continuePlanFromRemote({ anchorWeekNum: 2, totalWeeks: 12, continueStartDate: '2027-01-04', persist: false });
+    const b1Locked = STATE.plan.weeks.filter(w => w.locked).map(w => ({ w: w.weekNum, s: w.startDate }));
+
+    // B4: Conflict between external_id (w1) and title ([CAD W2/12]) prefers title & flags conflict
+    const b4Tag = parseRemoteCycleTag({ external_id: 'cad_plan_abc_w1of12_2026-12-08', name: '[CAD W2/12] SST' });
+
+    return { normMon, b2Locked, b2AllNums, b1Locked, b3UndoEmpty, b3CrossEmpty, b4Tag };
+  } finally {
+    STATE = backup;
+  }
+})()`, ctx);
+assert.equal(v162Check.normMon, '2026-11-30', `B5 failed: expected 2026-11-30, got ${v162Check.normMon}`);
+assert.equal(v162Check.b2Locked.length, 2, `B2 failed: expected 2 locked weeks, got ${JSON.stringify(v162Check.b2Locked)}`);
+assert.equal(v162Check.b2Locked[0].w, 1);
+assert.equal(v162Check.b2Locked[1].w, 2);
+assert.equal(v162Check.b2AllNums.length, 12, `B2 failed: expected 12 weeks total, got ${v162Check.b2AllNums.length}`);
+assert.equal(v162Check.b1Locked.length, 2, `B1 failed: expected 2 locked weeks preserved on 2027-01-04, got ${JSON.stringify(v162Check.b1Locked)}`);
+assert.equal(v162Check.b3UndoEmpty, true, 'B3 failed: undoByWeek was not cleared on continuePlanFromRemote');
+assert.equal(v162Check.b3CrossEmpty, true, 'B3 failed: stale out-of-range archery item was not dropped');
+assert.equal(v162Check.b4Tag.weekNum, 2, `B4 failed: expected title weekNum=2, got ${v162Check.b4Tag.weekNum}`);
+assert.equal(v162Check.b4Tag.tagConflict, true, 'B4 failed: expected tagConflict=true');
+console.log('✓ [7/7] v16.2 edge-case guards passed (B1/B2 anchor preserve, B3 state cleanup, B4 conflict, B5 Monday norm)');
 
 console.log('\nALL REGRESSION CHECKS PASSED.');

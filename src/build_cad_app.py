@@ -273,7 +273,7 @@ tailwind.config = {
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <h1 class="text-base font-bold text-white truncate">CAD Planning</h1>
-          <span id="hdr-version-badge" class="pill bg-slate-800 text-slate-400 border border-garmin-border font-mono">v16.0</span>
+          <span id="hdr-version-badge" class="pill bg-slate-800 text-slate-400 border border-garmin-border font-mono">v16.2</span>
           <span id="hdr-status-badge" class="pill bg-slate-700/60 text-slate-300 border border-slate-600">—</span>
         </div>
         <div class="text-xs text-slate-400 truncate" id="hdr-subline">FTP — · 课程池加载中</div>
@@ -982,7 +982,7 @@ tailwind.config = {
       <button id="modal-close" class="text-slate-400 hover:text-white text-lg px-2">&times;</button>
     </div>
     <div id="modal-body" class="text-sm text-slate-300 space-y-3"></div>
-    <div id="modal-actions" class="flex justify-end gap-2 pt-2 border-t border-garmin-border"></div>
+    <div id="modal-actions" class="flex flex-wrap justify-end gap-2 pt-2 border-t border-garmin-border"></div>
   </div>
   </div>
 </div>
@@ -996,7 +996,7 @@ const WORKOUT_CATALOG = __CATALOG_JSON__;
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v16.0';
+const APP_VERSION = 'v16.2';
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
 const DAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
@@ -1170,6 +1170,22 @@ function getActiveWeekIdx(plan = STATE.plan) {
 function getActiveWeek(plan = STATE.plan) {
   const idx = getActiveWeekIdx(plan);
   return idx >= 0 ? plan.weeks[idx] : null;
+}
+// B3: Re-map cross-sport/archery items by real calendar date when plan changes (drop stale/unmapped)
+function remapCrossByDate(weeks) {
+  const allItems = Object.values(STATE.weeklyCrossByWeek || {}).flat().filter(Boolean);
+  const nextMap = {};
+  for (const it of allItems) {
+    if (!it.date) continue;
+    const wk = (weeks || []).find(w => it.date >= w.startDate && it.date <= addDays(w.startDate, 6));
+    if (!wk) continue;
+    const dayIdx = Math.max(0, Math.min(6, dateDiffDays(it.date, wk.startDate)));
+    if (!nextMap[wk.weekNum]) nextMap[wk.weekNum] = [];
+    if (!nextMap[wk.weekNum].some(e => e.id === it.id)) {
+      nextMap[wk.weekNum].push({ ...it, dayIdx });
+    }
+  }
+  STATE.weeklyCrossByWeek = nextMap;
 }
 
 let STATE = defaultState();
@@ -2378,6 +2394,7 @@ function enforceMonotonic31(weeks, prod) {
 
 function generateFullPlan(persist = true) {
   const cfg = STATE.planConfig;
+  if (cfg.startDate) cfg.startDate = mondayOfDateStr(cfg.startDate);
   const pool = getFilteredPool(cfg.filters);
   const prod = computeProductiveState();
   const weeks = [];
@@ -2518,6 +2535,8 @@ function generateFullPlan(persist = true) {
     floorNote,
     weeks
   };
+  STATE.undoByWeek = {};
+  remapCrossByDate(weeks);
   STATE.dismissedProposals = [];
   STATE.activeWeek = 1;
   STATE.selectedDayIdx = 0;
@@ -3441,18 +3460,21 @@ function parseZwoXml(xmlText, fileName = 'custom.zwo') {
 
 // ==================== REMOTE PLAN MIRROR, RECONCILIATION & CONTINUATION ENGINE (R1-R4) ====================
 function parseRemoteCycleTag(ev) {
-  if (!ev) return { planId: null, weekNum: null, totalWeeks: null, hasTag: false };
+  if (!ev) return { planId: null, weekNum: null, totalWeeks: null, hasTag: false, tagConflict: false };
   const ext = String(ev.external_id || '');
   const mExt = ext.match(/cad_plan_([a-z0-9_]+)_w(\d+)(?:of(\d+))?_/i);
-  if (mExt) {
-    return { planId: mExt[1], weekNum: +mExt[2], totalWeeks: mExt[3] ? +mExt[3] : null, hasTag: true };
-  }
   const name = String(ev.name || '');
   const mName = name.match(/\[CAD\s+W(\d+)(?:\/(\d+))?\]/i);
-  if (mName) {
-    return { planId: null, weekNum: +mName[1], totalWeeks: mName[2] ? +mName[2] : null, hasTag: true };
+  const extW = mExt ? +mExt[2] : null;
+  const nameW = mName ? +mName[1] : null;
+  const tagConflict = !!(extW != null && nameW != null && extW !== nameW);
+  if (mName || mExt) {
+    // B4: When external_id and visible title [CAD Wx/Y] conflict, prefer visible title & flag conflict
+    const weekNum = nameW != null ? nameW : extW;
+    const totalWeeks = (mName && mName[2]) ? +mName[2] : ((mExt && mExt[3]) ? +mExt[3] : null);
+    return { planId: mExt ? mExt[1] : null, weekNum, totalWeeks, hasTag: true, tagConflict };
   }
-  return { planId: null, weekNum: null, totalWeeks: null, hasTag: false };
+  return { planId: null, weekNum: null, totalWeeks: null, hasTag: false, tagConflict: false };
 }
 
 function mondayOfDateStr(dateStr) {
@@ -3494,7 +3516,7 @@ function buildRemoteAnchorWeeks(remoteEvents = STATE.remotePlannedEvents) {
   if (!evs.length) return { weeks: [], hasCycleTag: false, detectedWeekNum: null, detectedTotalWeeks: null, detectedPlanId: null, defaultContinueDate: localDateStr(new Date()), usedIds: new Set(), lastHardDayIdx: null, lastWeekWasDeload: false, consecutiveHighWeeks: 0 };
 
   const byMon = {};
-  let detectedWeekNum = null, detectedWeekMon = null, detectedTotalWeeks = null, detectedPlanId = null, hasCycleTag = false;
+  let detectedWeekNum = null, detectedWeekMon = null, detectedTotalWeeks = null, detectedPlanId = null, hasCycleTag = false, tagConflict = false;
   const usedIds = new Set();
 
   for (const ev of evs) {
@@ -3505,6 +3527,7 @@ function buildRemoteAnchorWeeks(remoteEvents = STATE.remotePlannedEvents) {
     const tag = parseRemoteCycleTag(ev);
     if (tag.hasTag) {
       hasCycleTag = true;
+      if (tag.tagConflict) tagConflict = true;
       if (tag.weekNum != null && (!detectedWeekMon || mon >= detectedWeekMon)) {
         detectedWeekNum = tag.weekNum;
         detectedWeekMon = mon;
@@ -3560,7 +3583,7 @@ function buildRemoteAnchorWeeks(remoteEvents = STATE.remotePlannedEvents) {
   const defaultContinueDate = lastWk ? addDays(lastWk.startDate, 7) : localDateStr(new Date());
 
   return {
-    weeks: anchorWeeks, hasCycleTag, detectedWeekNum, detectedTotalWeeks, detectedPlanId,
+    weeks: anchorWeeks, hasCycleTag, tagConflict, detectedWeekNum, detectedTotalWeeks, detectedPlanId,
     defaultContinueDate, usedIds, lastHardDayIdx, lastWeekWasDeload, consecutiveHighWeeks
   };
 }
@@ -3575,18 +3598,17 @@ function continuePlanFromRemote({ anchorWeekNum = 1, totalWeeks = null, continue
   const contMon = mondayOfDateStr(startStr);
   const cycleStartDate = addDays(contMon, -anchorWeekNum * 7);
 
-  // Align anchor weeks by true calendar week offset from contMon; or preserve explicitly passed locked weeks (e.g. gap before future startDate)
+  // B1/B2: Number anchor weeks relative to the last remote anchor Monday (NOT user-edited contMon),
+  // so shifting continueStartDate later never renumbers or silently drops locked anchor weeks.
+  const validRemWks = rem.weeks.filter(wk => wk.startDate < contMon && wk.days.some(d => d.workoutId && !d.skipped));
+  const lastAnchorMon = validRemWks.length ? validRemWks[validRemWks.length - 1].startDate : null;
   const anchorWks = Array.isArray(keepLockedWeeks)
     ? keepLockedWeeks.filter(wk => wk && wk.startDate < contMon).map(wk => JSON.parse(JSON.stringify(wk)))
-    : rem.weeks
-        .filter(wk => wk.startDate < contMon && wk.days.some(d => d.workoutId && !d.skipped))
-        .map(wk => {
-          const weeksBeforeCont = Math.round(dateDiffDays(contMon, wk.startDate) / 7);
-          const wNum = (anchorWeekNum + 1) - weeksBeforeCont;
-          return { ...wk, weekNum: wNum, phase: `W${wNum} · Intervals 云端锚定` };
-        })
-        .filter(wk => wk.weekNum >= 1 && wk.weekNum <= anchorWeekNum)
-        .slice(-2);
+    : (lastAnchorMon ? validRemWks.map(wk => {
+        const weeksBeforeLast = Math.round(dateDiffDays(lastAnchorMon, wk.startDate) / 7);
+        const wNum = anchorWeekNum - weeksBeforeLast;
+        return { ...wk, weekNum: wNum, phase: `W${wNum} · Intervals 云端锚定` };
+      }).filter(wk => wk.weekNum >= 1 && wk.weekNum <= anchorWeekNum).slice(-2) : []);
 
   const pool = getFilteredPool(cfg.filters);
   const prod = computeProductiveState();
@@ -3645,6 +3667,8 @@ function continuePlanFromRemote({ anchorWeekNum = 1, totalWeeks = null, continue
     floorNote: '',
     weeks: allWeeks
   };
+  STATE.undoByWeek = {};
+  remapCrossByDate(allWeeks);
   STATE.dismissedProposals = [];
   STATE.activeWeek = continuedWeeks.length ? continuedWeeks[0].weekNum : (allWeeks[0] ? allWeeks[0].weekNum : 1);
   STATE.selectedDayIdx = 0;
@@ -3659,6 +3683,8 @@ function openContinueFromRemoteModal() {
     return;
   }
   const defAnchor = rem.detectedWeekNum || 1;
+  const conflictWarn = rem.tagConflict
+    ? `<div class="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/35 rounded-lg px-3 py-2">注意：检测到云端事件 <code>external_id</code> 与标题 <code>[CAD Wx/Y]</code> 周号不一致，已优先按可见标题识别为 W${defAnchor}，请核对下方周次。</div>` : '';
   const cycleDoneWarn = (rem.detectedTotalWeeks && defAnchor >= rem.detectedTotalWeeks)
     ? `<div class="text-xs text-sky-300 bg-sky-500/10 border border-sky-500/35 rounded-lg px-3 py-2">提示：云端已达原定第 ${defAnchor}/${rem.detectedTotalWeeks} 周末。如需继续延伸可调大总周数，或直接前往「排课工具」开启新周期。</div>` : '';
   const defTotal = Math.max(defAnchor + 1, Math.min(24, rem.detectedTotalWeeks || STATE.planConfig.weeks || 12));
@@ -3671,11 +3697,12 @@ function openContinueFromRemoteModal() {
   const body = `
     <div class="space-y-3">
       ${tagHint}
+      ${conflictWarn}
       ${cycleDoneWarn}
       <div class="text-xs text-slate-400">已检测到 Intervals.icu 云端课表周（周一：${esc(remRangeTxt)}）；将按周期周序锁定最多最近 <strong>2</strong> 个有效周期内锚定周（低于 W1 的历史旧周自动忽略），并继承去重与跨周 48h 高强保护。</div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
         <label class="block">续写起始日期
-          <input type="date" id="rem-cont-date" value="${defStart}" class="w-full mt-1 px-2 py-1.5 font-mono">
+          <input type="date" id="rem-cont-date" value="${defStart}" min="${defStart}" class="w-full mt-1 px-2 py-1.5 font-mono">
         </label>
         <label class="block">云端最后一周视为第几周
           <input type="number" id="rem-anchor-wk" value="${defAnchor}" min="1" max="23" class="w-full mt-1 px-2 py-1.5 font-mono">
@@ -3693,7 +3720,9 @@ function openContinueFromRemoteModal() {
       label: '确认导入并续写',
       cls: 'px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white',
       onClick: () => {
-        const dt = document.getElementById('rem-cont-date').value || defStart;
+        const rawDt = document.getElementById('rem-cont-date').value || defStart;
+        const dt = rawDt < defStart ? defStart : rawDt;
+        if (rawDt < defStart) toast(`续写起始日不能早于最后锚定周次周，已自动对齐至 ${defStart}`, 'warn');
         const aw = Math.max(1, Math.min(23, +document.getElementById('rem-anchor-wk').value || defAnchor));
         const tw = Math.max(aw + 1, Math.min(24, +document.getElementById('rem-total-wk').value || defTotal));
         continuePlanFromRemote({ anchorWeekNum: aw, totalWeeks: tw, continueStartDate: dt, persist: true });
@@ -3705,21 +3734,31 @@ function openContinueFromRemoteModal() {
   ]);
 
   const updPrev = () => {
+    const dt = document.getElementById('rem-cont-date')?.value || defStart;
+    const contMon = mondayOfDateStr(dt < defStart ? defStart : dt);
     const aw = Math.max(1, Math.min(23, +document.getElementById('rem-anchor-wk').value || defAnchor));
     const tw = Math.max(aw + 1, Math.min(24, +document.getElementById('rem-total-wk').value || defTotal));
     const deloadOn = STATE.planConfig.deloadLock;
+    const validW = rem.weeks.filter(w => w.startDate < contMon);
+    const lastMon = validW.length ? validW[validW.length - 1].startDate : null;
+    const lockedPreview = lastMon
+      ? validW.map(w => ({ wNum: aw - Math.round(dateDiffDays(lastMon, w.startDate) / 7), mon: w.startDate }))
+          .filter(x => x.wNum >= 1 && x.wNum <= aw).slice(-2)
+          .map(x => `W${x.wNum}(${x.mon.slice(5)})`).join('、')
+      : '无';
+    const gapTxt = (lastMon && contMon > addDays(lastMon, 7)) ? ' → [中间留空]' : '';
     const seq = [];
     for (let w = aw + 1; w <= tw; w++) {
       const isD = deloadOn && w % 4 === 0;
       seq.push(`W${w}${isD ? '(减量)' : ''}`);
     }
     const el = document.getElementById('rem-phase-preview');
-    if (el) el.textContent = `锚定 W${aw} → 续写：${seq.join(' · ')}`;
+    if (el) el.textContent = `锁定：${lockedPreview}${gapTxt} → 从 ${contMon.slice(5)} 续写：${seq.join(' · ')}`;
   };
   updPrev();
-  ['rem-anchor-wk', 'rem-total-wk'].forEach(id => {
+  ['rem-cont-date', 'rem-anchor-wk', 'rem-total-wk'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.addEventListener('input', updPrev);
+    if (el) { el.addEventListener('input', updPrev); el.addEventListener('change', updPrev); }
   });
 }
 
@@ -4469,7 +4508,7 @@ async function syncIntervalsData() {
             const calc = calcArcheryLoad({ T: mins, bow, RPE: bow === 'compound' ? 5.5 : 6, HRavg: a.average_heartrate || null, hrConfidence: 'low' });
             const stackedTss = Math.max(nativeLoad, calc.atss);
             existing.push({
-              id: a.id, dayIdx, name: String(a.name || '锻炼(候选射箭)').slice(0, 60),
+              id: a.id, dayIdx, date: dt, name: String(a.name || '锻炼(候选射箭)').slice(0, 60),
               min: mins, T: mins, N: calc.N, bow, DW: calc.DW, hold: calc.hold, holdFrac: calc.holdFrac, drawT: calc.drawT,
               RPE: calc.RPE, steps: calc.steps, scene: 1.0, HRavg: a.average_heartrate || null, hrConfidence: 'low',
               nativeLoad, atss: calc.atss, parts: calc.parts, estimated: calc.estimated, stackedTss, checked: isArchery
@@ -4544,8 +4583,13 @@ async function pushEventsToIntervals(daysToPush, deleteFromDate = null) {
   const skippedContract = [];
   const payloads = [];
   const holNoteAdded = new Set();
+  const todayPushStr = localDateStr(new Date());
   for (const d of daysToPush) {
     if (!d || d.past) continue;
+    if (d.date < todayPushStr) {
+      if (d.workoutId && !d.skipped) skippedContract.push(`${d.date.slice(5)}(已过去)`);
+      continue;
+    }
     if (holidayDates.has(d.date)) {
       if (d.workoutId && !d.skipped) skippedContract.push(`${d.date.slice(5)}(假日/病休)`);
       if (STATE.settings.holidayNotePlaceholder && holidayFirstDays.has(d.date) && !holNoteAdded.has(d.date)) {
@@ -4915,7 +4959,16 @@ bindAutoSave('set-llm-key', v => STATE.settings.llmKey = v);
 bindAutoSave('set-garmin-proxy', v => STATE.settings.garminProxy = v);
 bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
 
-bindAutoSave('cfg-start-date', v => STATE.planConfig.startDate = v);
+bindAutoSave('cfg-start-date', v => {
+  if (!v) return;
+  const mon = mondayOfDateStr(v);
+  STATE.planConfig.startDate = mon;
+  if (mon !== v) {
+    const el = document.getElementById('cfg-start-date');
+    if (el) el.value = mon;
+    toast(`计划起始日已自动对齐至该周周一 (${mon})`, 'info');
+  }
+});
 bindAutoSave('cfg-weeks', v => STATE.planConfig.weeks = v, false, [4, 24]);
 function getGoalLabel(cfg) {
   const mMap = { maintain: '维持', build: '增长', breakthrough: '突破', specialty: '专项' };
@@ -5090,10 +5143,21 @@ document.getElementById('btn-sunday-refresh').addEventListener('click', () => {
   if (!STATE.plan || !STATE.plan.weeks.length) return;
   const curIdx = getActiveWeekIdx();
   const curWk = STATE.plan.weeks[curIdx];
-  const nextIdx = Math.min(curIdx + 1, STATE.plan.weeks.length - 1);
+  if (!curWk) return;
+  if (curIdx >= STATE.plan.weeks.length - 1) {
+    toast('当前已是计划最后一周，没有可刷新的次周', 'info');
+    return;
+  }
+  const nextIdx = curIdx + 1;
   const oldNextWk = STATE.plan.weeks[nextIdx];
-  if (!curWk || !oldNextWk) return;
+  if (!oldNextWk) return;
   if (oldNextWk.locked) { toast('目标次周为云端锁定周，无需刷新', 'info'); return; }
+  const todayRefStr = localDateStr(new Date());
+  const nextWkEnd = addDays(oldNextWk.startDate, 6);
+  if (nextWkEnd < todayRefStr) {
+    toast(`第 ${oldNextWk.weekNum} 周（${oldNextWk.startDate.slice(5)} ~ ${nextWkEnd.slice(5)}）已过去，无需刷新为次周`, 'warn');
+    return;
+  }
   const nextW = oldNextWk.weekNum;
   const flt = STATE.planConfig.filters;
   const prod = computeProductiveState();
@@ -5131,7 +5195,7 @@ document.getElementById('btn-sunday-refresh').addEventListener('click', () => {
     const nm = nw ? calcMetricsFromSegments(getEffectiveSegments(nw, flt, nd.mod)) : { durationMin: 0, tss: 0 };
     const changed = (od.workoutId !== nd.workoutId) || (od.mod?.stretchBand !== nd.mod?.stretchBand) || (od.mod?.z2DeltaMin !== nd.mod?.z2DeltaMin);
     return `<tr class="border-t border-garmin-border/60 ${changed ? 'bg-sky-500/10' : ''}">
-      <td class="py-1.5 pr-2 font-mono text-slate-300">${DAY_NAMES[i]}</td>
+      <td class="py-1.5 pr-2 font-mono text-slate-300 whitespace-nowrap">${DAY_NAMES[i]} <span class="text-slate-500">${nd.date.slice(5)}</span></td>
       <td class="py-1.5 pr-2 text-slate-400">${ow ? `${esc(ow.n)} <span class="font-mono">(${om.tss})</span>` : '休息'}</td>
       <td class="py-1.5 font-medium ${changed ? 'text-sky-300' : 'text-slate-300'}">${nw ? `${esc(nw.n)} <span class="font-mono">(${nm.tss})</span>` : '休息'}</td>
     </tr>`;
@@ -5147,22 +5211,22 @@ document.getElementById('btn-sunday-refresh').addEventListener('click', () => {
     <div class="text-xs text-slate-300 bg-[#0d131d] border border-garmin-border rounded-lg p-2.5">${esc(newNextWk.focusText)}</div>
     <div class="overflow-x-auto">
       <table class="w-full text-left text-[11px]">
-        <thead><tr class="text-slate-400"><th class="pb-1.5">日</th><th class="pb-1.5">原第 ${nextW} 周课表</th><th class="pb-1.5">刷新后第 ${nextW} 周建议</th></tr></thead>
+        <thead><tr class="text-slate-400"><th class="pb-1.5 whitespace-nowrap">日期</th><th class="pb-1.5">原第 ${nextW} 周课表</th><th class="pb-1.5">刷新后第 ${nextW} 周建议</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>
     </div>`;
 
-  openModal(`周日滚动刷新预览 · 第 ${nextW} 周（次周）`, previewBody, [
+  openModal(`周日滚动刷新预览 · 第 ${nextW} 周（${oldNextWk.startDate.slice(5)} ~ ${nextWkEnd.slice(5)}）`, previewBody, [
     { label: '取消' },
     {
       label: '确认应用刷新',
       cls: 'px-4 py-1.5 rounded-lg bg-garmin-blue hover:bg-sky-600 text-xs font-semibold text-white',
       onClick: () => {
+        pushUndoSnapshot(oldNextWk);
         STATE.plan.weeks[nextIdx] = newNextWk;
-        if (STATE.undoByWeek) STATE.undoByWeek[nextW] = [];
         STATE.activeWeek = nextW;
         saveState(); renderAll();
-        toast(`已应用第 ${nextW} 周（次周）刷新方案，已过周次保持不变`, 'ok');
+        toast(`已应用第 ${nextW} 周（次周）刷新方案，可随时在微调页撤销`, 'ok');
       }
     }
   ]);
@@ -5273,7 +5337,7 @@ document.getElementById('btn-add-archery').addEventListener('click', () => {
   const bowZh = { recurve: '反曲', compound: '复合', barebow: '光弓', traditional: '传统' };
   const arr = STATE.weeklyCrossByWeek[wk.weekNum] || [];
   arr.push({
-    id: 'arch_' + Date.now(), dayIdx, name: `射箭专项(${bowZh[bow] || bow})`,
+    id: 'arch_' + Date.now(), dayIdx, date: wk.days[dayIdx]?.date || addDays(wk.startDate, dayIdx), name: `射箭专项(${bowZh[bow] || bow})`,
     min: T, T, N: calc.N, bow, DW: calc.DW, hold: calc.hold, holdFrac: calc.holdFrac, drawT: calc.drawT,
     RPE: calc.RPE, steps: calc.steps, scene, hrConfidence: 'low',
     nativeLoad, atss: calc.atss, parts: calc.parts, estimated: calc.estimated, stackedTss, checked: true
