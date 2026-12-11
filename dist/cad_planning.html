@@ -251,7 +251,7 @@ tailwind.config = {
     <div class="min-w-0">
       <div class="flex items-center gap-1.5">
         <span class="text-sm font-bold text-[#F3F4F6] tracking-tight truncate">CAD Planning</span>
-        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v17.10</span>
+        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v18.0</span>
       </div>
       <div class="text-[11px] text-[#8B949E] font-mono truncate mt-0.5" id="hdr-subline">FTP — · 课程池加载中</div>
     </div>
@@ -301,7 +301,7 @@ tailwind.config = {
   <div class="flex items-center gap-2 min-w-0">
     <div class="w-7 h-7 rounded bg-[#007CC3] flex items-center justify-center text-white font-bold text-[11px] shrink-0">CAD</div>
     <span class="text-sm font-bold text-[#F3F4F6] truncate">CAD Planning</span>
-    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v17.10</span>
+    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v18.0</span>
   </div>
   <div class="flex items-center gap-1.5 shrink-0">
     <button type="button" id="btn-coach-mobile" data-tab="coach" class="hidden min-h-[36px] px-2.5 py-1 rounded bg-[#151A21] border border-[#007CC3] text-[#00A8E8] text-xs font-semibold shrink-0">AI教练</button>
@@ -329,6 +329,7 @@ tailwind.config = {
         <button id="btn-empty-goto-settings" class="px-4 py-2 rounded-lg bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-semibold text-slate-200 transition">1. 前往系统设置</button>
         <button id="btn-empty-goto-planner" class="px-4 py-2 rounded-lg bg-garmin-blue hover:bg-sky-600 text-xs font-semibold text-white transition">2. 前往排课工具生成计划</button>
         <button id="btn-empty-import-remote" class="px-4 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition">3. 从 Intervals 导入并续写</button>
+        <button id="btn-empty-ai-onboard" class="hidden px-4 py-2 rounded-lg bg-[#1E252F] hover:bg-[#262E3A] border border-[#007CC3] text-xs font-semibold text-[#00A8E8] transition">AI 智能建档向导</button>
       </div>
     </div>
 
@@ -407,6 +408,14 @@ tailwind.config = {
 
     <!-- Single-Week View Wrapper -->
     <div id="single-week-view" class="space-y-5">
+    <!-- v18.0 Module 1: Natural-Language Plan Edit Bar (hidden when LLM disabled) -->
+    <div id="nl-edit-bar" class="hidden card p-3 flex flex-col sm:flex-row sm:items-center gap-2 border-[#007CC3]/60">
+      <div class="flex items-center gap-2 flex-1 min-w-0">
+        <span class="pill bg-[#0B0E11] text-[#00A8E8] border border-[#262E3A] shrink-0">AI 改课</span>
+        <input type="text" id="nl-edit-input" placeholder="用一句话调整本周课表（如：周三出差把周四高强提前到周二，周六长骑加30分钟）" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs">
+      </div>
+      <button id="btn-nl-edit-run" type="button" class="gc-tap px-3.5 py-1.5 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white shrink-0 transition">解析并预览变更</button>
+    </div>
     <!-- Non-Silent Adjustment Proposals Bar (M8) -->
     <div id="plan-proposals-bar" class="hidden space-y-2"></div>
 
@@ -469,7 +478,10 @@ tailwind.config = {
     <!-- Subtab A: Long-term Plan Config -->
     <div id="planner-long-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <div class="lg:col-span-7 card card-top-blue p-5 space-y-4">
-        <h3 class="text-base font-bold text-white">长期计划参数与可选约束</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-white">长期计划参数与可选约束</h3>
+          <button id="btn-planner-ai-onboard" type="button" class="hidden px-3 py-1.5 rounded bg-[#1E252F] hover:bg-[#262E3A] border border-[#007CC3] text-xs font-semibold text-[#00A8E8] transition">AI 智能建档向导</button>
+        </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">计划起始周一</label>
@@ -1158,7 +1170,7 @@ const WORKOUT_CATALOG = [{"id":"ANA_1MIN","f":"base","n":"ANAEROBIC 8X1 MINUTE",
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v17.10';
+const APP_VERSION = 'v18.0';
 const isRideType = t => /Ride$/i.test(String(t || ''));
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
@@ -1480,7 +1492,7 @@ function openModal(title, bodyHtml, actions) {
     const btn = document.createElement('button');
     btn.className = a.cls || 'px-3.5 py-1.5 rounded-lg bg-slate-700 text-xs font-semibold text-white';
     btn.textContent = a.label;
-    btn.addEventListener('click', () => { if (a.onClick) a.onClick(); closeModal(); });
+    btn.addEventListener('click', () => { if (a.onClick) a.onClick(); if (!a.keepOpen) closeModal(); });
     actBox.appendChild(btn);
   });
   document.getElementById('modal-backdrop').classList.remove('hidden');
@@ -3166,7 +3178,29 @@ function renderWorkoutsTab() {
     invBtn.className = `pill cursor-pointer ${invAudit.passed === invAudit.total ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25' : 'bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25'}`;
     invBtn.onclick = () => {
       const rows = invAudit.items.map(it => `<div class="flex items-center justify-between text-xs py-1.5 border-b border-garmin-border/60"><span class="text-slate-200">${it.name}</span><span class="font-mono ${it.ok ? 'text-emerald-400' : 'text-amber-300'}">${it.detail}</span></div>`).join('');
-      openModal(`计划独立不变量审计（${invAudit.passed}/${invAudit.total} 通过）`, `<div class="space-y-1">${rows}</div>`, [{ label: '关闭' }]);
+      const aiExplainArea = isLlmEnabled()
+        ? `<div class="pt-2 space-y-2"><button type="button" id="btn-audit-ai-explain" class="px-3 py-1.5 rounded bg-[#1E252F] hover:bg-[#262E3A] border border-[#007CC3] text-xs font-semibold text-[#00A8E8] transition">AI 解释原因与调整建议</button><div id="audit-ai-box" class="hidden bg-[#0B0E11] border border-[#007CC3] rounded p-3 text-xs text-[#F3F4F6] leading-relaxed"></div></div>`
+        : '';
+      openModal(`计划独立不变量审计（${invAudit.passed}/${invAudit.total} 通过）`, `<div class="space-y-1">${rows}</div>${aiExplainArea}`, [{ label: '关闭' }]);
+      const aiBtn = document.getElementById('btn-audit-ai-explain');
+      if (aiBtn) {
+        aiBtn.addEventListener('click', async () => {
+          const box = document.getElementById('audit-ai-box');
+          aiBtn.disabled = true;
+          if (box) { box.classList.remove('hidden'); box.innerHTML = '<span class="text-[#8B949E]">AI 正在解读 12 项不变量审计明细...</span>'; }
+          try {
+            const reply = await callLlmCoach(
+              `请用通俗中文解读当前计划的 12 项独立不变量审计结果（通过 ${invAudit.passed}/${invAudit.total}），重点解释未通过项的原因（若全部通过则简要点评关键安全约束亮点），并给出 1–3 条可直接执行的微调建议。`,
+              { contextPacket: buildCoachContextPacket({ auditDetail: invAudit.items }) }
+            );
+            if (box) box.innerHTML = `${renderSafeMarkdown(reply)}<div class="text-[10px] text-[#8B949E] mt-1.5 pt-1 border-t border-[#262E3A]">免责声明：仅作排课规则解读，最终修改需手动确认。</div>`;
+          } catch (err) {
+            if (box) box.innerHTML = `<span class="text-[#E74C3C]">解读失败：${esc(err.message)}</span>`;
+          } finally {
+            aiBtn.disabled = false;
+          }
+        });
+      }
     };
   }
   // Body Red-Flag selector sync (v17.0)
@@ -6107,9 +6141,184 @@ async function callLlmCoach(userPrompt, { contextPacket = null, history = [], ti
   }
 }
 
+function extractJsonFromLlm(rawText) {
+  const s = String(rawText || '').trim();
+  const fenced = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1].trim() : s;
+  const firstObj = candidate.indexOf('{'), firstArr = candidate.indexOf('[');
+  let start = -1, endChar = '}';
+  if (firstObj >= 0 && (firstArr < 0 || firstObj < firstArr)) { start = firstObj; endChar = '}'; }
+  else if (firstArr >= 0) { start = firstArr; endChar = ']'; }
+  if (start < 0) throw new Error('AI 未返回有效 JSON 结构，请重试');
+  const end = candidate.lastIndexOf(endChar);
+  if (end <= start) throw new Error('AI 返回的 JSON 不完整，请重试');
+  try {
+    return JSON.parse(candidate.slice(start, end + 1));
+  } catch (e) {
+    throw new Error('JSON 解析失败，请换一种更清晰的表述重试');
+  }
+}
+
+// v18.0 Module 1: Deterministic dry-run validator for Natural-Language Plan Edit intents
+function dryRunPlanEditIntent(intent, plan = STATE.plan, cfg = STATE.planConfig) {
+  if (!plan || !Array.isArray(plan.weeks) || !plan.weeks.length) {
+    return { ok: false, applied: [], rejected: ['尚未生成训练计划'], beforeAudit: null, afterAudit: null, previewPlan: null, affectedWeekNums: [] };
+  }
+  const actions = Array.isArray(intent) ? intent : (Array.isArray(intent && intent.actions) ? intent.actions : []);
+  if (!actions.length) {
+    return { ok: false, applied: [], rejected: ['未解析出可执行的操作'], beforeAudit: auditPlanInvariants(plan, cfg), afterAudit: null, previewPlan: null, affectedWeekNums: [] };
+  }
+  const beforeAudit = auditPlanInvariants(plan, cfg);
+  const clone = JSON.parse(JSON.stringify(plan));
+  const flt = cfg.filters;
+  const findByDate = dt => {
+    for (const wk of clone.weeks) {
+      const d = (wk.days || []).find(x => x.date === dt);
+      if (d) return { wk, d };
+    }
+    return null;
+  };
+  const dayBrief = d => {
+    if (!d || !d.workoutId || d.skipped) return '休息/跳过';
+    const w = CATALOG_BY_ID[d.workoutId];
+    if (!w) return d.workoutId;
+    const m = calcMetricsFromSegments(getEffectiveSegments(w, flt, d.mod || {}));
+    return `${w.n} (${m.durationMin}m/${m.tss}TSS)`;
+  };
+
+  const applied = [], rejected = [], affected = new Set();
+  for (const act of actions.slice(0, 8)) {
+    if (!act || typeof act !== 'object') continue;
+    const op = String(act.op || '').toLowerCase();
+    if (op === 'move') {
+      const src = findByDate(String(act.fromDate || '').slice(0, 10));
+      const dst = findByDate(String(act.toDate || '').slice(0, 10));
+      if (!src || !dst) { rejected.push(`调课日期无效：${act.fromDate} → ${act.toDate}`); continue; }
+      if (src.wk.locked || dst.wk.locked) { rejected.push(`云端锁定周不可改课（${src.d.date} / ${dst.d.date}）`); continue; }
+      if (src.d.past || dst.d.past) { rejected.push(`已过去日期不可改课（${src.d.date} / ${dst.d.date}）`); continue; }
+      const beforeS = dayBrief(src.d), beforeD = dayBrief(dst.d);
+      const tmp = { workoutId: dst.d.workoutId, role: dst.d.role, mod: { ...(dst.d.mod || {}) }, skipped: !!dst.d.skipped };
+      dst.d.workoutId = src.d.workoutId; dst.d.role = src.d.role; dst.d.mod = { ...(src.d.mod || {}) }; dst.d.skipped = !!src.d.skipped;
+      src.d.workoutId = tmp.workoutId; src.d.role = tmp.role; src.d.mod = tmp.mod; src.d.skipped = tmp.skipped;
+      affected.add(src.wk.weekNum); affected.add(dst.wk.weekNum);
+      applied.push(`对调 ${src.d.date}（${beforeS}）↔ ${dst.d.date}（${beforeD}）`);
+    } else if (op === 'skip') {
+      const hit = findByDate(String(act.date || '').slice(0, 10));
+      if (!hit) { rejected.push(`日期不在计划内：${act.date}`); continue; }
+      if (hit.wk.locked) { rejected.push(`云端锁定周不可跳课（${hit.d.date}）`); continue; }
+      if (hit.d.past) { rejected.push(`已过去日期不可跳课（${hit.d.date}）`); continue; }
+      const before = dayBrief(hit.d);
+      hit.d.skipped = true;
+      affected.add(hit.wk.weekNum);
+      applied.push(`${hit.d.date} 设为跳过/休息（原：${before}）`);
+    } else if (op === 'mod') {
+      const hit = findByDate(String(act.date || '').slice(0, 10));
+      if (!hit || !hit.d.workoutId || hit.d.skipped) { rejected.push(`无可调整的课表：${act.date}`); continue; }
+      if (hit.wk.locked || hit.d.past) { rejected.push(`锁定或过去日期不可调整（${hit.d.date}）`); continue; }
+      const before = dayBrief(hit.d);
+      hit.d.mod = hit.d.mod || { stretchBand: 5, repDelta: 0, z2DeltaMin: 0 };
+      if (act.z2DeltaMin != null && !isNaN(Number(act.z2DeltaMin))) {
+        const dz = Math.max(-60, Math.min(60, Math.round(Number(act.z2DeltaMin) / 5) * 5));
+        hit.d.mod.z2DeltaMin = Math.max(-60, Math.min(90, (hit.d.mod.z2DeltaMin || 0) + dz));
+      }
+      if (act.repDelta != null && !isNaN(Number(act.repDelta))) {
+        const dr = Math.max(-2, Math.min(2, Math.round(Number(act.repDelta))));
+        hit.d.mod.repDelta = Math.max(-3, Math.min(3, (hit.d.mod.repDelta || 0) + dr));
+      }
+      affected.add(hit.wk.weekNum);
+      applied.push(`${hit.d.date} 微调：${before} → ${dayBrief(hit.d)}`);
+    } else if (op === 'swap') {
+      const hit = findByDate(String(act.date || '').slice(0, 10));
+      const wid = String(act.workoutId || '').trim();
+      const w = CATALOG_BY_ID[wid];
+      if (!hit) { rejected.push(`日期不在计划内：${act.date}`); continue; }
+      if (hit.wk.locked || hit.d.past) { rejected.push(`锁定或过去日期不可换课（${hit.d.date}）`); continue; }
+      if (!w) { rejected.push(`课程库中不存在 ID「${cleanUntrustedText(wid, 30)}」，已拦截`); continue; }
+      const before = dayBrief(hit.d);
+      hit.d.workoutId = w.id; hit.d.skipped = false; hit.d.mod = { stretchBand: 5, repDelta: 0, z2DeltaMin: 0 };
+      hit.d.role = (w.realDm || w.dm) >= 105 ? 'LONG' : (w.int === 'HIGH' ? 'HI' : (w.p === 'RECOVERY' ? 'REC' : 'LOW'));
+      affected.add(hit.wk.weekNum);
+      applied.push(`${hit.d.date} 换课：${before} → ${dayBrief(hit.d)}`);
+    } else {
+      rejected.push(`不支持的操作类型：${cleanUntrustedText(op, 20)}`);
+    }
+  }
+  const afterAudit = auditPlanInvariants(clone, cfg);
+  return { ok: applied.length > 0, applied, rejected, beforeAudit, afterAudit, previewPlan: clone, affectedWeekNums: [...affected] };
+}
+
+// v18.0 Module 2: Deterministic pool filter & ranker for AI Intent Workout Search (zero hallucinated IDs)
+function filterWorkoutsByIntent(criteria = {}, pool = getFilteredPool(STATE.planConfig.filters), dayIdx = 0, wk = null) {
+  const minM = criteria.minMin != null && !isNaN(Number(criteria.minMin)) ? Math.max(20, Number(criteria.minMin)) : 20;
+  const maxM = criteria.maxMin != null && !isNaN(Number(criteria.maxMin)) ? Math.min(300, Number(criteria.maxMin)) : 240;
+  const wantInt = criteria.intensity ? String(criteria.intensity).toUpperCase() : null;
+  const wantP = Array.isArray(criteria.purposes) ? new Set(criteria.purposes.map(x => String(x).toUpperCase())) : null;
+  const wantFreeCad = !!criteria.preferFreeCadence;
+  const avoidVo2 = !!criteria.avoidVo2;
+  const adjHi = !!(wk && wk.days && [dayIdx - 1, dayIdx + 1].some(i => wk.days[i] && wk.days[i].role === 'HI' && wk.days[i].workoutId && !wk.days[i].skipped));
+
+  const scored = pool.map(w => {
+    const dm = w.realDm || w.dm || 60;
+    let sc = 50;
+    if (dm >= minM && dm <= maxM) sc += 30;
+    else sc -= Math.min(40, Math.abs(dm - (dm < minM ? minM : maxM)));
+    if (wantInt) sc += (w.int === wantInt ? 25 : -18);
+    if (wantP && wantP.size) sc += (wantP.has(String(w.p || '').toUpperCase()) ? 24 : -6);
+    if (wantFreeCad) sc += ((!w.cad || !w.cad.length) ? 12 : -5);
+    if (avoidVo2 && (w.p === 'VO2MAX' || w.p === 'APP_VO2' || w.mp >= 110)) sc -= 35;
+    if (adjHi && w.int === 'HIGH') sc -= 20;
+    return { w, sc, spacingWarn: adjHi && w.int === 'HIGH' };
+  }).sort((a, b) => b.sc - a.sc);
+  return scored.slice(0, 5);
+}
+
+// v18.0 Module 3: Deterministic sanitizer & medical red-flag router for AI Onboarding Draft
+function sanitizeOnboardingDraft(raw = {}, userText = '') {
+  const cur = STATE.planConfig;
+  const medRe = /发烧|发热|胸痛|胸闷|心悸|术后|手术|骨折|韧带撕裂|急性.*红肿|眩晕/i;
+  const medicalWarning = !!(raw.medicalRedFlag || medRe.test(String(userText || '')));
+  const patch = {};
+  if (raw.weeks != null && !isNaN(Number(raw.weeks))) {
+    patch.weeks = Math.max(4, Math.min(24, Math.round(Number(raw.weeks))));
+  }
+  if (['maintain', 'build', 'breakthrough', 'specialty'].includes(raw.goalMode)) {
+    patch.goalMode = raw.goalMode;
+  }
+  if (['climb', 'tt', 'endurance', 'cadence'].includes(raw.specialtyType)) {
+    patch.specialtyType = raw.specialtyType;
+  }
+  if (Array.isArray(raw.trainDays)) {
+    const td = [...new Set(raw.trainDays.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 6))].sort((a, b) => a - b);
+    if (td.length >= 2) patch.trainDays = td;
+  }
+  const effTd = patch.trainDays || cur.trainDays;
+  if (Array.isArray(raw.longDays)) {
+    const ld = [...new Set(raw.longDays.map(Number).filter(n => effTd.includes(n)))].sort((a, b) => a - b).slice(0, 2);
+    if (ld.length >= 1) patch.longDays = ld;
+  } else if (patch.trainDays) {
+    const kept = (cur.longDays || [5]).filter(d => effTd.includes(d));
+    patch.longDays = kept.length ? kept : [effTd[effTd.length - 1]];
+  }
+  if (typeof raw.gentleDeload === 'boolean') patch.gentleDeload = raw.gentleDeload;
+  if (typeof raw.raceTaper === 'boolean') patch.raceTaper = raw.raceTaper;
+  if (typeof raw.raceDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.raceDate.trim())) {
+    patch.raceDate = raw.raceDate.trim();
+    patch.raceTaper = true;
+  }
+  if (raw.wdDurMax != null && !isNaN(Number(raw.wdDurMax))) {
+    patch.wdDurMax = Math.max(30, Math.min(180, Math.round(Number(raw.wdDurMax))));
+  }
+  if (raw.satDurMax != null && !isNaN(Number(raw.satDurMax))) {
+    patch.satDurMax = Math.max(90, Math.min(360, Math.round(Number(raw.satDurMax))));
+  }
+  if (typeof raw.allowMicro === 'boolean') patch.allowMicro = raw.allowMicro;
+  if (typeof raw.allowAbnormalCad === 'boolean') patch.allowAbnormalCad = raw.allowAbnormalCad;
+  return { patch, medicalWarning, note: cleanUntrustedText(raw.summary || '', 120) };
+}
+
 function syncLlmUiVisibility() {
   const on = isLlmEnabled();
-  ['nav-tab-coach', 'btn-coach-mobile', 'btn-ai-day-brief', 'btn-ai-rev-brief'].forEach(id => {
+  ['nav-tab-coach', 'btn-coach-mobile', 'btn-ai-day-brief', 'btn-ai-rev-brief', 'nl-edit-bar', 'btn-empty-ai-onboard', 'btn-planner-ai-onboard'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle('hidden', !on);
   });
@@ -6581,6 +6790,133 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
       }
     });
   }
+  // v18.0 Module 1: Natural-Language Plan Edit handler on Workouts tab
+  const btnNlEdit = document.getElementById('btn-nl-edit-run');
+  const inpNlEdit = document.getElementById('nl-edit-input');
+  const runNlEdit = async () => {
+    const txt = String(inpNlEdit?.value || '').trim();
+    if (!txt) { toast('请先输入想调整课表的自然语言指令', 'warn'); return; }
+    if (!isLlmEnabled()) { toast('请先在「系统设置」启用 LLM 引擎', 'warn'); return; }
+    const wk = getActiveWeek();
+    if (!wk) { toast('请先生成训练计划', 'warn'); return; }
+    if (btnNlEdit) { btnNlEdit.disabled = true; btnNlEdit.textContent = '解析中...'; }
+    try {
+      const sampleIds = getFilteredPool(STATE.planConfig.filters).slice(0, 30).map(w => `${w.id}(${w.p}/${w.realDm || w.dm}m)`).join(', ');
+      const prompt = [
+        `用户改课指令：「${cleanUntrustedText(txt, 200)}」`,
+        `当前查看周为 W${wk.weekNum}（${wk.startDate} ~ ${addDays(wk.startDate, 6)}）。`,
+        `仅输出合法 JSON（不要多余解释），格式：{"summary":"简短意图说明","actions":[...]}`,
+        `actions 仅允许 4 种 op：`,
+        `1) {"op":"move","fromDate":"YYYY-MM-DD","toDate":"YYYY-MM-DD"}`,
+        `2) {"op":"skip","date":"YYYY-MM-DD"}`,
+        `3) {"op":"mod","date":"YYYY-MM-DD","z2DeltaMin":30,"repDelta":0}`,
+        `4) {"op":"swap","date":"YYYY-MM-DD","workoutId":"ID"}（常用参考ID：RECOVERY_45, BASE_60, ENDURANCE_90, SST_2X20, THRD_3X12, ${sampleIds}）`
+      ].join('\n');
+      const raw = await callLlmCoach(prompt, { contextPacket: buildCoachContextPacket() });
+      const parsed = extractJsonFromLlm(raw);
+      const res = dryRunPlanEditIntent(parsed, STATE.plan, STATE.planConfig);
+      if (!res.ok) {
+        toast(`改课被引擎拦截：${res.rejected.join('；') || '无有效变更'}`, 'warn');
+        return;
+      }
+      const auditColor = res.afterAudit.passed === res.afterAudit.total ? 'text-[#2ECC71]' : 'text-[#F39C12]';
+      const failedDiff = res.afterAudit.items.filter(x => !x.ok).map(x => `${x.name}(${x.detail})`).join('；');
+      const previewHtml = `
+        ${parsed.summary ? `<div class="text-xs text-[#00A8E8]">解析意图：${esc(parsed.summary)}</div>` : ''}
+        <ul class="space-y-1 text-xs font-mono bg-[#0B0E11] border border-[#262E3A] rounded p-2.5 text-[#F3F4F6]">
+          ${res.applied.map(s => `<li>• ${esc(s)}</li>`).join('')}
+        </ul>
+        ${res.rejected.length ? `<div class="text-xs text-[#F39C12]">已自动拦截项：${esc(res.rejected.join('；'))}</div>` : ''}
+        <div class="text-xs font-mono ${auditColor}">12 项不变量预演：${res.beforeAudit.passed}/${res.beforeAudit.total} → ${res.afterAudit.passed}/${res.afterAudit.total}${failedDiff ? '（告警：' + esc(failedDiff) + '）' : '（全部通过）'}</div>`;
+      openModal('AI 自然语言改课预演确认', previewHtml, [
+        { label: '取消' },
+        {
+          label: '确认应用变更',
+          cls: 'px-4 py-1.5 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white',
+          onClick: () => {
+            res.affectedWeekNums.forEach(wn => { const wOrig = getWeekByNum(wn); if (wOrig) pushUndoSnapshot(wOrig); });
+            STATE.plan = res.previewPlan;
+            if (inpNlEdit) inpNlEdit.value = '';
+            saveState(); renderAll();
+            toast(`已应用 ${res.applied.length} 项改课（可在微调页一键撤销）`, 'ok');
+          }
+        }
+      ]);
+    } catch (err) {
+      toast(`AI 改课解析失败：${err.message}`, 'err');
+    } finally {
+      if (btnNlEdit) { btnNlEdit.disabled = false; btnNlEdit.textContent = '解析并预览变更'; }
+    }
+  };
+  if (btnNlEdit) btnNlEdit.addEventListener('click', runNlEdit);
+  if (inpNlEdit) inpNlEdit.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runNlEdit(); } });
+
+  // v18.0 Module 3: AI Smart Onboarding Wizard Modal
+  const openAiOnboardingModal = () => {
+    if (!isLlmEnabled()) { toast('请先在「系统设置」启用 LLM 引擎', 'warn'); return; }
+    const body = `
+      <p class="text-xs text-[#8B949E]">用自然语言描述你的每周可练日、周末长骑时长、目标（维持/增长/突破/专项）、比赛日期以及偏好，AI 将解析为排课参数供你核对填入（绝不静默覆盖现有计划）。</p>
+      <textarea id="ai-onboard-input" rows="3" placeholder="例如：我每周一二四五六能练，周六有3小时骑长距离，备战12周后的爬坡赛，不想练极短冲刺，希望减量周柔和一点。" class="w-full px-2.5 py-2 text-xs resize-none"></textarea>
+      <div id="ai-onboard-preview" class="hidden space-y-2"></div>`;
+    openModal('AI 智能建档向导（参数预填）', body, [
+      { label: '关闭' },
+      {
+        label: '解析为排课参数',
+        cls: 'px-4 py-1.5 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white',
+        keepOpen: true,
+        onClick: async () => {
+          const txt = String(document.getElementById('ai-onboard-input')?.value || '').trim();
+          const prevBox = document.getElementById('ai-onboard-preview');
+          if (!txt) { toast('请先描述你的训练目标与可用时间', 'warn'); return; }
+          if (prevBox) { prevBox.classList.remove('hidden'); prevBox.innerHTML = '<div class="text-xs text-[#8B949E]">AI 正在解析排课参数...</div>'; }
+          try {
+            const prompt = [
+              `用户建档描述：「${cleanUntrustedText(txt, 300)}」`,
+              `仅输出合法 JSON，允许字段：weeks(4-24), goalMode("maintain"|"build"|"breakthrough"|"specialty"), specialtyType("climb"|"tt"|"endurance"|"cadence"), trainDays(0=周一..6=周日数组), longDays(子集数组), gentleDeload(bool), raceTaper(bool), raceDate("YYYY-MM-DD"), wdDurMax(分钟), satDurMax(分钟), allowMicro(bool), allowAbnormalCad(bool), medicalRedFlag(bool), summary(简短说明)。未提及字段省略。`
+            ].join('\n');
+            const raw = await callLlmCoach(prompt, { contextPacket: { today: localDateStr(new Date()), currentConfig: STATE.planConfig } });
+            const parsed = extractJsonFromLlm(raw);
+            const { patch, medicalWarning, note } = sanitizeOnboardingDraft(parsed, txt);
+            const entries = Object.entries(patch);
+            const rows = entries.map(([k, v]) => `<div class="flex justify-between text-xs py-1 border-b border-[#262E3A] font-mono"><span class="text-[#8B949E]">${esc(k)}</span><span class="text-[#00A8E8]">${esc(JSON.stringify(v))}</span></div>`).join('');
+            const medBanner = medicalWarning
+              ? '<div class="p-2.5 rounded bg-[#E74C3C]/15 border border-[#E74C3C]/50 text-xs text-[#E74C3C]">⚠️ 检测到医学红旗描述（发热/胸痛/急性关节红肿或术后）：本工具非医疗系统，建议先咨询医生确认安全后再开始训练。</div>'
+              : '';
+            if (prevBox) {
+              prevBox.innerHTML = `${medBanner}${note ? `<div class="text-xs text-[#F3F4F6]">${esc(note)}</div>` : ''}<div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5">${rows || '<div class="text-xs text-[#8B949E]">未提取到需要修改的字段</div>'}</div>${entries.length ? '<button type="button" id="btn-ai-onboard-apply" class="w-full py-2 rounded bg-[#2ECC71]/20 hover:bg-[#2ECC71]/30 border border-[#2ECC71]/60 text-xs font-semibold text-[#2ECC71]">确认填入排课参数（不覆盖当前计划）</button>' : ''}`;
+              const appBtn = document.getElementById('btn-ai-onboard-apply');
+              if (appBtn) {
+                appBtn.addEventListener('click', () => {
+                  const cfg = STATE.planConfig;
+                  if (patch.weeks != null) cfg.weeks = patch.weeks;
+                  if (patch.goalMode) cfg.goalMode = patch.goalMode;
+                  if (patch.specialtyType) cfg.specialtyType = patch.specialtyType;
+                  if (patch.trainDays) cfg.trainDays = patch.trainDays;
+                  if (patch.longDays) cfg.longDays = patch.longDays;
+                  if (patch.gentleDeload != null) cfg.gentleDeload = patch.gentleDeload;
+                  if (patch.raceTaper != null) cfg.raceTaper = patch.raceTaper;
+                  if (patch.raceDate) cfg.raceDate = patch.raceDate;
+                  if (patch.wdDurMax != null) cfg.limits.wdDurMax = patch.wdDurMax;
+                  if (patch.satDurMax != null) cfg.limits.satDurMax = patch.satDurMax;
+                  if (patch.allowMicro != null) cfg.filters.allowMicro = patch.allowMicro;
+                  if (patch.allowAbnormalCad != null) cfg.filters.allowAbnormalCad = patch.allowAbnormalCad;
+                  syncCadenceSpecialtyLink();
+                  saveState(); closeModal(); renderAll(); switchTab('planner');
+                  toast('已将 AI 建议填入排课参数，请核对后点击「生成计划」', 'ok');
+                });
+              }
+            }
+          } catch (err) {
+            if (prevBox) prevBox.innerHTML = `<div class="text-xs text-[#E74C3C]">解析失败：${esc(err.message)}</div>`;
+          }
+        }
+      }
+    ]);
+  };
+  ['btn-empty-ai-onboard', 'btn-planner-ai-onboard'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', openAiOnboardingModal);
+  });
 }
 
 bindAutoSave('cfg-start-date', v => {
@@ -6916,26 +7252,28 @@ function fallbackCopy(t) {
   ta.remove();
 }
 
-// Swap workout from full 136-workout pool modal
+// Swap workout from full 136-workout pool modal (+ v18.0 Module 2: AI Intent Workout Search)
 document.getElementById('btn-swap-day-open').addEventListener('click', () => {
   const wk = getActiveWeek();
   if (!wk) return;
   document.getElementById('adj-week-label').textContent = wk.weekNum;
   const pool = getFilteredPool(STATE.planConfig.filters);
   const d = wk.days[STATE.selectedDayIdx];
+  const aiRow = isLlmEnabled()
+    ? `<div id="swap-ai-row" class="flex items-center gap-1.5 mb-2"><input type="text" id="swap-ai-input" placeholder="AI 意图找课（如：45分钟以内轻松有氧、自由踏频）" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs"><button type="button" id="btn-swap-ai-search" class="px-3 py-1.5 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white shrink-0">AI 找课</button></div><div id="swap-ai-note" class="hidden text-[11px] text-[#00A8E8] mb-2"></div>`
+    : '';
   const body = `
-    <input type="text" id="swap-search" placeholder="搜索课程 ID 或名称（如 SST / THRD / VO2 / BASE / OUTDOOR）" class="w-full px-3 py-2 text-xs mb-2">
+    ${aiRow}
+    <input type="text" id="swap-search" placeholder="关键词筛选课程 ID 或名称（如 SST / THRD / VO2 / BASE / OUTDOOR）" class="w-full px-3 py-2 text-xs mb-2">
     <div id="swap-list" class="space-y-1.5 max-h-80 overflow-y-auto scrollbar-thin"></div>`;
   openModal(`更换 ${DAY_NAMES[d.dayIdx]} 课表（当前合规池 ${pool.length} 堂）`, body, [{ label: '关闭' }]);
-  const renderSwap = q => {
+  const renderSwapItems = items => {
     const box = document.getElementById('swap-list');
-    const qq = (q || '').toLowerCase();
-    const list = pool.filter(w => !qq || w.id.toLowerCase().includes(qq) || w.n.toLowerCase().includes(qq) || w.p.toLowerCase().includes(qq));
     box.innerHTML = '';
-    list.slice(0, 45).forEach(w => {
+    items.forEach(({ w, spacingWarn }) => {
       const b = document.createElement('button');
-      b.className = 'w-full text-left p-2.5 rounded-lg bg-[#0d131d] hover:bg-slate-800 border border-garmin-border flex items-center justify-between text-xs';
-      b.innerHTML = `<div><div class="font-semibold text-white">${esc(w.n)}</div><div class="text-[11px] text-slate-400 font-mono">${esc(w.id)} · ${esc(w.p)} · Lv${w.lv}</div></div><div class="font-mono text-sky-300 shrink-0">${w.realDm || w.dm}m · ${w.realTss || w.tss} TSS</div>`;
+      b.className = 'w-full text-left p-2.5 rounded bg-[#0B0E11] hover:bg-[#1E252F] border border-[#262E3A] flex items-center justify-between text-xs gap-2';
+      b.innerHTML = `<div class="min-w-0"><div class="font-semibold text-[#F3F4F6] truncate">${esc(w.n)}</div><div class="text-[11px] text-[#8B949E] font-mono">${esc(w.id)} · ${esc(w.p)} · Lv${w.lv}${spacingWarn ? ' · <span class="text-[#F39C12]">相邻高强注意48h</span>' : ''}</div></div><div class="font-mono text-[#00A8E8] shrink-0">${w.realDm || w.dm}m · ${w.realTss || w.tss} TSS</div>`;
       b.addEventListener('click', () => {
         pushUndoSnapshot(wk);
         d.workoutId = w.id; d.skipped = false; d.mod = { stretchBand: 5, repDelta: 0, z2DeltaMin: 0 };
@@ -6945,8 +7283,34 @@ document.getElementById('btn-swap-day-open').addEventListener('click', () => {
       box.appendChild(b);
     });
   };
+  const renderSwap = q => {
+    const qq = (q || '').toLowerCase();
+    const list = pool.filter(w => !qq || w.id.toLowerCase().includes(qq) || w.n.toLowerCase().includes(qq) || w.p.toLowerCase().includes(qq)).slice(0, 45).map(w => ({ w, spacingWarn: false }));
+    renderSwapItems(list);
+  };
   renderSwap('');
   document.getElementById('swap-search').addEventListener('input', e => renderSwap(e.target.value));
+  const aiSearchBtn = document.getElementById('btn-swap-ai-search');
+  if (aiSearchBtn) {
+    aiSearchBtn.addEventListener('click', async () => {
+      const q = String(document.getElementById('swap-ai-input')?.value || '').trim();
+      const noteEl = document.getElementById('swap-ai-note');
+      if (!q) { toast('请输入找课需求', 'warn'); return; }
+      aiSearchBtn.disabled = true; aiSearchBtn.textContent = '筛选中...';
+      try {
+        const prompt = `用户换课诉求：「${cleanUntrustedText(q, 160)}」。请仅输出 JSON 筛选条件：{"minMin":数字,"maxMin":数字,"intensity":"LOW"|"MEDIUM"|"HIGH"|null,"purposes":["BASE"|"RECOVERY"|"ENDURANCE"|"SST"|"THRD"|"VO2MAX"|"TEMPO"|"HILL_REPEATS"],"preferFreeCadence":bool,"avoidVo2":bool,"summary":"一句推荐理由"}`;
+        const raw = await callLlmCoach(prompt, { contextPacket: { dayIdx: d.dayIdx, currentRole: d.role, ftp: STATE.settings.ftp } });
+        const crit = extractJsonFromLlm(raw);
+        const top5 = filterWorkoutsByIntent(crit, pool, d.dayIdx, wk);
+        renderSwapItems(top5);
+        if (noteEl) { noteEl.classList.remove('hidden'); noteEl.textContent = `AI 筛选 Top ${top5.length}：${crit.summary || '已按你的需求从合规课池匹配'}`; }
+      } catch (err) {
+        toast(`AI 找课失败：${err.message}`, 'err');
+      } finally {
+        aiSearchBtn.disabled = false; aiSearchBtn.textContent = 'AI 找课';
+      }
+    });
+  }
 });
 
 // Bow switch auto-fills biomechanical defaults
