@@ -90,16 +90,149 @@ tailwind.config = {
   }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gc-blue); box-shadow: none; }
   .pill { font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
-  /* O1: Offline fallback CSS when Tailwind CDN is unreachable (no !important so responsive classes still work) */
+  /* O1: Comprehensive offline fallback CSS when Tailwind CDN is unreachable (no !important on .hidden) */
   .hidden { display: none; }
+  .block { display: block; }
+  .inline-flex { display: inline-flex; }
+  .flex { display: flex; }
+  .flex-col { flex-direction: column; }
+  .flex-wrap { flex-wrap: wrap; }
+  .flex-1 { flex: 1 1 0%; }
+  .items-center { align-items: center; }
+  .items-start { align-items: flex-start; }
+  .justify-between { justify-content: space-between; }
+  .justify-center { justify-content: center; }
+  .justify-end { justify-content: flex-end; }
+  .shrink-0 { flex-shrink: 0; }
+  .min-w-0 { min-width: 0; }
+  .max-w-full { max-width: 100%; }
+  .max-w-7xl { max-width: 80rem; }
+  .mx-auto { margin-left: auto; margin-right: auto; }
+  .ml-auto { margin-left: auto; }
+  .grid { display: grid; }
+  .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .gap-1 { gap: 0.25rem; }
+  .gap-1\.5 { gap: 0.375rem; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-2\.5 { gap: 0.625rem; }
+  .gap-3 { gap: 0.75rem; }
+  .gap-4 { gap: 1rem; }
+  .gap-5 { gap: 1.25rem; }
+  .space-y-1 > * + * { margin-top: 0.25rem; }
+  .space-y-2 > * + * { margin-top: 0.5rem; }
+  .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+  .space-y-3 > * + * { margin-top: 0.75rem; }
+  .space-y-4 > * + * { margin-top: 1rem; }
+  .space-y-5 > * + * { margin-top: 1.25rem; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .fixed { position: fixed; }
+  .sticky { position: sticky; }
+  .inset-0 { inset: 0; }
+  .inset-y-0 { top: 0; bottom: 0; }
+  .inset-x-0 { left: 0; right: 0; }
+  .top-0 { top: 0; }
+  .left-0 { left: 0; }
+  .bottom-0 { bottom: 0; }
+  .z-20 { z-index: 20; }
+  .z-30 { z-index: 30; }
+  .z-50 { z-index: 50; }
+  .pointer-events-none { pointer-events: none; }
+  .overflow-x-auto { overflow-x: auto; }
+  .overflow-x-hidden { overflow-x: hidden; }
+  .overflow-y-auto { overflow-y: auto; }
+  .overflow-visible { overflow: visible; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .whitespace-normal { white-space: normal; }
+  .w-full { width: 100%; }
+  .w-3\.5 { width: 0.875rem; }
+  .h-3\.5 { height: 0.875rem; }
+  .w-4 { width: 1rem; }
+  .h-4 { height: 1rem; }
+  .w-7 { width: 1.75rem; }
+  .h-7 { height: 1.75rem; }
+  .w-8 { width: 2rem; }
+  .h-8 { height: 2rem; }
+  .h-12 { height: 3rem; }
+  .h-36 { height: 9rem; }
+  .h-52 { height: 13rem; }
+  .h-64 { height: 16rem; }
+  .p-2 { padding: 0.5rem; }
+  .p-2\.5 { padding: 0.625rem; }
+  .p-3 { padding: 0.75rem; }
+  .p-4 { padding: 1rem; }
+  .p-5 { padding: 1.25rem; }
+  .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+  .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .px-4 { padding-left: 1rem; padding-right: 1rem; }
+  .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+  .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+  .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+  .pt-2 { padding-top: 0.5rem; }
+  .pt-3 { padding-top: 0.75rem; }
+  .pb-20 { padding-bottom: 5rem; }
+  .mt-1 { margin-top: 0.25rem; }
+  .mt-2 { margin-top: 0.5rem; }
+  .mt-3 { margin-top: 0.75rem; }
+  .mb-1 { margin-bottom: 0.25rem; }
+  .mb-2 { margin-bottom: 0.5rem; }
+  .text-xs { font-size: 0.75rem; line-height: 1rem; }
+  .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+  .text-base { font-size: 1rem; line-height: 1.5rem; }
+  .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+  .font-medium { font-weight: 500; }
+  .font-semibold { font-weight: 600; }
+  .font-bold { font-weight: 700; }
+  .text-left { text-align: left; }
+  .text-center { text-align: center; }
+  .text-white { color: #ffffff; }
+  .rounded { border-radius: 0.25rem; }
+  .rounded-lg { border-radius: 0.5rem; }
+  .border { border: 1px solid var(--gc-border); }
+  .border-t { border-top: 1px solid var(--gc-border); }
+  .border-b { border-bottom: 1px solid var(--gc-border); }
+  .border-r { border-right: 1px solid var(--gc-border); }
+  button { cursor: pointer; background: transparent; color: inherit; border: none; font: inherit; }
+  #pc-sidebar { width: 220px; background: var(--gc-bg); border-right: 1px solid var(--gc-border); }
+  #btn-sync-top, #btn-sync-mobile, #btn-test-icu, #btn-push-day { background: var(--gc-blue); color: #fff; border-radius: 4px; }
+  #btn-push-week { background: #16a34a; color: #fff; border-radius: 4px; }
+  @media (min-width: 640px) {
+    .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sm\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .sm\:flex-row { flex-direction: row; }
+    .sm\:items-center { align-items: center; }
+  }
   @media (min-width: 768px) {
     .md\:flex { display: flex; }
     .md\:hidden { display: none; }
+    .md\:flex-row { flex-direction: row; }
+    .md\:items-center { align-items: center; }
+    .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .md\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   }
   @media (min-width: 1024px) {
     .lg\:flex { display: flex; }
     .lg\:hidden { display: none; }
     .lg\:pl-\[220px\] { padding-left: 220px; }
+    .lg\:pb-6 { padding-bottom: 1.5rem; }
+    .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .lg\:grid-cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .lg\:col-span-5 { grid-column: span 5 / span 5; }
+    .lg\:col-span-7 { grid-column: span 7 / span 7; }
+    .lg\:col-span-12 { grid-column: span 12 / span 12; }
   }
   #modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(11,14,17,0.86); }
   #modal-center { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0.75rem; }
@@ -114,7 +247,7 @@ tailwind.config = {
     <div class="min-w-0">
       <div class="flex items-center gap-1.5">
         <span class="text-sm font-bold text-[#F3F4F6] tracking-tight truncate">CAD Planning</span>
-        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v17.4</span>
+        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v17.5</span>
       </div>
       <div class="text-[11px] text-[#8B949E] font-mono truncate mt-0.5" id="hdr-subline">FTP — · 课程池加载中</div>
     </div>
@@ -160,7 +293,7 @@ tailwind.config = {
   <div class="flex items-center gap-2 min-w-0">
     <div class="w-7 h-7 rounded bg-[#007CC3] flex items-center justify-center text-white font-bold text-[11px] shrink-0">CAD</div>
     <span class="text-sm font-bold text-[#F3F4F6] truncate">CAD Planning</span>
-    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v17.4</span>
+    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v17.5</span>
   </div>
   <button type="button" id="btn-sync-mobile" class="min-h-[36px] px-2.5 py-1 rounded bg-[#007CC3] hover:bg-[#0095E8] text-white text-xs font-semibold shrink-0 flex items-center gap-1">
     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -217,7 +350,7 @@ tailwind.config = {
       </div>
 
       <!-- Week Metrics Row -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-3 mt-3 pt-3 border-t border-[#262E3A]">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-3 mt-3 pt-3 border-t border-[#262E3A]">
         <div class="min-w-0">
           <div class="gc-label">WEEK DURATION · 周总时长</div>
           <div id="wk-stat-hours" class="gc-kpi font-mono text-[#F3F4F6] mt-0.5">0.0h</div>
@@ -251,10 +384,10 @@ tailwind.config = {
       </div>
 
       <!-- Week Selector Strip -->
-      <div class="flex items-center gap-2 mt-4">
-        <button id="btn-prev-week" class="px-2.5 py-1.5 rounded-lg bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300 shrink-0">&larr;</button>
-        <div id="week-tabs" class="flex-1 flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-1"></div>
-        <button id="btn-next-week" class="px-2.5 py-1.5 rounded-lg bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300 shrink-0">&rarr;</button>
+      <div class="flex items-center gap-2 mt-4 min-w-0 max-w-full">
+        <button id="btn-prev-week" class="px-2.5 py-1.5 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300 shrink-0">&larr;</button>
+        <div id="week-tabs" class="min-w-0 flex-1 flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-1"></div>
+        <button id="btn-next-week" class="px-2.5 py-1.5 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300 shrink-0">&rarr;</button>
       </div>
     </div>
 
@@ -294,7 +427,7 @@ tailwind.config = {
           <span class="text-xs font-semibold text-slate-300">功率分段结构图</span>
           <span id="det-cadence-note" class="text-xs font-mono text-amber-300"></span>
         </div>
-        <div id="det-svg-container" class="w-full bg-[#0b1018] border border-garmin-border rounded-xl p-3 overflow-x-auto"></div>
+        <div id="det-svg-container" class="w-full bg-[#0B0E11] border border-[#262E3A] rounded p-3 overflow-visible"></div>
       </div>
 
       <!-- Coach 4-Part Notes + Intervals DSL -->
@@ -628,9 +761,12 @@ tailwind.config = {
             <div class="text-xs font-semibold text-slate-300 mb-2">功率 & 心率时序 / 区间分布</div>
             <div class="relative h-52"><canvas id="chart-rev-power"></canvas></div>
           </div>
-          <div class="bg-[#0b1018] border border-garmin-border rounded-xl p-3">
-            <div class="text-xs font-semibold text-slate-300 mb-2">MMP 巅峰曲线 / 有氧效率散点</div>
-            <div class="relative h-52"><canvas id="chart-rev-mmp"></canvas></div>
+          <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-3">
+            <div class="text-xs font-semibold text-[#8B949E] mb-2">MMP 巅峰曲线 / 有氧效率散点</div>
+            <div class="relative h-52">
+              <canvas id="chart-rev-mmp"></canvas>
+              <div id="rev-mmp-placeholder" class="absolute inset-0 flex items-center justify-center text-xs text-[#8B949E] text-center px-4 pointer-events-none">点击右上角「拉取秒级流高阶复盘」后生成本次 MMP 峰值曲线</div>
+            </div>
           </div>
         </div>
         <div id="rev-coach-box" class="bg-[#0d131d] border border-garmin-border rounded-xl p-3.5 text-xs text-slate-300 leading-relaxed">
@@ -931,7 +1067,8 @@ const WORKOUT_CATALOG = [{"id":"ANA_1MIN","f":"base","n":"ANAEROBIC 8X1 MINUTE",
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v17.4';
+const APP_VERSION = 'v17.5';
+const isRideType = t => /Ride$/i.test(String(t || ''));
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
 const DAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
@@ -2872,7 +3009,7 @@ function renderPowerSvg(segs, ftp, w = null) {
     <text x="${padL}" y="${H-6}" font-size="10" fill="#484F58" font-family="JetBrains Mono">0m</text>
     <text x="${W/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="#484F58" font-family="JetBrains Mono">${Math.round(totalSec/120)}m</text>
     <text x="${W-10}" y="${H-6}" text-anchor="end" font-size="10" fill="#484F58" font-family="JetBrains Mono">${Math.round(totalSec/60)}m (${ftp}W)</text>
-  </svg><div id="svg-seg-tooltip" class="hidden pointer-events-none absolute z-20 px-2.5 py-1.5 rounded bg-[#0B0E11] border border-[#262E3A] text-[11px] leading-snug text-[#F3F4F6] whitespace-nowrap font-mono tabular-nums"></div></div>`;
+  </svg><div id="svg-seg-tooltip" class="hidden pointer-events-none absolute z-20 px-2.5 py-1.5 rounded bg-[#0B0E11] border border-[#262E3A] text-[11px] leading-snug text-[#F3F4F6] max-w-[calc(100%-8px)] whitespace-normal font-mono tabular-nums"></div></div>`;
 }
 
 function getWeekSummary(wk, flt) {
@@ -3078,6 +3215,7 @@ function renderWorkoutsTab() {
     card.className = `text-left card p-3.5 transition flex flex-col justify-between min-h-[136px] ${isSelected ? 'ring-2 ring-sky-400 bg-garmin-card2' : (isMod ? 'border-amber-500/60 hover:border-amber-400' : 'hover:border-slate-500')} ${d.skipped ? 'opacity-60' : ''}`;
     const roleColor = d.role === 'HI' ? 'text-amber-400' : d.role === 'LONG' ? 'text-purple-400' : d.role === 'LOW' ? 'text-emerald-400' : 'text-slate-500';
     const tssDiffStr = isMod && origM.tss !== m.tss ? `<span class="text-slate-500 line-through mr-1">${origM.tss}</span><span class="text-amber-300 font-bold">${m.tss} TSS</span>` : `<span class="text-slate-300">${w && !d.skipped ? `${m.tss} TSS` : '-'}</span>`;
+    const hasDoneRide = d.past && (STATE.activities || []).some(a => (a.start_date_local || '').slice(0, 10) === d.date && isRideType(a.type) && (a.moving_time || 0) >= 1200);
     card.innerHTML = `
       <div>
         <div class="flex items-center justify-between text-xs">
@@ -3086,7 +3224,7 @@ function renderWorkoutsTab() {
         </div>
         ${isMod ? `<div class="mt-1"><span class="inline-block text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-medium">${diffTags.join(' · ')}</span></div>` : ''}
         <div class="text-xs font-semibold mt-1.5 line-clamp-2 ${w && !d.skipped ? 'text-white' : 'text-slate-500'}">
-          ${d.past ? '已过去（建表前）' : (d.skipped ? '已跳过（漏练不补）' : (w ? esc(w.n) : '完全休息日'))}
+          ${d.past ? (hasDoneRide ? (w ? `${esc(w.n)} · 已完成` : '已完成骑行') : '已过去（建表前）') : (d.skipped ? '已跳过（漏练不补）' : (w ? esc(w.n) : '完全休息日'))}
         </div>
       </div>
       <div class="mt-2.5 pt-2 border-t border-garmin-border/70 flex items-center justify-between text-[11px] font-mono">
@@ -3169,15 +3307,17 @@ function renderWorkoutsTab() {
   const trNote = sw.tr ? ` · 追踪目标: ${sw.tr.l}` : '';
   const pmaxCheck = (STATE.refFtpStats && STATE.refFtpStats.pmax5s) ? applyPmaxCapacityCap(getEffectiveSegments(sw, flt, { ...(sel.mod || {}), disablePmaxCap: true }), ftp, STATE.refFtpStats.pmax5s) : { cappedCount: 0 };
   const pmaxNote = pmaxCheck.cappedCount > 0 ? ` · Pmax封顶(${pmaxCheck.maxOrigW}→${pmaxCheck.maxCappedW}W)` : '';
-  // v17.2: Compare main work interval target power against athlete's real 90d PDC expected power
+  // v17.2 + v17.5 (O4): Compare main work average target power against athlete's 90d PDC at cumulative main-work duration
   let pdcNote = '';
   if (STATE.powerCurve90d) {
     const workSegs = segs.filter(s => s[6] === 'M' && s[7] === 0 && s[4] === 'r' && s[1] >= 30);
     if (workSegs.length) {
-      const peakSeg = workSegs.reduce((best, s) => (((s[2] + s[3]) / 2) > ((best[2] + best[3]) / 2) ? s : best), workSegs[0]);
-      const targetW = Math.round(ftp * ((peakSeg[2] + peakSeg[3]) / 2));
-      const pdcW = expectedPowerFromCurve(STATE.powerCurve90d, peakSeg[1]);
-      if (pdcW > 0) pdcNote = ` · 主项对比PDC ${targetW}W/预期${pdcW}W(${Math.round(targetW * 100 / pdcW)}%)`;
+      const totWorkSec = workSegs.reduce((s, x) => s + x[1], 0);
+      const weightedAvgPct = workSegs.reduce((s, x) => s + ((x[2] + x[3]) / 2) * x[1], 0) / Math.max(1, totWorkSec);
+      const targetW = Math.round(ftp * weightedAvgPct);
+      const refSec = Math.min(3600, Math.max(60, totWorkSec));
+      const pdcW = expectedPowerFromCurve(STATE.powerCurve90d, refSec);
+      if (pdcW > 0) pdcNote = ` · 主项对比PDC(${Math.round(refSec / 60)}m参考) ${targetW}W/预期${pdcW}W(${Math.round(targetW * 100 / pdcW)}%)`;
     }
   }
   document.getElementById('det-meta').textContent = `${met.durationMin} 分钟 · 预计 ${met.tss} TSS · IF ${met.ifVal} · ${setsCnt ? `主项 ${setsCnt} 段` : '连续耐力（无间歇段）'} · 有效高强 ${met.workHiMin}m · ${sw.cm}${sel.mod.stretchBand && sel.mod.stretchBand < 5 ? ` · 恢复 Band ${sel.mod.stretchBand}` : ''}${trNote}${pmaxNote}${pdcNote}`;
@@ -3204,13 +3344,16 @@ function renderWorkoutsTab() {
   const crossEl = svgBox.querySelector('#svg-crosshair');
   const svgEl = svgBox.querySelector('svg');
   if (tipEl && svgEl) {
+    const host = tipEl.parentElement || svgBox;
     const showSegAt = (clientX, clientY, poly) => {
       if (!poly) return;
-      const rect = svgBox.getBoundingClientRect();
+      const rect = host.getBoundingClientRect();
       tipEl.innerHTML = `<div class="font-bold text-[#F3F4F6]">${poly.dataset.title}</div><div class="text-[#00A8E8]">功率：${poly.dataset.pwr}</div><div class="text-[#F39C12]">踏频：${poly.dataset.cad}</div>`;
       tipEl.classList.remove('hidden');
-      const left = Math.min(Math.max(6, clientX - rect.left + 10), Math.max(6, rect.width - 210));
-      const top = Math.max(4, clientY - rect.top - 56);
+      const tw = tipEl.offsetWidth || 224;
+      const th = tipEl.offsetHeight || 58;
+      const left = Math.min(Math.max(4, clientX - rect.left + 10), Math.max(4, rect.width - tw - 4));
+      const top = Math.min(Math.max(4, clientY - rect.top - th - 10), Math.max(4, rect.height - th - 4));
       tipEl.style.left = left + 'px';
       tipEl.style.top = top + 'px';
       if (crossEl && rect.width > 0) {
@@ -3226,8 +3369,8 @@ function renderWorkoutsTab() {
     };
     svgBox.querySelectorAll('.svg-seg').forEach(poly => {
       poly.addEventListener('mousemove', e => showSegAt(e.clientX, e.clientY, poly));
-      poly.addEventListener('mouseleave', hideTip);
     });
+    svgEl.addEventListener('mouseleave', hideTip);
     const scrubTouch = e => {
       const t = e.touches && e.touches[0];
       if (!t) return;
@@ -4535,34 +4678,93 @@ function dismissPlanProposal(pid) {
 }
 
 function renderHistoryTab() {
-  const wk = getActiveWeek();
-  const wkEnd = wk ? addDays(wk.startDate, 6) : '2099-12-31';
-  const wkActs = wk ? STATE.activities.filter(a => {
+  const todayStr = localDateStr(new Date());
+  const curCalMon = mondayOfDateStr(todayStr);
+  const planWk = getActiveWeek();
+  const ridesInRange = (sDate, eDate) => (STATE.activities || []).filter(a => {
     const dt = (a.start_date_local || '').slice(0, 10);
-    return dt >= wk.startDate && dt <= wkEnd && (a.type === 'Ride' || a.type === 'VirtualRide');
-  }) : [];
-  const crossTssH = wk ? (STATE.weeklyCrossByWeek[wk.weekNum] || []).filter(c => c.checked).reduce((a, c) => a + c.stackedTss, 0) : 0;
+    return dt >= sDate && dt <= eDate && isRideType(a.type);
+  });
+
+  // v17.5: Fall back to current calendar week when no plan exists OR activeWeek is a future week with 0 rides while current calendar week has synced rides
+  let usePlanWk = !!planWk;
+  if (planWk && planWk.startDate > todayStr) {
+    const planActs = ridesInRange(planWk.startDate, addDays(planWk.startDate, 6));
+    const calActs = ridesInRange(curCalMon, addDays(curCalMon, 6));
+    if (!planActs.length && calActs.length) usePlanWk = false;
+  }
+  const wk = usePlanWk ? planWk : null;
+  const wkStart = wk ? wk.startDate : curCalMon;
+  const wkEnd = addDays(wkStart, 6);
+  const wkActs = ridesInRange(wkStart, wkEnd);
+
+  let crossTssH = 0;
+  if (wk) {
+    crossTssH = (STATE.weeklyCrossByWeek[wk.weekNum] || []).filter(c => c.checked).reduce((a, c) => a + c.stackedTss, 0);
+  } else {
+    const seenCross = new Set();
+    Object.values(STATE.weeklyCrossByWeek || {}).forEach(arr => {
+      if (!Array.isArray(arr)) return;
+      for (const c of arr) {
+        if (!c || !c.checked || !c.date || c.date < wkStart || c.date > wkEnd) continue;
+        if (c.id && seenCross.has(c.id)) continue;
+        if (c.id) seenCross.add(c.id);
+        crossTssH += (c.stackedTss || 0);
+      }
+    });
+  }
   const actTss = Math.round(wkActs.reduce((s, a) => s + (a.icu_training_load || 0), 0)) + crossTssH;
   const actMin = Math.round(wkActs.reduce((s, a) => s + (a.moving_time || 0) / 60, 0));
   const decs = wkActs.map(a => a.decoupling).filter(v => typeof v === 'number' && Math.abs(v) < 30);
   const avgDec = decs.length ? (decs.reduce((a, b) => a + b, 0) / decs.length).toFixed(1) + '%' : '--';
 
-  let planTss = 0;
-  const remWkEvs = wk ? (STATE.remotePlannedEvents || []).filter(e => { const d = (e.start_date_local||'').slice(0,10); return d >= wk.startDate && d <= wkEnd; }) : [];
+  let planTss = null;
+  const remWkEvs = (STATE.remotePlannedEvents || []).filter(e => { const d = (e.start_date_local || '').slice(0, 10); return d >= wkStart && d <= wkEnd; });
   if (remWkEvs.length) {
     planTss = Math.round(remWkEvs.reduce((s, e) => s + (e.icu_training_load || resolveRemoteWorkoutToLocal(e).workout.realTss || 0), 0));
-  } else if (wk) wk.days.forEach(d => {
-    if (d.workoutId && !d.skipped && CATALOG_BY_ID[d.workoutId]) planTss += calcMetricsFromSegments(getEffectiveSegments(CATALOG_BY_ID[d.workoutId], STATE.planConfig.filters, d.mod)).tss;
-  });
-  const adherence = planTss > 0 ? Math.round((actTss / planTss) * 100) : 0;
+  } else if (wk) {
+    planTss = 0;
+    wk.days.forEach(d => {
+      if (d.workoutId && !d.skipped && CATALOG_BY_ID[d.workoutId]) planTss += calcMetricsFromSegments(getEffectiveSegments(CATALOG_BY_ID[d.workoutId], STATE.planConfig.filters, d.mod)).tss;
+    });
+  }
+  const hasPlanTss = planTss != null && planTss > 0;
+  const adherence = hasPlanTss ? Math.round((actTss / planTss) * 100) : null;
+  const execScoresH = wkActs.map(a => computeExecutionScore(a, STATE.plan, STATE.remotePlannedEvents)).filter(Boolean).map(x => x.score);
+  const avgExecH = execScoresH.length ? Math.round(execScoresH.reduce((s, v) => s + v, 0) / execScoresH.length) : null;
 
-  document.getElementById('wk-report-verdict').textContent = wkActs.length ? `第 ${wk.weekNum} 周达成率 ${adherence}%` : '同步 Intervals 后自动核算本周达成率';
+  const hasAnySynced = (STATE.activities || []).length > 0;
+  let verdictTxt = '同步 Intervals 后自动核算本周达成率';
+  if (wk && hasPlanTss && wkActs.length) {
+    verdictTxt = `第 ${wk.weekNum} 周达成率 ${adherence}%`;
+  } else if (!wk && wkActs.length) {
+    verdictTxt = `本周实际 ${wkActs.length} 场 · ${actTss} TSS（日历周 ${wkStart.slice(5)}~${wkEnd.slice(5)} · 尚未生成计划）`;
+  } else if (wk && !wkActs.length && hasAnySynced) {
+    verdictTxt = `第 ${wk.weekNum} 周（${wkStart.slice(5)}~${wkEnd.slice(5)}）暂无骑行记录`;
+  } else if (!wk && !wkActs.length && hasAnySynced) {
+    verdictTxt = `本周（${wkStart.slice(5)}~${wkEnd.slice(5)}）暂无骑行记录`;
+  }
+
+  let adviceTxt = hasAnySynced ? '本周暂无记录' : '等待同步';
+  if (wkActs.length) {
+    if (adherence == null) {
+      adviceTxt = '按日历周统计（生成计划后评估）';
+    } else if (adherence >= 90 && (avgExecH == null || avgExecH >= 75)) {
+      adviceTxt = '按期推进 T+1';
+    } else if (adherence >= 80 && (avgExecH == null || avgExecH >= 70)) {
+      adviceTxt = '基本达标 · 稳步推进';
+    } else {
+      adviceTxt = '原地巩固当前阶梯';
+    }
+  }
+
+  document.getElementById('wk-report-verdict').textContent = verdictTxt;
   document.getElementById('wk-report-grid').innerHTML = `
-    <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-3"><div class="text-[11px] text-slate-400">计划 / 实际 TSS</div><div class="font-mono font-bold text-white mt-0.5">${planTss} / <span class="text-sky-400">${actTss}</span></div></div>
-    <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-3"><div class="text-[11px] text-slate-400">本周实际骑行</div><div class="font-mono font-bold text-white mt-0.5">${wkActs.length} 场 · ${(actMin/60).toFixed(1)}h</div></div>
-    <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-3"><div class="text-[11px] text-slate-400">平均有氧解耦</div><div class="font-mono font-bold text-emerald-400 mt-0.5">${avgDec}</div></div>
-    <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-3"><div class="text-[11px] text-slate-400">达成率评估</div><div class="font-mono font-bold text-amber-300 mt-0.5">${wkActs.length ? adherence + '%' : '--'}</div></div>
-    <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-3"><div class="text-[11px] text-slate-400">下周排课建议</div><div class="font-semibold text-xs text-sky-300 mt-1">${adherence >= 85 ? '按期推进 T+1' : (wkActs.length ? '原地巩固当前阶梯' : '等待同步')}</div></div>`;
+    <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-3"><div class="text-[11px] text-[#8B949E]">计划 / 实际 TSS</div><div class="font-mono font-bold text-[#F3F4F6] mt-0.5">${planTss != null ? planTss : '--'} / <span class="text-[#00A8E8]">${actTss}</span></div></div>
+    <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-3"><div class="text-[11px] text-[#8B949E]">本周实际骑行</div><div class="font-mono font-bold text-[#F3F4F6] mt-0.5">${wkActs.length} 场 · ${(actMin/60).toFixed(1)}h</div></div>
+    <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-3"><div class="text-[11px] text-[#8B949E]">平均有氧解耦</div><div class="font-mono font-bold text-[#2ECC71] mt-0.5">${avgDec}</div></div>
+    <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-3"><div class="text-[11px] text-[#8B949E]">达成率评估</div><div class="font-mono font-bold text-[#F39C12] mt-0.5">${(wkActs.length && adherence != null) ? adherence + '%' : '--'}</div></div>
+    <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-3"><div class="text-[11px] text-[#8B949E]">下周排课建议</div><div class="font-semibold text-xs text-[#00A8E8] mt-1">${adviceTxt}</div></div>`;
 
   // Filter activities
   const fType = document.getElementById('hist-type-filter').value;
@@ -4598,6 +4800,9 @@ function renderHistoryDetail(a) {
   document.getElementById('rev-sub').textContent = `${a.type} · 移动 ${Math.round((a.moving_time||0)/60)}m · 距离 ${((a.distance||0)/1000).toFixed(1)}km · 爬升 ${Math.round(a.total_elevation_gain||0)}m`;
   document.getElementById('btn-fetch-streams').classList.toggle('hidden', !STATE.settings.icuKey);
   const tb = document.getElementById('rev-tracking-box'); if (tb) tb.classList.add('hidden');
+  const mmpPh = document.getElementById('rev-mmp-placeholder');
+  if (mmpPh) mmpPh.classList.remove('hidden');
+  if (chartRevM) { chartRevM.destroy(); chartRevM = null; }
 
   const ef = (a.icu_weighted_avg_watts && a.average_heartrate) ? (a.icu_weighted_avg_watts / a.average_heartrate).toFixed(2) : '--';
   const kpis = [
@@ -5184,6 +5389,8 @@ async function fetchSelectedStreams() {
       return Math.round(best / win);
     });
     if (chartRevM) chartRevM.destroy();
+    const mmpPh2 = document.getElementById('rev-mmp-placeholder');
+    if (mmpPh2) mmpPh2.classList.add('hidden');
     if (chartReady('chart-rev-mmp')) chartRevM = new Chart(document.getElementById('chart-rev-mmp').getContext('2d'), {
       type: 'line',
       data: {
