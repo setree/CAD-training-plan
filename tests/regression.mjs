@@ -334,7 +334,15 @@ const v162Check = vm.runInContext(`(() => {
     // B4: Conflict between external_id (w1) and title ([CAD W2/12]) prefers title & flags conflict
     const b4Tag = parseRemoteCycleTag({ external_id: 'cad_plan_abc_w1of12_2026-12-08', name: '[CAD W2/12] SST' });
 
-    return { normMon, b2Locked, b2AllNums, b1Locked, b3UndoEmpty, b3CrossEmpty, b4Tag };
+    // v16.3: Legacy pre-v16.2 archery item (no date field, only weekNum+dayIdx) must survive generateFullPlan via backfill
+    STATE = defaultState();
+    STATE.planConfig.startDate = '2026-12-07';
+    generateFullPlan(false);
+    STATE.weeklyCrossByWeek = { 1: [{ id: 'legacy_arch_1', dayIdx: 2, name: '旧版射箭', T: 60, N: 72, bow: 'recurve', DW: 34, RPE: 6, atss: 45, nativeLoad: 15, stackedTss: 45, checked: true }] };
+    generateFullPlan(false);
+    const legacySurvived = (STATE.weeklyCrossByWeek[1] || []).find(x => x.id === 'legacy_arch_1');
+
+    return { normMon, b2Locked, b2AllNums, b1Locked, b3UndoEmpty, b3CrossEmpty, b4Tag, legacyDate: legacySurvived?.date || null };
   } finally {
     STATE = backup;
   }
@@ -349,6 +357,7 @@ assert.equal(v162Check.b3UndoEmpty, true, 'B3 failed: undoByWeek was not cleared
 assert.equal(v162Check.b3CrossEmpty, true, 'B3 failed: stale out-of-range archery item was not dropped');
 assert.equal(v162Check.b4Tag.weekNum, 2, `B4 failed: expected title weekNum=2, got ${v162Check.b4Tag.weekNum}`);
 assert.equal(v162Check.b4Tag.tagConflict, true, 'B4 failed: expected tagConflict=true');
-console.log('✓ [7/7] v16.2 edge-case guards passed (B1/B2 anchor preserve, B3 state cleanup, B4 conflict, B5 Monday norm)');
+assert.equal(v162Check.legacyDate, '2026-12-09', `v16.3 failed: legacy archery item lost or wrong date (${v162Check.legacyDate})`);
+console.log('✓ [7/7] v16.2/v16.3 edge-case guards passed (B1/B2 anchor preserve, B3 cleanup + legacy archery backfill, B4 conflict, B5 Monday norm)');
 
 console.log('\nALL REGRESSION CHECKS PASSED.');

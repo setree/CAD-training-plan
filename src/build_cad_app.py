@@ -273,7 +273,7 @@ tailwind.config = {
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <h1 class="text-base font-bold text-white truncate">CAD Planning</h1>
-          <span id="hdr-version-badge" class="pill bg-slate-800 text-slate-400 border border-garmin-border font-mono">v16.2</span>
+          <span id="hdr-version-badge" class="pill bg-slate-800 text-slate-400 border border-garmin-border font-mono">v16.3</span>
           <span id="hdr-status-badge" class="pill bg-slate-700/60 text-slate-300 border border-slate-600">—</span>
         </div>
         <div class="text-xs text-slate-400 truncate" id="hdr-subline">FTP — · 课程池加载中</div>
@@ -996,7 +996,7 @@ const WORKOUT_CATALOG = __CATALOG_JSON__;
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v16.2';
+const APP_VERSION = 'v16.3';
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
 const DAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
@@ -1171,14 +1171,28 @@ function getActiveWeek(plan = STATE.plan) {
   const idx = getActiveWeekIdx(plan);
   return idx >= 0 ? plan.weeks[idx] : null;
 }
-// B3: Re-map cross-sport/archery items by real calendar date when plan changes (drop stale/unmapped)
-function remapCrossByDate(weeks) {
+// B3/v16.3: Backfill missing date on legacy pre-v16.2 archery items from a plan's weekNum+dayIdx
+function backfillCrossDates(plan = STATE.plan) {
+  if (!STATE.weeklyCrossByWeek || !plan || !Array.isArray(plan.weeks)) return;
+  for (const [wn, arr] of Object.entries(STATE.weeklyCrossByWeek)) {
+    if (!Array.isArray(arr)) continue;
+    const wk = plan.weeks.find(w => w.weekNum === +wn);
+    if (!wk || !Array.isArray(wk.days)) continue;
+    for (const it of arr) {
+      if (it && !it.date && wk.days[it.dayIdx]) it.date = wk.days[it.dayIdx].date;
+    }
+  }
+}
+// B3: Re-map cross-sport/archery items by real calendar date when plan changes (with legacy backfill)
+function remapCrossByDate(weeks, oldPlan = STATE.plan) {
+  backfillCrossDates(oldPlan);
   const allItems = Object.values(STATE.weeklyCrossByWeek || {}).flat().filter(Boolean);
   const nextMap = {};
+  let dropped = 0;
   for (const it of allItems) {
-    if (!it.date) continue;
+    if (!it.date) { dropped++; continue; }
     const wk = (weeks || []).find(w => it.date >= w.startDate && it.date <= addDays(w.startDate, 6));
-    if (!wk) continue;
+    if (!wk) { dropped++; continue; }
     const dayIdx = Math.max(0, Math.min(6, dateDiffDays(it.date, wk.startDate)));
     if (!nextMap[wk.weekNum]) nextMap[wk.weekNum] = [];
     if (!nextMap[wk.weekNum].some(e => e.id === it.id)) {
@@ -1186,6 +1200,7 @@ function remapCrossByDate(weeks) {
     }
   }
   STATE.weeklyCrossByWeek = nextMap;
+  return dropped;
 }
 
 let STATE = defaultState();
@@ -1214,7 +1229,7 @@ function loadState() {
         }
       };
     }
-    if (STATE.weeklyCrossByWeek) { Object.values(STATE.weeklyCrossByWeek).forEach(arr => { if (Array.isArray(arr)) arr.forEach(migrateArcheryItem); }); }
+    if (STATE.weeklyCrossByWeek) { Object.values(STATE.weeklyCrossByWeek).forEach(arr => { if (Array.isArray(arr)) arr.forEach(migrateArcheryItem); }); backfillCrossDates(STATE.plan); }
     if (Array.isArray(STATE.customWorkouts)) {
       STATE.customWorkouts.forEach(cw => {
         if (!CATALOG_BY_ID[cw.id]) { WORKOUT_CATALOG.push(cw); CATALOG_BY_ID[cw.id] = cw; }
@@ -2528,6 +2543,7 @@ function generateFullPlan(persist = true) {
     }
   }
 
+  const prevPlanForCross = STATE.plan;
   STATE.plan = {
     id: 'plan_' + Date.now().toString(36),
     createdAt: new Date().toISOString(),
@@ -2536,7 +2552,7 @@ function generateFullPlan(persist = true) {
     weeks
   };
   STATE.undoByWeek = {};
-  remapCrossByDate(weeks);
+  remapCrossByDate(weeks, prevPlanForCross);
   STATE.dismissedProposals = [];
   STATE.activeWeek = 1;
   STATE.selectedDayIdx = 0;
@@ -3658,6 +3674,7 @@ function continuePlanFromRemote({ anchorWeekNum = 1, totalWeeks = null, continue
   enforceMonotonic31(continuedWeeks, prod);
   const allWeeks = [...anchorWks, ...continuedWeeks];
 
+  const prevPlanForCross = STATE.plan;
   STATE.plan = {
     id: rem.detectedPlanId || ('plan_' + Date.now().toString(36)),
     createdAt: new Date().toISOString(),
@@ -3668,7 +3685,7 @@ function continuePlanFromRemote({ anchorWeekNum = 1, totalWeeks = null, continue
     weeks: allWeeks
   };
   STATE.undoByWeek = {};
-  remapCrossByDate(allWeeks);
+  remapCrossByDate(allWeeks, prevPlanForCross);
   STATE.dismissedProposals = [];
   STATE.activeWeek = continuedWeeks.length ? continuedWeeks[0].weekNum : (allWeeks[0] ? allWeeks[0].weekNum : 1);
   STATE.selectedDayIdx = 0;
@@ -3726,7 +3743,8 @@ function openContinueFromRemoteModal() {
         const aw = Math.max(1, Math.min(23, +document.getElementById('rem-anchor-wk').value || defAnchor));
         const tw = Math.max(aw + 1, Math.min(24, +document.getElementById('rem-total-wk').value || defTotal));
         continuePlanFromRemote({ anchorWeekNum: aw, totalWeeks: tw, continueStartDate: dt, persist: true });
-        renderAll();
+        if (STATE.weeklyCrossByWeek) { Object.values(STATE.weeklyCrossByWeek).forEach(arr => { if (Array.isArray(arr)) arr.forEach(migrateArcheryItem); }); backfillCrossDates(STATE.plan); }
+      renderAll();
         switchTab('workouts');
         toast(`已锁定云端锚定周并续写 W${aw + 1}–W${tw}（共 ${tw - aw} 周）！`, 'ok');
       }
@@ -3746,7 +3764,8 @@ function openContinueFromRemoteModal() {
           .filter(x => x.wNum >= 1 && x.wNum <= aw).slice(-2)
           .map(x => `W${x.wNum}(${x.mon.slice(5)})`).join('、')
       : '无';
-    const gapTxt = (lastMon && contMon > addDays(lastMon, 7)) ? ' → [中间留空]' : '';
+    const gapWks = (lastMon && contMon > addDays(lastMon, 7)) ? Math.round(dateDiffDays(contMon, addDays(lastMon, 7)) / 7) : 0;
+    const gapTxt = gapWks > 0 ? ` → [中间留空 ${gapWks} 周]` : '';
     const seq = [];
     for (let w = aw + 1; w <= tw; w++) {
       const isD = deloadOn && w % 4 === 0;
@@ -4136,10 +4155,12 @@ function applyPlanProposal(prop) {
     if (lockedWks.length) {
       const lastLk = lockedWks[lockedWks.length - 1];
       continuePlanFromRemote({ anchorWeekNum: lastLk.weekNum, totalWeeks: STATE.planConfig.weeks, continueStartDate: addDays(lastLk.startDate, 7), persist: true });
+      if (STATE.weeklyCrossByWeek) { Object.values(STATE.weeklyCrossByWeek).forEach(arr => { if (Array.isArray(arr)) arr.forEach(migrateArcheryItem); }); backfillCrossDates(STATE.plan); }
       renderAll();
       toast('已保留云端锁定周并按最新实测 CTL 重建剩余周计划', 'ok');
     } else {
       generateFullPlan(true);
+      if (STATE.weeklyCrossByWeek) { Object.values(STATE.weeklyCrossByWeek).forEach(arr => { if (Array.isArray(arr)) arr.forEach(migrateArcheryItem); }); backfillCrossDates(STATE.plan); }
       renderAll();
       toast('已按最新实测 CTL 重建训练计划', 'ok');
     }
@@ -4669,7 +4690,7 @@ async function pushEventsToIntervals(daysToPush, deleteFromDate = null) {
                 const evs = await rEv.json();
                 const toDel = evs.filter(e => {
                   const sDt = (e.start_date_local || '').slice(0, 10);
-                  const inScope = deleteFromDate ? (sDt >= deleteFromDate && sDt <= rangeEnd) : targetDates.has(sDt);
+                  const inScope = deleteFromDate ? (sDt >= deleteFromDate && sDt <= rangeEnd && sDt >= todayPushStr) : targetDates.has(sDt);
                   return inScope && (e.external_id || '').startsWith(cadPrefixAny) && !e.paired_activity_id && !completedDates.has(sDt) && !createdIds.has(String(e.id));
                 });
                 for (const e of toDel) {
@@ -5121,7 +5142,8 @@ document.getElementById('btn-generate-plan').addEventListener('click', () => {
             keepLockedWeeks: hasFutureGap ? lockedWks : null,
             persist: true
           });
-          renderAll(); switchTab('workouts');
+          if (STATE.weeklyCrossByWeek) { Object.values(STATE.weeklyCrossByWeek).forEach(arr => { if (Array.isArray(arr)) arr.forEach(migrateArcheryItem); }); backfillCrossDates(STATE.plan); }
+      renderAll(); switchTab('workouts');
           toast(`已保留锁定周，并从 ${contDt} 起排 W${lastLk.weekNum + 1}–W${STATE.planConfig.weeks}！`, 'ok');
         }
       },
@@ -5453,6 +5475,7 @@ if (btnImpBk && inpImpBk) {
       if (Array.isArray(STATE.customWorkouts)) {
         STATE.customWorkouts.forEach(cw => { if (cw && cw.id && !CATALOG_BY_ID[cw.id]) { WORKOUT_CATALOG.push(cw); CATALOG_BY_ID[cw.id] = cw; } });
       }
+      if (STATE.weeklyCrossByWeek) { Object.values(STATE.weeklyCrossByWeek).forEach(arr => { if (Array.isArray(arr)) arr.forEach(migrateArcheryItem); }); backfillCrossDates(STATE.plan); }
       renderAll();
       saveState();
       toast('已成功导入备份档案（原有 API Key 已自动保留）！', 'ok');
