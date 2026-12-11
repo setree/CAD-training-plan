@@ -73,7 +73,7 @@ tailwind.config = {
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <h1 class="text-base font-bold text-white truncate">CAD Planning</h1>
-          <span id="hdr-version-badge" class="pill bg-slate-800 text-slate-400 border border-garmin-border font-mono">v17.0</span>
+          <span id="hdr-version-badge" class="pill bg-slate-800 text-slate-400 border border-garmin-border font-mono">v17.1</span>
           <span id="hdr-status-badge" class="pill bg-slate-700/60 text-slate-300 border border-slate-600">—</span>
         </div>
         <div class="text-xs text-slate-400 truncate" id="hdr-subline">FTP — · 课程池加载中</div>
@@ -324,9 +324,20 @@ tailwind.config = {
             <span>3:1 减量周硬锁（关闭且 ≥12 周时仍每 8 周自动恢复）</span>
           </label>
           <label class="flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer sm:col-span-2">
-            <input type="checkbox" id="cfg-race-taper" class="w-4 h-4 accent-emerald-500">
-            <span>末周为 A 级目标赛（开启赛前 2 周 Taper：量降 42%–53%、保短高强刺激、赛前 2 天自动排 Opener 激活）</span>
+            <input type="checkbox" id="cfg-gentle-deload" class="w-4 h-4 accent-sky-500">
+            <span>温和减量模式（减量周同步降低高强密度与强度，适合高压力或恢复偏慢期）</span>
           </label>
+          <label class="flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer sm:col-span-2">
+            <input type="checkbox" id="cfg-race-taper" class="w-4 h-4 accent-emerald-500">
+            <span>末周/目标日为 A 级赛（开启赛前 2 周 Taper：量降 42%–53%、保短高强刺激、T-2 排 Opener 激活）</span>
+          </label>
+          <div id="cfg-race-date-row" class="hidden sm:col-span-2 bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-emerald-300">A 级赛目标日期（可选）：</span>
+              <input type="date" id="cfg-race-date" class="px-2.5 py-1 text-xs font-mono">
+            </div>
+            <span class="text-[11px] text-emerald-200/80">留空则默认末周；填入后自动按比赛日倒推 Taper 并将 Opener 锁定在 T-2（赛前 48h）</span>
+          </div>
         </div>
 
         <!-- Optional Limits Panel -->
@@ -809,7 +820,7 @@ const WORKOUT_CATALOG = [{"id":"ANA_1MIN","f":"base","n":"ANAEROBIC 8X1 MINUTE",
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v17.0';
+const APP_VERSION = 'v17.1';
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
 const DAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
@@ -945,7 +956,7 @@ function defaultState() {
       icuId: '', icuKey: '', icuProxy: '', icuKeySessionOnly: false, holidayNotePlaceholder: false, singlePointPower: false, archeryCountCtl: true, autoFillCadence: false, llmProvider: 'none', llmKey: '', garminProxy: '', garminKey: ''
     },
     planConfig: {
-      startDate, weeks: 12, goalMode: 'build', specialtyType: 'climb', _savedCadFilter: null, altSat: true, deloadLock: true, raceTaper: false,
+      startDate, weeks: 12, goalMode: 'build', specialtyType: 'climb', _savedCadFilter: null, altSat: true, deloadLock: true, gentleDeload: false, raceTaper: false, raceDate: '',
       trainDays: [0, 1, 3, 4, 5], longDays: [5], hiPref: 'auto',
       filters: { allowMicro: false, allowAbnormalCad: false, allowPowerMode: false, enableFtpTest: false, allowApplied: true },
       limits: {
@@ -1834,12 +1845,23 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
   const flt = cfg.filters;
   const lim = cfg.limits;
   const adherence = contextOpts.adherence != null ? contextOpts.adherence : null;
+  const avgExecScore = contextOpts.avgExecScore != null ? contextOpts.avgExecScore : null;
+  const avgDecoupling = contextOpts.avgDecoupling != null ? contextOpts.avgDecoupling : null;
+  const prevSundayHard = !!contextOpts.prevSundayHard;
 
+  const wkStart = addDays(cfg.startDate, (wNum - 1) * 7);
+  const wkEndDate = addDays(wkStart, 6);
   const ratio = wNum / cfg.weeks;
-  // F-11: Race Taper (last 2 weeks when raceTaper ON and weeks >= 6; last 1 week if 4-5 weeks)
+  // F-11 & v17.1: Race Taper — supports explicit raceDate (T-14..T-0) or fallback to last 1-2 weeks
+  const hasExplicitRace = !!(cfg.raceTaper && cfg.raceDate && /^\d{4}-\d{2}-\d{2}$/.test(cfg.raceDate));
+  const daysToRaceFromMon = hasExplicitRace ? dateDiffDays(cfg.raceDate, wkStart) : null;
   const taperLen = cfg.raceTaper ? (cfg.weeks >= 6 ? 2 : 1) : 0;
-  const isTaper = taperLen > 0 && wNum > cfg.weeks - taperLen;
-  const isRaceWeek = cfg.raceTaper && wNum === cfg.weeks;
+  const isRaceWeek = hasExplicitRace
+    ? (cfg.raceDate >= wkStart && cfg.raceDate <= wkEndDate)
+    : (cfg.raceTaper && wNum === cfg.weeks);
+  const isTaper = hasExplicitRace
+    ? (isRaceWeek || (daysToRaceFromMon >= 7 && daysToRaceFromMon <= 13))
+    : (taperLen > 0 && wNum > cfg.weeks - taperLen);
   // F-12: Mandatory recovery every 8 weeks when deloadLock is OFF and total weeks >= 12
   const isAutoRecovery = !cfg.deloadLock && cfg.weeks >= 12 && (wNum % 8 === 0);
   const isDeload = !isTaper && ((cfg.deloadLock && (wNum % 4 === 0)) || isAutoRecovery);
@@ -1865,7 +1887,7 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
   // P2-2: G4 ACWR > 1.50 linkage -> reduce 1 HI slot & scale weekly TSS x0.85 on active live week
   const g4Window = (contextOpts.applyLiveState !== undefined) ? contextOpts.applyLiveState : (wNum <= 2);
   const g4Active = !!(g4Window && !isDeload && !isTaper && prod.acwr != null && prod.acwr > 1.50);
-  const effHiPref = g4Active ? (cfg.hiPref === '3' ? '2' : '1') : cfg.hiPref;
+  const effHiPref = (isDeload && cfg.gentleDeload) ? '1' : (g4Active ? (cfg.hiPref === '3' ? '2' : '1') : cfg.hiPref);
   const roles = allocateWeeklyRoles(cfg.trainDays, cfg.longDays, effHiPref);
   // Q1: On 6-7 day high-frequency schedules, convert 1 non-key LOW/REC day to full REST during deload weeks
   const rawTrainCount = roles.filter(r => r !== 'REST').length;
@@ -1916,6 +1938,9 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
   const liveFlatLong = applyLiveState && prod.flatLong;
   const liveAllowVo2 = applyLiveState ? prod.allowVo2 : true;
   const lowAdherence = (adherence !== null && adherence < 75);
+  const lowExecQuality = (avgExecScore !== null && avgExecScore < 75);
+  const highDecoupling = (avgDecoupling !== null && avgDecoupling > 6.0);
+  const needConsolidate = lowAdherence || lowExecQuality || highDecoupling;
 
   let multArr = [1.04, 1.12, 1.20];
   if (goalMode === 'maintain') multArr = [0.96, 1.00, 1.04];
@@ -1924,8 +1949,8 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
 
   const isTcReset = (!isDeload && !isTaper && isTimeCrunched && wNum % 8 === 6);
   const noLockMult = 1.02 + Math.min((wNum - 1) * 0.032, 0.19);
-  let wkMult = isDeload ? 0.72 : (cfg.deloadLock ? (multArr[blockPos] || multArr[2]) : noLockMult);
-  if (!isDeload && !isTaper && lowAdherence) { targetTier = Math.max(1, targetTier - 1); wkMult *= 0.90; }
+  let wkMult = isDeload ? (cfg.gentleDeload ? 0.65 : 0.72) : (cfg.deloadLock ? (multArr[blockPos] || multArr[2]) : noLockMult);
+  if (!isDeload && !isTaper && needConsolidate) { targetTier = Math.max(1, targetTier - 1); wkMult *= 0.90; }
   else if (!isDeload && !isTaper) wkMult *= liveScale;
   if (isShock) wkMult *= 0.94;
   if (g4Active) wkMult *= 0.85;
@@ -1973,10 +1998,10 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
   const forbidIds = (isCrossTransfer && wNum <= 6) ? ['THRD_1X40', 'THRD_2X25'] : [];
 
   let hi1Purposes = isDeload
-    ? ['APP_FTP', 'APP_BASE', 'TEMPO', 'SST']
+    ? (cfg.gentleDeload ? ['APP_BASE', 'BASE', 'TEMPO'] : ['APP_FTP', 'APP_BASE', 'TEMPO', 'SST'])
     : (phase === '阈值与有氧上限期' || phase === '峰值整合期' ? ['THRD', 'APP_FTP', 'SST', 'APP_TT'] : ['SST', 'APP_FTP', 'THRD', 'TEMPO']);
   let hi2Purposes = isDeload
-    ? ['APP_FTP', 'APP_BASE', 'TEMPO']
+    ? (cfg.gentleDeload ? ['APP_BASE', 'BASE'] : ['APP_FTP', 'APP_BASE', 'TEMPO'])
     : (!liveAllowVo2 ? ['SST', 'TEMPO', 'APP_FTP']
       : (prod.anaPct < 6 ? ['VO2MAX', 'APP_VO2', 'OVER_UNDER', 'THRD']
         : (wNum % 2 === 1 ? ['THRD', 'OVER_UNDER', 'APP_FTP'] : ['VO2MAX', 'APP_VO2', 'OVER_UNDER'])));
@@ -2000,7 +2025,6 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
   }
   const hi3Purposes = ['SST', 'TEMPO', 'APP_FTP', 'THRD'];
 
-  const wkStart = addDays(cfg.startDate, (wNum - 1) * 7);
   const usedThisWeek = new Set();
   const days = [];
 
@@ -2108,9 +2132,28 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
     return acc + calcMetricsFromSegments(getEffectiveSegments(CATALOG_BY_ID[d.workoutId], flt, d.mod)).tss;
   }, 0);
 
-  if (isRaceWeek && CATALOG_BY_ID['APP_OPENER_RACE'] && !days.some(d => d.workoutId === 'APP_OPENER_RACE')) {
-    const preIdx = days.findIndex(d => d.role === 'HI' && d.workoutId);
-    if (preIdx >= 0) { days[preIdx].workoutId = 'APP_OPENER_RACE'; days[preIdx].role = 'HI'; }
+  if (isRaceWeek && CATALOG_BY_ID['APP_OPENER_RACE']) {
+    if (hasExplicitRace) {
+      // v17.1: Lock APP_OPENER_RACE precisely to T-2 (48h pre-race), keep T-1 & race day clear
+      const t2Date = addDays(cfg.raceDate, -2);
+      const t1Date = addDays(cfg.raceDate, -1);
+      for (const d of days) {
+        if (d.date === t2Date) {
+          d.workoutId = 'APP_OPENER_RACE'; d.role = 'HI'; d.skipped = false; d.mod = {};
+        } else if (d.date === t1Date || d.date >= cfg.raceDate) {
+          d.workoutId = null; d.role = 'REST'; d.skipped = false; d.mod = {};
+        } else if (d.workoutId === 'APP_OPENER_RACE') {
+          d.workoutId = (CATALOG_BY_ID['RECOVERY_45'] ? 'RECOVERY_45' : null); d.role = d.workoutId ? 'LOW' : 'REST';
+        }
+      }
+    } else if (!days.some(d => d.workoutId === 'APP_OPENER_RACE')) {
+      const preIdx = days.findIndex(d => d.role === 'HI' && d.workoutId);
+      if (preIdx >= 0) { days[preIdx].workoutId = 'APP_OPENER_RACE'; days[preIdx].role = 'HI'; }
+    }
+  }
+  if (prevSundayHard && days[0] && days[0].role === 'HI' && days[0].workoutId) {
+    const easyW = pool.find(w => w.int === 'LOW' && (w.realDm || w.dm) <= 65) || CATALOG_BY_ID['BASE_60'] || CATALOG_BY_ID['RECOVERY_45'];
+    if (easyW) { days[0].workoutId = easyW.id; days[0].role = 'LOW'; days[0].mod = {}; }
   }
 
   if (!isDeload && !isTaper) {
@@ -2170,16 +2213,20 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
   if (isCrossTransfer) adjNotes.push(`跑转骑有氧转化保护（纯骑行 CTL ${prod.cyclingCtl} / 总 CTL ${prod.ctl}）`);
   if (applyLiveState && (prod.stateCode === 'OVERREACHED' || prod.stateCode === 'STRAINED')) adjNotes.push(`建表时已按保护档位排课`);
   if (lowAdherence) adjNotes.push(`上周达成率 ${adherence}% 原地巩固`);
+  if (lowExecQuality) adjNotes.push(`上周执行均分 ${avgExecScore} (<75) 原地巩固`);
+  if (highDecoupling) adjNotes.push(`上周平均解耦 ${avgDecoupling}% (>6%) 原地巩固`);
+  if (prevSundayHard) adjNotes.push(`上周日高强→本周一已 48h 降阶保护`);
+  if (isDeload && cfg.gentleDeload) adjNotes.push(`温和减量（同步降强）`);
   const focusText = isTaper
-    ? `第 ${wNum} 周 · ${phase}（${trainCount} 练 · 目标 ~${targetWkTss} TSS）：训练量大幅削减 42%–52%，保留短高强刺激与赛前 Opener 激活，推升 TSB 至 +5~+25 迎接比赛。`
+    ? `第 ${wNum} 周 · ${phase}（${trainCount} 练 · 目标 ~${targetWkTss} TSS${hasExplicitRace ? ` · 目标赛 ${cfg.raceDate}` : ''}）：训练量大幅削减 42%–52%，保留短高强刺激与赛前 T-2 Opener 激活，推升 TSB 至 +5~+25 迎接比赛。`
     : (isDeload
-      ? `第 ${wNum} 周 · ${phase}（${trainCount} 练 · 目标 ~${targetWkTss} TSS）：约占强化周 ${deloadDayDrop ? '61%' : '68%'}，禁排 VO2max，清除深层疲劳促进超量补偿。`
+      ? `第 ${wNum} 周 · ${phase}（${trainCount} 练 · 目标 ~${targetWkTss} TSS）：约占强化周 ${cfg.gentleDeload ? '60%（温和降强）' : (deloadDayDrop ? '61%' : '68%')}，禁排 VO2max，清除深层疲劳促进超量补偿。`
       : `第 ${wNum} 周 · ${phase}（${trainCount} 练 · 目标 ~${targetWkTss} TSS）：${adjNotes.length ? adjNotes.join('；') + '。' : (applyLiveState ? prod.focusHint : `按 3:1 递进节奏推进「${phase}」静态计划骨架（临近当周可点击「周日滚动刷新」按届时实时状态重排）。`)}`);
 
   const originalDays = JSON.parse(JSON.stringify(days));
   const floorInfo = (goalMode === 'maintain' && prod.hasRealData && refCtl != null && !isDeload && !isTaper) ? { floor: Math.round(refCtl * 7 * 1.01), applied: targetWkTss >= Math.round(refCtl * 7 * 1.01) } : null;
   const finalFocusText = g4Active ? `[G4 ACWR 保护 -15% / HI-1] ${focusText}` : (floorInfo && !floorInfo.applied ? `${focusText}（维持下限 ${floorInfo.floor} TSS 受当前容量/上限约束）` : focusText);
-  return { week: { weekNum: wNum, startDate: wkStart, phase, isDeload, isTaper, isRaceWeek, isShock, g4Active, floorInfo, targetWkTss, holdDown: !!(lowAdherence || isTcReset || isTaper || g4Active), audit: {}, focusText: finalFocusText, days, originalDays }, usedIds: usedThisWeek };
+  return { week: { weekNum: wNum, startDate: wkStart, phase, isDeload, isTaper, isRaceWeek, isShock, g4Active, floorInfo, targetWkTss, holdDown: !!(needConsolidate || isTcReset || isTaper || g4Active), audit: {}, focusText: finalFocusText, days, originalDays }, usedIds: usedThisWeek };
 }
 
 function enforceMonotonic31(weeks, prod) {
@@ -2922,7 +2969,11 @@ function renderPlannerTab() {
   document.getElementById('cfg-specialty-hint').textContent = specHints[cfg.specialtyType || 'climb'] || '';
   document.getElementById('cfg-alt-sat').checked = cfg.altSat;
   document.getElementById('cfg-deload-lock').checked = cfg.deloadLock;
+  const gdEl = document.getElementById('cfg-gentle-deload'); if (gdEl) gdEl.checked = !!cfg.gentleDeload;
   document.getElementById('cfg-race-taper').checked = !!cfg.raceTaper;
+  const rdRow = document.getElementById('cfg-race-date-row');
+  if (rdRow) rdRow.classList.toggle('hidden', !cfg.raceTaper);
+  setValSafe('cfg-race-date', cfg.raceDate || '');
   setValSafe('cfg-hi-pref', cfg.hiPref || 'auto');
 
   // Render dynamic weekly training days & long days toggles
@@ -3535,10 +3586,26 @@ function continuePlanFromRemote({ anchorWeekNum = 1, totalWeeks = null, continue
   const origStart = cfg.startDate;
   cfg.startDate = cycleStartDate;
 
+  // v17.1: Compute adherence on last remote anchor week from synced activities for first continued week
+  let remAdherence = null;
+  if (anchorWks.length && (STATE.activities || []).length) {
+    const lastAnc = anchorWks[anchorWks.length - 1];
+    const ancEnd = addDays(lastAnc.startDate, 6);
+    const ancActs = STATE.activities.filter(a => {
+      const dt = (a.start_date_local || '').slice(0, 10);
+      return dt >= lastAnc.startDate && dt <= ancEnd && (a.type === 'Ride' || a.type === 'VirtualRide');
+    });
+    const ancPlanTss = lastAnc.targetWkTss || getWeekSummary(lastAnc, cfg.filters).sumTss;
+    if (ancActs.length && ancPlanTss > 0) {
+      const ancActTss = Math.round(ancActs.reduce((s, a) => s + (a.icu_training_load || 0), 0));
+      remAdherence = Math.round((ancActTss / ancPlanTss) * 100);
+    }
+  }
+
   try {
     for (let wNum = anchorWeekNum + 1; wNum <= effTotal; wNum++) {
       const isFirstCont = (wNum === anchorWeekNum + 1);
-      const res = buildWeekPlan(wNum, pool, prod, recentIds, { applyLiveState: isFirstCont });
+      const res = buildWeekPlan(wNum, pool, prod, recentIds, { applyLiveState: isFirstCont, adherence: isFirstCont ? remAdherence : null });
       const wk = res.week;
 
       if (isFirstCont && rem.lastWeekWasDeload && wk.isDeload) {
@@ -3969,6 +4036,29 @@ function buildPlanProposals() {
     }
   }
 
+  // v17.1: Consecutive 2-day low HRV or <6h sleep -> propose downgrading next upcoming HI to easy Z2
+  if (curWk && (STATE.wellness || []).length >= 2) {
+    const wRecent2 = STATE.wellness.slice(-2);
+    const hrv2 = wRecent2.map(x => x.hrv || x.hrvSDNN || null).filter(v => v != null && v > 10);
+    const sleep2 = wRecent2.map(x => x.sleepSecs ? x.sleepSecs / 3600 : null).filter(v => v != null && v > 1);
+    const lowHrv2d = !!(hrv2.length === 2 && prod.avgHrv != null && hrv2.every(v => v < prod.avgHrv * 0.93));
+    const lowSleep2d = !!(sleep2.length === 2 && sleep2.every(v => v < 6.0));
+    if (lowHrv2d || lowSleep2d) {
+      const nextHi = curWk.days.find(d => d.date >= todayStr && d.role === 'HI' && d.workoutId && !d.skipped);
+      if (nextHi) {
+        const pid = `low_rec_2d_${curWk.weekNum}_${nextHi.dayIdx}_${todayStr}`;
+        if (!dismissed.has(pid)) {
+          const why = [lowHrv2d ? '连续 2 天 HRV 低于基线 93%' : '', lowSleep2d ? '连续 2 晚睡眠 <6h' : ''].filter(Boolean).join(' + ');
+          proposals.push({
+            id: pid, kind: 'low_recovery_streak', weekNum: curWk.weekNum, dayIdx: nextHi.dayIdx,
+            title: '连续 2 天低恢复信号 · 建议降级下次高强',
+            desc: `检测到${why}，建议将 ${DAY_NAMES[nextHi.dayIdx]} (${nextHi.date.slice(5)}) 的高强课降级为轻松 Z2 有氧，避免累积过度疲劳。`
+          });
+        }
+      }
+    }
+  }
+
   if (curWk && (prod.rCode === 'critical_rest' || (prod.guardrails || []).some(g => g.code === 'G2' || g.code === 'G1' || g.code === 'G4'))) {
     const todayHi = curWk.days.find(d => d.date === todayStr && d.role === 'HI' && d.workoutId && !d.skipped);
     if (todayHi) {
@@ -4055,7 +4145,7 @@ function applyPlanProposal(prop) {
         toast(`已采纳康复降级：今日课表改为「${rec.n}」`, 'ok');
       }
     }
-  } else if (prop.kind === 'guardrail_downshift') {
+  } else if (prop.kind === 'guardrail_downshift' || prop.kind === 'low_recovery_streak') {
     const wk = getWeekByNum(prop.weekNum);
     if (!wk) return;
     pushUndoSnapshot(wk);
@@ -4960,7 +5050,9 @@ bindAutoSave('cfg-goal-mode', v => { STATE.planConfig.goalMode = v; syncCadenceS
 bindAutoSave('cfg-specialty-type', v => { STATE.planConfig.specialtyType = v; syncCadenceSpecialtyLink(); }, true);
 bindAutoSave('cfg-alt-sat', v => STATE.planConfig.altSat = v);
 bindAutoSave('cfg-deload-lock', v => STATE.planConfig.deloadLock = v);
-bindAutoSave('cfg-race-taper', v => STATE.planConfig.raceTaper = v);
+bindAutoSave('cfg-gentle-deload', v => STATE.planConfig.gentleDeload = v);
+bindAutoSave('cfg-race-taper', v => { STATE.planConfig.raceTaper = v; }, true);
+bindAutoSave('cfg-race-date', v => { STATE.planConfig.raceDate = v || ''; });
 bindAutoSave('cfg-hi-pref', v => STATE.planConfig.hiPref = v, true);
 
 function pushUndoSnapshot(wk) {
@@ -5136,6 +5228,13 @@ document.getElementById('btn-sunday-refresh').addEventListener('click', () => {
   const actTss = Math.round(wkActs.reduce((acc, a) => acc + (a.icu_training_load || 0), 0)) + crossTssS;
   const planTss = getWeekSummary(curWk, flt).sumTss;
   const adherence = ((wkActs.length || crossTssS > 0) && planTss > 0) ? Math.round((actTss / planTss) * 100) : null;
+  // v17.1: Execution quality feedback (M4 score + aerobic decoupling) & cross-week Sunday-HI 48h check
+  const execScores = wkActs.map(a => computeExecutionScore(a, STATE.plan, STATE.remotePlannedEvents)).filter(Boolean).map(x => x.score);
+  const avgExecScore = execScores.length ? Math.round(execScores.reduce((s, v) => s + v, 0) / execScores.length) : null;
+  const decVals = wkActs.map(a => a.decoupling).filter(v => typeof v === 'number' && Math.abs(v) < 30);
+  const avgDecoupling = decVals.length ? +(decVals.reduce((s, v) => s + v, 0) / decVals.length).toFixed(1) : null;
+  const sunDay = curWk.days[6];
+  const prevSundayHard = !!(sunDay && sunDay.role === 'HI' && sunDay.workoutId && !sunDay.skipped);
 
   const recentIds = new Set(curWk.days.map(d => d.workoutId).filter(Boolean));
   const pool = getFilteredPool(flt);
@@ -5143,7 +5242,7 @@ document.getElementById('btn-sunday-refresh').addEventListener('click', () => {
   STATE.planConfig.startDate = STATE.plan.cycleStartDate || addDays(oldNextWk.startDate, -(nextW - 1) * 7);
   let rebuilt;
   try {
-    rebuilt = buildWeekPlan(nextW, pool, prod, recentIds, { adherence, applyLiveState: true });
+    rebuilt = buildWeekPlan(nextW, pool, prod, recentIds, { adherence, avgExecScore, avgDecoupling, prevSundayHard, applyLiveState: true });
   } finally {
     STATE.planConfig.startDate = origCfgStart;
   }
@@ -5169,7 +5268,7 @@ document.getElementById('btn-sunday-refresh').addEventListener('click', () => {
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
       <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-2"><div class="text-[10px] text-slate-400">CTL / ATL / TSB</div><div class="font-mono font-bold text-white">${prod.ctl}/${prod.atl}/${prod.tsb}</div></div>
       <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-2"><div class="text-[10px] text-slate-400">综合准备度</div><div class="font-mono font-bold ${prod.readiness>=70?'text-emerald-400':prod.readiness>=55?'text-amber-400':'text-rose-400'}">${prod.readiness} / 100</div></div>
-      <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-2"><div class="text-[10px] text-slate-400">本周达成率</div><div class="font-mono font-bold text-sky-400">${adherence !== null ? adherence + '%' : '未同步'}</div></div>
+      <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-2"><div class="text-[10px] text-slate-400">本周达成 / 执行 / 解耦</div><div class="font-mono font-bold text-sky-400">${adherence !== null ? adherence + '%' : '--'} · ${avgExecScore !== null ? avgExecScore + '分' : '--'} · ${avgDecoupling !== null ? avgDecoupling + '%' : '--'}</div></div>
       <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-2"><div class="text-[10px] text-slate-400">次周总 TSS</div><div class="font-mono font-bold text-amber-300">${oldSum.sumTss} → ${newSum.sumTss}</div></div>
     </div>
     <div class="text-xs text-slate-300 bg-[#0d131d] border border-garmin-border rounded-lg p-2.5">${esc(newNextWk.focusText)}</div>

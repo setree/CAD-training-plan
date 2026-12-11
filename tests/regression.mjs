@@ -97,7 +97,7 @@ assert.equal(selfTest.pass, true, `runSelfTest failed: ${JSON.stringify(selfTest
 assert.equal(selfTest.catalogTotal, 136, 'Expected 136 catalog workouts');
 assert.equal(selfTest.dslErrors, 0, 'Expected 0 DSL errors');
 assert.equal(selfTest.hangulLeft, 0, 'Expected 0 Hangul characters left');
-console.log('✓ [1/8] window.runSelfTest passed (136 workouts, 0 DSL errors, 0 Hangul)');
+console.log('✓ [1/9] window.runSelfTest passed (136 workouts, 0 DSL errors, 0 Hangul)');
 
 // 2. Real 30-combo Scheduling Matrix (2-7 trainDays x 4/8/12/16/24 weeks) — fixes C0
 const matrixCheck = vm.runInContext(`(() => {
@@ -133,7 +133,7 @@ const matrixCheck = vm.runInContext(`(() => {
   return { total: daysList.length * weeksList.length, failures };
 })()`, ctx);
 assert.equal(matrixCheck.failures.length, 0, `Matrix failures: ${JSON.stringify(matrixCheck.failures)}`);
-console.log(`✓ [2/8] Real scheduling matrix passed (${matrixCheck.total}/${matrixCheck.total} combos, 12/12 invariants each)`);
+console.log(`✓ [2/9] Real scheduling matrix passed (${matrixCheck.total}/${matrixCheck.total} combos, 12/12 invariants each)`);
 
 // 3. Archery A-TSS Engine Sanity & Monotonicity Checks
 const archeryCheck = vm.runInContext(`(() => {
@@ -146,7 +146,7 @@ const archeryCheck = vm.runInContext(`(() => {
 assert.equal(archeryCheck.zero, 0, 'Zero archery session should yield 0 A-TSS');
 assert.ok(archeryCheck.rLight > 0 && archeryCheck.rHeavy > archeryCheck.rLight, `Unexpected archery A-TSS scaling: ${JSON.stringify(archeryCheck)}`);
 assert.ok(archeryCheck.cMid > 0, `Expected positive compound A-TSS, got ${archeryCheck.cMid}`);
-console.log(`✓ [3/8] Archery A-TSS engine passed (light=${archeryCheck.rLight}, compound=${archeryCheck.cMid}, heavy=${archeryCheck.rHeavy})`);
+console.log(`✓ [3/9] Archery A-TSS engine passed (light=${archeryCheck.rLight}, compound=${archeryCheck.cMid}, heavy=${archeryCheck.rHeavy})`);
 
 // 4. R1-R4 Remote Plan Continuation, Duplicate-W1 Regression & activeWeek Alignment
 const contCheck = vm.runInContext(`(() => {
@@ -199,7 +199,7 @@ assert.equal(contCheck.firstWk, 2, `Expected first weekNum=2, got ${contCheck.fi
 assert.equal(contCheck.lastWk, 12, `Expected last weekNum=12, got ${contCheck.lastWk}`);
 assert.equal(contCheck.activeBNum, 3, `Expected activeWeek=3 on W2..W12 plan, got ${contCheck.activeBNum}`);
 assert.equal(contCheck.activeBStart, '2026-12-14', `Expected activeWeek=3 start=2026-12-14, got ${contCheck.activeBStart}`);
-console.log(`✓ [4/8] R1–R4 Continuation & W1/activeWeek alignment passed (no 11/30 dup W1, W${contCheck.firstWk}..W${contCheck.lastWk})`);
+console.log(`✓ [4/9] R1–R4 Continuation & W1/activeWeek alignment passed (no 11/30 dup W1, W${contCheck.firstWk}..W${contCheck.lastWk})`);
 
 // 5. R1 Reload Persistence (fresh VM) + R5 FTP Ramp DSL Check
 const reloadStorage = new Map([[ 'CAD_PLANNING_V21_STATE', contCheck.persistedRaw ]]);
@@ -238,7 +238,7 @@ assert.equal(r1r5Check.auditPassed, r1r5Check.auditTotal, `R1 reload audit faile
 assert.equal(r1r5Check.rampHasFreeride, false, 'R5 failed: FTP_RAMP_L2 must NOT compile ramp steps as freeride');
 assert.equal(r1r5Check.rampHas90Pct, true, 'R5 failed: FTP_RAMP_L2 should emit exact single-point 90% step');
 assert.equal(r1r5Check.test20Has20mFreeride, true, 'R5 failed: FTP_TEST_20 must keep 20m freeride block');
-console.log('✓ [5/8] R1 reload persistence (12/12 audit) & R5 FTP_RAMP / FTP_TEST_20 DSL passed');
+console.log('✓ [5/9] R1 reload persistence (12/12 audit) & R5 FTP_RAMP / FTP_TEST_20 DSL passed');
 
 // 6. Batch 2 Checks: C1/C2 Net CTL & C8/C9 Archery Protection Fallback + Revert
 const batch2Check = vm.runInContext(`(() => {
@@ -302,7 +302,7 @@ assert.equal(batch2Check.gapStarts.includes('2026-12-14'), false, `Gap weeks sho
 assert.equal(batch2Check.gapStarts.includes('2026-12-21'), false, `Gap weeks should stay empty: ${JSON.stringify(batch2Check.gapStarts)}`);
 assert.equal(batch2Check.gapActiveStart, '2027-01-04', `Expected activeWeek to open on 2027-01-04, got ${batch2Check.gapActiveStart}`);
 assert.equal(batch2Check.gapInvOk, true, 'Future-gap continuation plan should pass 12/12 audit');
-console.log(`✓ [6/8] Batch 2 & future-gap passed (archery mode=${batch2Check.p1Mode} & revert ok; Net CTL maintain=${batch2Check.mRes.net}, build=${batch2Check.bRes.net}; 2027-01 gap ok)`);
+console.log(`✓ [6/9] Batch 2 & future-gap passed (archery mode=${batch2Check.p1Mode} & revert ok; Net CTL maintain=${batch2Check.mRes.net}, build=${batch2Check.bRes.net}; 2027-01 gap ok)`);
 
 // 7. v16.2 Edge-Case Guards (A1/A2/B1/B2/B3/B4/B5)
 const v162Check = vm.runInContext(`(() => {
@@ -358,7 +358,7 @@ assert.equal(v162Check.b3CrossEmpty, true, 'B3 failed: stale out-of-range archer
 assert.equal(v162Check.b4Tag.weekNum, 2, `B4 failed: expected title weekNum=2, got ${v162Check.b4Tag.weekNum}`);
 assert.equal(v162Check.b4Tag.tagConflict, true, 'B4 failed: expected tagConflict=true');
 assert.equal(v162Check.legacyDate, '2026-12-09', `v16.3 failed: legacy archery item lost or wrong date (${v162Check.legacyDate})`);
-console.log('✓ [7/8] v16.2/v16.3 edge-case guards passed (B1/B2 anchor preserve, B3 cleanup + legacy archery backfill, B4 conflict, B5 Monday norm)');
+console.log('✓ [7/9] v16.2/v16.3 edge-case guards passed (B1/B2 anchor preserve, B3 cleanup + legacy archery backfill, B4 conflict, B5 Monday norm)');
 
 // 8. v17.0 Coach Upgrades (30s rolling NP, symmetric archery ACWR, 3-day safe density, body red-flag & rehab)
 const v17Check = vm.runInContext(`(() => {
@@ -411,6 +411,75 @@ assert.ok(v17Check.d3TssH <= 58, `3-day TSS/h too high: ${v17Check.d3TssH}`);
 assert.equal(v17Check.hasRfProp, true, 'Body red-flag proposal did not trigger for neck_down');
 assert.equal(v17Check.skippedAfterRf, true, 'Applying neck_down red-flag proposal did not skip today');
 assert.equal(v17Check.hasRehab, true, 'Rehab micro-prescription missing on rest day');
-console.log(`✓ [8/8] v17.0 coach upgrades passed (30s NP AW2_SPRINT_T3=${v17Check.sprintTss}, symACWR=${v17Check.symAcwr}, 3d=${v17Check.d3HiCnt}HI/${v17Check.d3TssH}TSS/h, red-flag+rehab ok)`);
+console.log(`✓ [8/9] v17.0 coach upgrades passed (30s NP AW2_SPRINT_T3=${v17Check.sprintTss}, symACWR=${v17Check.symAcwr}, 3d=${v17Check.d3HiCnt}HI/${v17Check.d3TssH}TSS/h, red-flag+rehab ok)`);
+
+// 9. v17.1 Quality Feedback, Explicit raceDate T-2 Opener, Gentle Deload & 2-Day Low-Recovery Proposal
+const v171Check = vm.runInContext(`(() => {
+  const backup = JSON.parse(JSON.stringify(STATE));
+  try {
+    // 9.1 Quality feedback (low exec score / high decoupling) + prevSundayHard 48h protection
+    STATE = defaultState();
+    const pool = getFilteredPool(STATE.planConfig.filters);
+    const prod = computeProductiveState();
+    const normalW2 = buildWeekPlan(2, pool, prod, new Set(), { applyLiveState: true }).week;
+    const poorW2 = buildWeekPlan(2, pool, prod, new Set(), { avgExecScore: 66, avgDecoupling: 7.4, prevSundayHard: true, applyLiveState: true }).week;
+
+    // 9.2 Explicit raceDate (2027-01-17 Sunday of W6) -> Opener on T-2 (2027-01-15), T-1 & race day REST
+    STATE = defaultState();
+    STATE.planConfig.startDate = '2026-12-07';
+    STATE.planConfig.weeks = 8;
+    STATE.planConfig.raceTaper = true;
+    STATE.planConfig.raceDate = '2027-01-17';
+    generateFullPlan(false);
+    const raceWk = STATE.plan.weeks.find(w => w.isRaceWeek);
+    const t2Day = raceWk?.days.find(d => d.date === '2027-01-15');
+    const t1Day = raceWk?.days.find(d => d.date === '2027-01-16');
+    const raceDay = raceWk?.days.find(d => d.date === '2027-01-17');
+
+    // 9.3 Gentle deload reduces W4 HI count to <= 1
+    STATE = defaultState();
+    STATE.planConfig.gentleDeload = true;
+    generateFullPlan(false);
+    const w4GentleHi = STATE.plan.weeks[3].days.filter(d => d.role === 'HI' && d.workoutId).length;
+
+    // 9.4 2 consecutive nights <6h sleep -> low_recovery_streak proposal downgrades next HI
+    STATE = defaultState();
+    const today = localDateStr(new Date());
+    STATE.wellness = [
+      { id: addDays(today, -1), ctl: 50, atl: 50, sleepSecs: 5.2 * 3600 },
+      { id: today, ctl: 50, atl: 50, sleepSecs: 5.5 * 3600 }
+    ];
+    generateFullPlan(false);
+    const curWk = STATE.plan.weeks.find(w => today >= w.startDate && today <= addDays(w.startDate, 6)) || STATE.plan.weeks[0];
+    const tDay = curWk.days.find(d => d.date === today);
+    if (tDay) { tDay.workoutId = 'SST_2X20'; tDay.role = 'HI'; tDay.skipped = false; tDay.past = false; }
+    const lrProp = buildPlanProposals().find(p => p.kind === 'low_recovery_streak');
+    if (lrProp) applyPlanProposal(lrProp);
+
+    return {
+      poorHoldDown: poorW2.holdDown,
+      poorLowerTss: poorW2.targetWkTss < normalW2.targetWkTss,
+      monDowngraded: poorW2.days[0].role === 'LOW',
+      t2Opener: t2Day?.workoutId === 'APP_OPENER_RACE',
+      t1Clear: t1Day && !t1Day.workoutId,
+      raceClear: raceDay && !raceDay.workoutId,
+      w4GentleHi,
+      hasLrProp: !!lrProp,
+      lrRoleAfter: tDay?.role
+    };
+  } finally {
+    STATE = backup;
+  }
+})()`, ctx);
+assert.equal(v171Check.poorHoldDown, true, 'v17.1: poor quality should set holdDown=true');
+assert.equal(v171Check.poorLowerTss, true, 'v17.1: poor quality should reduce targetWkTss');
+assert.equal(v171Check.monDowngraded, true, 'v17.1: prevSundayHard should downgrade Monday HI to LOW');
+assert.equal(v171Check.t2Opener, true, 'v17.1: explicit raceDate must place APP_OPENER_RACE on T-2');
+assert.equal(v171Check.t1Clear, true, 'v17.1: T-1 should be cleared before race');
+assert.equal(v171Check.raceClear, true, 'v17.1: race day should be cleared of trainer workout');
+assert.ok(v171Check.w4GentleHi <= 1, `v17.1: gentleDeload W4 should have <=1 HI, got ${v171Check.w4GentleHi}`);
+assert.equal(v171Check.hasLrProp, true, 'v17.1: 2d <6h sleep should trigger low_recovery_streak proposal');
+assert.equal(v171Check.lrRoleAfter, 'REC', `v17.1: applying low_recovery_streak should set role=REC, got ${v171Check.lrRoleAfter}`);
+console.log('✓ [9/9] v17.1 upgrades passed (quality loop + T-2 raceDate + gentleDeload + 2d low-recovery proposal)');
 
 console.log('\nALL REGRESSION CHECKS PASSED.');
