@@ -796,30 +796,43 @@ const v176Check = vm.runInContext(`(() => {
     const storedSs = JSON.parse(sessionStorage.getItem(SESSION_SECRET_KEY) || '{}');
     const sessionSecretOk = (storedLs.settings && storedLs.settings.llmKey === '') && (storedSs.llmKey === 'sk-test-secret');
 
-    STATE.trainingDiary = [{ id: 'd1', date: localDateStr(new Date()), rpe: 7, feel: '正常', note: '甜区稳健' }];
+    STATE.wellness = [{ id: localDateStr(new Date()), ctl: 55, atl: 58, hrv: 64, restingHR: 52, sleepSecs: 7.4 * 3600, steps: 8500 }];
+    STATE.activities = [{ id: 'act_rpe1', type: 'Ride', start_date_local: localDateStr(new Date()) + 'T08:00:00', moving_time: 3600, icu_training_load: 72, icu_rpe: 7, feel: 2 }];
     const pkt = buildCoachContextPacket();
+    const wkSnap = getCoachWeeklySnapshot(mondayOfDateStr(localDateStr(new Date())));
     const mdHtml = renderSafeMarkdown('<img src=x onerror=alert(1)> **稳健推进**');
+
+    // Switching history activity clears previous AI deep review box
+    const revAiBox = document.getElementById('rev-ai-box');
+    revAiBox.innerHTML = 'OLD_AI_REVIEW';
+    revAiBox.classList.remove('hidden');
+    renderHistoryDetail(STATE.activities[0]);
+    const revAiCleared = revAiBox.classList.contains('hidden') && revAiBox.innerHTML === '';
 
     STATE.settings.llmProvider = 'none';
     syncLlmUiVisibility();
     const hiddenAgain = document.getElementById('nav-tab-coach').classList.contains('hidden');
 
     return {
-      hiddenWhenOff, visibleWhenOn, hiddenAgain, sessionSecretOk,
-      hasDiaryInCtx: Array.isArray(pkt.recentDiary) && pkt.recentDiary.length === 1,
+      hiddenWhenOff, visibleWhenOn, hiddenAgain, sessionSecretOk, revAiCleared,
+      hasWellnessAndRpe: Array.isArray(pkt.recent14dWellness) && pkt.recent14dWellness.length === 1 && pkt.recent14dWellness[0].hrv === 64 && pkt.recent14dActivities[0].rpe === 7,
+      wkSnapOk: wkSnap.actCount === 1 && wkSnap.actTss === 72 && wkSnap.avgRpe === 7 && wkSnap.avgHrv === 64,
       xssEscaped: mdHtml.includes('&lt;img') && !mdHtml.includes('<img') && mdHtml.includes('<strong') && mdHtml.includes('稳健推进</strong>')
     };
   } finally {
     STATE = backup;
   }
 })()`, ctx);
-assert.equal(v176Check.hiddenWhenOff, true, 'v17.6: AI Coach tab & buttons must be hidden when llmProvider=none');
-assert.equal(v176Check.visibleWhenOn, true, 'v17.6: AI Coach tab & buttons must show when llmProvider=deepseek');
-assert.equal(v176Check.hiddenAgain, true, 'v17.6: AI Coach tab must hide again when switching back to none');
-assert.equal(v176Check.sessionSecretOk, true, 'v17.6: icuKeySessionOnly must keep llmKey in sessionStorage only');
-assert.equal(v176Check.hasDiaryInCtx, true, 'v17.6: buildCoachContextPacket must include recentDiary');
-assert.equal(v176Check.xssEscaped, true, 'v17.6: renderSafeMarkdown must escape HTML/XSS while keeping bold');
-assert.ok(html.includes('svgEl.getScreenCTM()') && html.includes('createSVGPoint()') && html.includes('Math.min(710, Math.max(36, vx))'), 'v17.6: SVG crosshair must use getScreenCTM().inverse() clamped to [36,710]');
-console.log('✓ [14/14] v17.6 SVG CTM crosshair & LLM Coach module passed (conditional tab hide/show, session key, diary ctx, XSS safe)');
+assert.equal(v176Check.hiddenWhenOff, true, 'v17.7: AI Coach tab & buttons must be hidden when llmProvider=none');
+assert.equal(v176Check.visibleWhenOn, true, 'v17.7: AI Coach tab & buttons must show when llmProvider=deepseek');
+assert.equal(v176Check.hiddenAgain, true, 'v17.7: AI Coach tab must hide again when switching back to none');
+assert.equal(v176Check.sessionSecretOk, true, 'v17.7: icuKeySessionOnly must keep llmKey in sessionStorage only');
+assert.equal(v176Check.revAiCleared, true, 'v17.7: switching activity in history must clear & hide #rev-ai-box');
+assert.equal(v176Check.hasWellnessAndRpe, true, 'v17.7: buildCoachContextPacket must include Intervals wellness & Garmin activity RPE');
+assert.equal(v176Check.wkSnapOk, true, 'v17.7: getCoachWeeklySnapshot must aggregate TSS, Garmin RPE & HRV');
+assert.equal(v176Check.xssEscaped, true, 'v17.7: renderSafeMarkdown must escape HTML/XSS while keeping bold');
+assert.ok(html.includes('svgEl.getScreenCTM()') && html.includes('createSVGPoint()') && html.includes('Math.min(710, Math.max(36, vx))'), 'v17.7: SVG crosshair must use getScreenCTM().inverse() clamped to [36,710]');
+assert.ok(html.includes('id="btn-coach-health-eval"') && html.includes('id="btn-coach-weekly-eval"') && !html.includes('id="diary-list"') && !html.includes('id="coach-quick-prompts"'), 'v17.7: AI Coach must have health/weekly eval modules and no diary/quick-prompts');
+console.log('✓ [14/14] v17.7 AI Coach (Intervals health + Sunday weekly eval + compact chat) & stale-review clear passed');
 
 console.log('\nALL REGRESSION CHECKS PASSED.');

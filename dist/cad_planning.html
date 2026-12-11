@@ -247,7 +247,7 @@ tailwind.config = {
     <div class="min-w-0">
       <div class="flex items-center gap-1.5">
         <span class="text-sm font-bold text-[#F3F4F6] tracking-tight truncate">CAD Planning</span>
-        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v17.6</span>
+        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v17.7</span>
       </div>
       <div class="text-[11px] text-[#8B949E] font-mono truncate mt-0.5" id="hdr-subline">FTP — · 课程池加载中</div>
     </div>
@@ -297,7 +297,7 @@ tailwind.config = {
   <div class="flex items-center gap-2 min-w-0">
     <div class="w-7 h-7 rounded bg-[#007CC3] flex items-center justify-center text-white font-bold text-[11px] shrink-0">CAD</div>
     <span class="text-sm font-bold text-[#F3F4F6] truncate">CAD Planning</span>
-    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v17.6</span>
+    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v17.7</span>
   </div>
   <div class="flex items-center gap-1.5 shrink-0">
     <button type="button" id="btn-coach-mobile" data-tab="coach" class="hidden min-h-[36px] px-2.5 py-1 rounded bg-[#151A21] border border-[#007CC3] text-[#00A8E8] text-xs font-semibold shrink-0">AI教练</button>
@@ -1046,71 +1046,61 @@ tailwind.config = {
     </div>
   </section>
 
-  <!-- TAB 6: AI COACH & TRAINING DIARY (hidden when llmProvider === 'none') -->
+  <!-- TAB 6: AI COACH (Health Readiness Eval + Sunday Weekly Review + Compact Q&A; hidden when llmProvider === 'none') -->
   <section id="tab-coach" class="hidden space-y-3">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-      <!-- Left: AI Coach Conversation -->
-      <div class="lg:col-span-8 card card-top-blue p-3 lg:p-4 flex flex-col gap-3 min-w-0">
+      <!-- Module A: Intervals Health & Recovery Readiness AI Diagnosis -->
+      <div class="lg:col-span-6 card card-top-green p-3 lg:p-4 flex flex-col gap-3 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#262E3A] pb-2.5">
           <div>
-            <h2 class="text-sm font-bold text-[#F3F4F6]">AI 骑行与康复教练</h2>
-            <p id="coach-ctx-summary" class="text-[11px] font-mono text-[#8B949E] mt-0.5">上下文加载中...</p>
+            <h2 class="text-sm font-bold text-[#F3F4F6]">Intervals 健康与恢复状态诊断</h2>
+            <p class="text-[11px] text-[#8B949E] mt-0.5">自动读取 Intervals.icu 近 7–14 天 HRV / 睡眠 / RHR / 步数与佳明活动 RPE</p>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="coach-provider-pill" class="pill bg-[#0B0E11] text-[#00A8E8] border border-[#262E3A] font-mono">--</span>
-            <button id="btn-coach-clear" type="button" class="px-2.5 py-1 rounded bg-[#1E252F] hover:bg-[#262E3A] border border-[#262E3A] text-xs text-[#8B949E] hover:text-[#F3F4F6]">清空对话</button>
-          </div>
+          <span id="coach-health-pill" class="pill bg-[#0B0E11] text-[#2ECC71] border border-[#262E3A] font-mono">待同步</span>
         </div>
-
-        <div class="flex flex-wrap gap-1.5" id="coach-quick-prompts">
-          <button type="button" data-q="结合我今天的恢复状态、HRV/睡眠、身体红旗和当前周课表，今天适合顶高强还是应该降阶？" class="px-2.5 py-1.5 rounded bg-[#0B0E11] hover:bg-[#1E252F] border border-[#262E3A] text-xs text-[#F3F4F6] transition">今天适合顶高强吗？</button>
-          <button type="button" data-q="分析我近两周的骑行负荷、射箭叠加 A-TSS 与 ACWR 疲劳趋势，指出潜在过载风险。" class="px-2.5 py-1.5 rounded bg-[#0B0E11] hover:bg-[#1E252F] border border-[#262E3A] text-xs text-[#F3F4F6] transition">近两周疲劳与射箭叠加</button>
-          <button type="button" data-q="结合本周执行情况和当前 CTL/TSB，下周负荷应该按期推进还是原地巩固？" class="px-2.5 py-1.5 rounded bg-[#0B0E11] hover:bg-[#1E252F] border border-[#262E3A] text-xs text-[#F3F4F6] transition">下周该推还是该稳？</button>
-          <button type="button" data-q="结合我最近的训练日记主观体感与已完成骑行数据，给出下周实操建议和康复注意事项。" class="px-2.5 py-1.5 rounded bg-[#0B0E11] hover:bg-[#1E252F] border border-[#262E3A] text-xs text-[#F3F4F6] transition">结合日记复盘执行质量</button>
+        <div id="coach-health-metrics" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+        <div id="coach-health-wellness-note" class="text-[11px] font-mono text-[#8B949E] bg-[#0B0E11] border border-[#262E3A] rounded px-2.5 py-2">尚未同步 Intervals.icu 健康数据</div>
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-coach-health-eval" type="button" class="gc-tap px-3.5 py-2 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white transition">AI 判断今日训练状态</button>
+          <span id="coach-provider-pill" class="pill bg-[#0B0E11] text-[#00A8E8] border border-[#262E3A] font-mono">--</span>
         </div>
-
-        <div id="coach-chat-log" class="flex-1 min-h-[280px] max-h-[480px] overflow-y-auto scrollbar-thin space-y-2.5 bg-[#0B0E11] border border-[#262E3A] rounded p-3"></div>
-
-        <div class="flex items-end gap-2">
-          <textarea id="coach-chat-input" rows="2" placeholder="向 AI 教练提问（自动附带你的 FTP、CTL/ATL/TSB、HRV、当前周课表与训练日记）..." class="flex-1 px-2.5 py-2 text-xs resize-none"></textarea>
-          <button id="btn-coach-send" type="button" class="gc-tap px-4 py-2 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white shrink-0">发送</button>
-        </div>
+        <div id="coach-health-result" class="hidden bg-[#0B0E11] border border-[#2ECC71]/50 rounded p-3 text-xs text-[#F3F4F6] leading-relaxed space-y-1.5"></div>
       </div>
 
-      <!-- Right: Training Diary (dsh-garmin-coach inspired) -->
-      <div class="lg:col-span-4 card card-top-green p-3 lg:p-4 space-y-3 min-w-0">
-        <div class="flex items-center justify-between gap-2 border-b border-[#262E3A] pb-2.5">
-          <h3 class="text-sm font-bold text-[#F3F4F6]">训练日记（Training Diary）</h3>
-          <span class="gc-label">SUBJECTIVE LOG</span>
-        </div>
-        <p class="text-[11px] text-[#8B949E]">记录主观体感 RPE、睡眠与关节/肩背状态，自动持久化并作为 AI 教练上下文（保留最近 60 条）。</p>
-        <div class="space-y-2">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] text-[#8B949E] mb-1">日期</label>
-              <input type="date" id="diary-date" class="w-full px-2 py-1.5 text-xs font-mono">
-            </div>
-            <div>
-              <label class="block text-[11px] text-[#8B949E] mb-1">主观 RPE (1–10)</label>
-              <input type="number" id="diary-rpe" value="6" min="1" max="10" step="0.5" class="w-full px-2 py-1.5 text-xs font-mono">
-            </div>
-          </div>
+      <!-- Module B: Sunday Weekly Completion & Body Status Evaluation -->
+      <div class="lg:col-span-6 card card-top-amber p-3 lg:p-4 flex flex-col gap-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#262E3A] pb-2.5">
           <div>
-            <label class="block text-[11px] text-[#8B949E] mb-1">体感标签</label>
-            <select id="diary-feel" class="w-full px-2 py-1.5 text-xs">
-              <option value="状态饱满">状态饱满 · 双腿轻快</option>
-              <option value="正常">正常 · 按计划完成</option>
-              <option value="轻度疲惫">轻度疲惫 · 睡眠/工作压力偏大</option>
-              <option value="膝/肩不适">膝/肩不适 · 需关注康复</option>
-            </select>
+            <h2 class="text-sm font-bold text-[#F3F4F6]">周日周度完成度与身体状况评估</h2>
+            <p class="text-[11px] text-[#8B949E] mt-0.5">每周日（或任选历史周）综合评估过去一周课程落实度、佳明 RPE 与疲劳恢复</p>
           </div>
-          <div>
-            <label class="block text-[11px] text-[#8B949E] mb-1">训练与身体备注</label>
-            <textarea id="diary-note" rows="2" placeholder="例如：甜区第3组心率略漂移；昨天射箭后右肩轻微发紧..." class="w-full px-2.5 py-1.5 text-xs resize-none"></textarea>
-          </div>
-          <button id="btn-diary-save" type="button" class="gc-tap w-full py-2 rounded bg-[#2ECC71]/20 hover:bg-[#2ECC71]/30 border border-[#2ECC71]/50 text-xs font-semibold text-[#2ECC71] transition">+ 保存今日训练日记</button>
+          <span id="coach-sunday-badge" class="pill bg-[#0B0E11] text-[#F39C12] border border-[#262E3A] font-mono">周度复盘</span>
         </div>
-        <div id="diary-list" class="space-y-2 max-h-[300px] overflow-y-auto scrollbar-thin pt-2 border-t border-[#262E3A]"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-[11px] text-[#8B949E] shrink-0">评估周期：</label>
+          <select id="coach-weekly-select" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono"></select>
+        </div>
+        <div id="coach-weekly-metrics" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+        <div class="flex items-center gap-2">
+          <button id="btn-coach-weekly-eval" type="button" class="gc-tap px-3.5 py-2 rounded bg-[#F39C12]/20 hover:bg-[#F39C12]/30 border border-[#F39C12]/60 text-xs font-semibold text-[#F39C12] transition">AI 评价过去一周完成度与身体状况</button>
+        </div>
+        <div id="coach-weekly-result" class="hidden bg-[#0B0E11] border border-[#F39C12]/50 rounded p-3 text-xs text-[#F3F4F6] leading-relaxed space-y-1.5"></div>
+      </div>
+
+      <!-- Module C: Compact Free-form AI Coach Q&A (no default prompt chips) -->
+      <div class="lg:col-span-12 card card-top-blue p-3 lg:p-4 flex flex-col gap-2.5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#262E3A] pb-2">
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-[#F3F4F6]">AI 教练自由问答</h3>
+            <p id="coach-ctx-summary" class="text-[11px] font-mono text-[#8B949E] truncate mt-0.5">上下文加载中...</p>
+          </div>
+          <button id="btn-coach-clear" type="button" class="px-2.5 py-1 rounded bg-[#1E252F] hover:bg-[#262E3A] border border-[#262E3A] text-xs text-[#8B949E] hover:text-[#F3F4F6] shrink-0">清空对话</button>
+        </div>
+        <div id="coach-chat-log" class="min-h-[140px] max-h-[240px] overflow-y-auto scrollbar-thin space-y-2 bg-[#0B0E11] border border-[#262E3A] rounded p-2.5"></div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="coach-chat-input" placeholder="输入问题（自动附带 Intervals 健康/睡眠/HRV、佳明 RPE、当前周课表与近期活动）..." class="flex-1 min-w-0 px-2.5 py-2 text-xs">
+          <button id="btn-coach-send" type="button" class="gc-tap px-4 py-2 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white shrink-0">发送</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1164,7 +1154,7 @@ const WORKOUT_CATALOG = [{"id":"ANA_1MIN","f":"base","n":"ANAEROBIC 8X1 MINUTE",
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v17.6';
+const APP_VERSION = 'v17.7';
 const isRideType = t => /Ride$/i.test(String(t || ''));
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
@@ -1329,7 +1319,6 @@ function defaultState() {
     remotePlannedEvents: [],
     refFtpStats: null,
     selectedActivityId: null,
-    trainingDiary: [],
     coachChat: []
   };
 }
@@ -3401,6 +3390,8 @@ function renderWorkoutsTab() {
   const v = validateDsl(dsl);
 
   document.getElementById('det-title').textContent = sw.n;
+  const detAiB = document.getElementById('det-ai-brief-box');
+  if (detAiB) { detAiB.classList.add('hidden'); detAiB.innerHTML = ''; }
   document.getElementById('det-id-badge').textContent = `[${sw.id}]`;
   const setsCnt = countWorkSets(sw);
   const trNote = sw.tr ? ` · 追踪目标: ${sw.tr.l}` : '';
@@ -4908,6 +4899,8 @@ function renderHistoryDetail(a) {
   document.getElementById('rev-sub').textContent = `${a.type} · 移动 ${Math.round((a.moving_time||0)/60)}m · 距离 ${((a.distance||0)/1000).toFixed(1)}km · 爬升 ${Math.round(a.total_elevation_gain||0)}m`;
   document.getElementById('btn-fetch-streams').classList.toggle('hidden', !STATE.settings.icuKey);
   const tb = document.getElementById('rev-tracking-box'); if (tb) tb.classList.add('hidden');
+  const revAiB = document.getElementById('rev-ai-box');
+  if (revAiB) { revAiB.classList.add('hidden'); revAiB.innerHTML = ''; }
   const mmpPh = document.getElementById('rev-mmp-placeholder');
   if (mmpPh) mmpPh.classList.remove('hidden');
   if (chartRevM) { chartRevM.destroy(); chartRevM = null; }
@@ -5564,8 +5557,26 @@ function buildCoachContextPacket(extra = {}) {
       min: Math.round((a.moving_time || 0) / 60),
       tss: Math.round(a.icu_training_load || 0),
       np: Math.round(a.icu_weighted_avg_watts || 0),
+      rpe: a.icu_rpe != null ? a.icu_rpe : (a.session_rpe != null ? a.session_rpe : null),
+      feel: a.feel != null ? a.feel : null,
       decoupling: typeof a.decoupling === 'number' && Math.abs(a.decoupling) < 40 ? +a.decoupling.toFixed(1) : null
     }));
+  const recentWellness = (STATE.wellness || []).slice(-14).map(w => ({
+    date: String(w.date || w.id || '').slice(0, 10),
+    ctl: w.ctl != null ? +Number(w.ctl).toFixed(1) : null,
+    atl: w.atl != null ? +Number(w.atl).toFixed(1) : null,
+    rampRate: w.rampRate != null ? +Number(w.rampRate).toFixed(1) : null,
+    hrv: w.hrv || w.hrvSDNN || null,
+    rhr: w.restingHR || null,
+    sleepH: w.sleepSecs ? +(w.sleepSecs / 3600).toFixed(2) : null,
+    sleepScore: w.sleepScore != null ? w.sleepScore : null,
+    readiness: w.readiness != null ? w.readiness : null,
+    fatigue: w.fatigue != null ? w.fatigue : null,
+    soreness: w.soreness != null ? w.soreness : null,
+    stress: w.stress != null ? w.stress : null,
+    mood: w.mood != null ? w.mood : null,
+    steps: w.steps != null ? w.steps : null
+  }));
   const weekPlan = wk ? {
     weekNum: wk.weekNum,
     startDate: wk.startDate,
@@ -5579,7 +5590,6 @@ function buildCoachContextPacket(extra = {}) {
       return { date: d.date, role: d.role, skipped: !!d.skipped, workout: w ? `${w.n}(${m.durationMin}m/${m.tss}TSS)` : 'REST' };
     })
   } : null;
-  const diary = (STATE.trainingDiary || []).slice(0, 5);
   return {
     today: todayStr,
     athlete: {
@@ -5601,10 +5611,76 @@ function buildCoachContextPacket(extra = {}) {
       guardrails: (prod.guardrails || []).map(g => `${g.code}:${g.label}`),
       bodyRedFlag: (STATE.bodyStatus && STATE.bodyStatus.date === todayStr) ? STATE.bodyStatus.code : 'ok'
     },
+    recent14dWellness: recentWellness,
     activeWeek: weekPlan,
     recent14dActivities: recentActs,
-    recentDiary: diary,
     ...extra
+  };
+}
+
+function getCoachWeeklySnapshot(weekStart) {
+  const weekEnd = addDays(weekStart, 6);
+  const flt = STATE.planConfig.filters;
+  const planWk = (STATE.plan && Array.isArray(STATE.plan.weeks)) ? STATE.plan.weeks.find(w => w.startDate === weekStart) : null;
+  const acts = (STATE.activities || []).filter(a => {
+    const dt = (a.start_date_local || '').slice(0, 10);
+    return dt >= weekStart && dt <= weekEnd && isRideType(a.type);
+  });
+  let crossTss = 0;
+  if (planWk) {
+    crossTss = (STATE.weeklyCrossByWeek[planWk.weekNum] || []).filter(c => c.checked).reduce((s, c) => s + (c.stackedTss || 0), 0);
+  } else {
+    const seen = new Set();
+    Object.values(STATE.weeklyCrossByWeek || {}).forEach(arr => {
+      if (!Array.isArray(arr)) return;
+      for (const c of arr) {
+        if (!c || !c.checked || !c.date || c.date < weekStart || c.date > weekEnd) continue;
+        if (c.id && seen.has(c.id)) continue;
+        if (c.id) seen.add(c.id);
+        crossTss += (c.stackedTss || 0);
+      }
+    });
+  }
+  const actTss = Math.round(acts.reduce((s, a) => s + (a.icu_training_load || 0), 0)) + crossTss;
+  const actMin = Math.round(acts.reduce((s, a) => s + (a.moving_time || 0) / 60, 0));
+  const rpes = acts.map(a => a.icu_rpe != null ? Number(a.icu_rpe) : (a.session_rpe != null ? Number(a.session_rpe) : null)).filter(v => v != null && !isNaN(v) && v > 0);
+  const avgRpe = rpes.length ? +(rpes.reduce((s, v) => s + v, 0) / rpes.length).toFixed(1) : null;
+  const decs = acts.map(a => a.decoupling).filter(v => typeof v === 'number' && Math.abs(v) < 30);
+  const avgDec = decs.length ? +(decs.reduce((s, v) => s + v, 0) / decs.length).toFixed(1) : null;
+  const execScores = acts.map(a => computeExecutionScore(a, STATE.plan, STATE.remotePlannedEvents)).filter(Boolean).map(x => x.score);
+  const avgExec = execScores.length ? Math.round(execScores.reduce((s, v) => s + v, 0) / execScores.length) : null;
+
+  let planTss = null;
+  const remEvs = (STATE.remotePlannedEvents || []).filter(e => { const d = (e.start_date_local || '').slice(0, 10); return d >= weekStart && d <= weekEnd; });
+  if (remEvs.length) {
+    planTss = Math.round(remEvs.reduce((s, e) => s + (e.icu_training_load || resolveRemoteWorkoutToLocal(e).workout.realTss || 0), 0));
+  } else if (planWk) {
+    planTss = getWeekSummary(planWk, flt).sumTss;
+  }
+  const adherence = (planTss != null && planTss > 0) ? Math.round((actTss / planTss) * 100) : null;
+  const wkWell = (STATE.wellness || []).filter(w => {
+    const dt = String(w.date || w.id || '').slice(0, 10);
+    return dt >= weekStart && dt <= weekEnd;
+  });
+  const hrvs = wkWell.map(w => w.hrv || w.hrvSDNN).filter(v => v != null && v > 10);
+  const sleeps = wkWell.map(w => w.sleepSecs ? w.sleepSecs / 3600 : null).filter(v => v != null && v > 1);
+  const rhrs = wkWell.map(w => w.restingHR).filter(v => v != null && v > 30);
+  return {
+    weekStart, weekEnd, weekNum: planWk ? planWk.weekNum : null, phase: planWk ? planWk.phase : '日历周',
+    planTss, actTss, crossTss, actCount: acts.length, actHours: +(actMin / 60).toFixed(1),
+    adherence, avgRpe, avgDec, avgExec,
+    avgHrv: hrvs.length ? Math.round(hrvs.reduce((s, v) => s + v, 0) / hrvs.length) : null,
+    avgSleepH: sleeps.length ? +(sleeps.reduce((s, v) => s + v, 0) / sleeps.length).toFixed(1) : null,
+    avgRhr: rhrs.length ? Math.round(rhrs.reduce((s, v) => s + v, 0) / rhrs.length) : null,
+    activities: acts.map(a => ({
+      date: (a.start_date_local || '').slice(0, 10),
+      name: String(a.name || a.type || '').slice(0, 40),
+      min: Math.round((a.moving_time || 0) / 60),
+      tss: Math.round(a.icu_training_load || 0),
+      rpe: a.icu_rpe != null ? a.icu_rpe : (a.session_rpe != null ? a.session_rpe : null),
+      feel: a.feel != null ? a.feel : null,
+      decoupling: typeof a.decoupling === 'number' && Math.abs(a.decoupling) < 30 ? +a.decoupling.toFixed(1) : null
+    }))
   };
 }
 
@@ -5697,61 +5773,108 @@ function syncLlmUiVisibility() {
 
 function renderCoachTab() {
   syncLlmUiVisibility();
+  const todayDate = new Date();
+  const todayStr = localDateStr(todayDate);
+  const curMon = mondayOfDateStr(todayStr);
   const prod = computeProductiveState();
   const s = STATE.settings || {};
+
   const ctxEl = document.getElementById('coach-ctx-summary');
   if (ctxEl) {
-    ctxEl.textContent = `FTP ${s.ftp}W · CTL ${prod.ctl ?? '--'} / ATL ${prod.atl ?? '--'} / ACWR ${prod.acwr ?? '--'} · 准备度 ${prod.readiness ?? '--'} · 日记 ${(STATE.trainingDiary || []).length} 条`;
+    ctxEl.textContent = `FTP ${s.ftp}W · CTL ${prod.ctl ?? '--'} / ATL ${prod.atl ?? '--'} / ACWR ${prod.acwr ?? '--'} · 准备度 ${prod.readiness ?? '--'} · 健康记录 ${(STATE.wellness || []).length} 天`;
   }
   const provEl = document.getElementById('coach-provider-pill');
   if (provEl) {
     const pMap = { deepseek: 'DeepSeek', gemini: 'Gemini', openai_compat: 'OpenAI兼容', none: '已关闭' };
     provEl.textContent = `${pMap[s.llmProvider] || s.llmProvider}${s.llmModel ? ' · ' + s.llmModel : ''}`;
   }
-  const dDate = document.getElementById('diary-date');
-  if (dDate && !dDate.value) dDate.value = localDateStr(new Date());
 
+  // Module A: Intervals Health & Recovery metrics
+  const hPill = document.getElementById('coach-health-pill');
+  if (hPill) hPill.textContent = prod.hasRealData ? `${prod.status} · 准备度 ${prod.readiness ?? '--'}` : '待同步 Intervals';
+  const wellRecent = (STATE.wellness || []).slice(-7);
+  const latestW = wellRecent[wellRecent.length - 1] || {};
+  const latestHrv = latestW.hrv || latestW.hrvSDNN || null;
+  const latestSleepH = latestW.sleepSecs ? +(latestW.sleepSecs / 3600).toFixed(1) : null;
+  const latestRhr = latestW.restingHR || null;
+  const recentRpes = (STATE.activities || []).filter(a => (a.start_date_local || '').slice(0, 10) >= addDays(todayStr, -6))
+    .map(a => a.icu_rpe != null ? Number(a.icu_rpe) : (a.session_rpe != null ? Number(a.session_rpe) : null))
+    .filter(v => v != null && !isNaN(v) && v > 0);
+  const avgRpe7 = recentRpes.length ? +(recentRpes.reduce((a, b) => a + b, 0) / recentRpes.length).toFixed(1) : null;
+  const hGrid = document.getElementById('coach-health-metrics');
+  if (hGrid) {
+    hGrid.innerHTML = [
+      ['最新 HRV', latestHrv != null ? `${Math.round(latestHrv)} ms` : '--', 'text-[#00A8E8]'],
+      ['静息心率 RHR', latestRhr != null ? `${Math.round(latestRhr)} bpm` : '--', 'text-[#2ECC71]'],
+      ['昨晚睡眠', latestSleepH != null ? `${latestSleepH} h` : '--', 'text-[#F3F4F6]'],
+      ['近7天佳明 RPE', avgRpe7 != null ? `${avgRpe7} / 10` : '--', 'text-[#F39C12]']
+    ].map(([k, v, cls]) => `<div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2"><div class="text-[10px] text-[#8B949E]">${k}</div><div class="font-mono font-bold text-sm ${cls} mt-0.5">${v}</div></div>`).join('');
+  }
+  const wNote = document.getElementById('coach-health-wellness-note');
+  if (wNote) {
+    wNote.textContent = wellRecent.length
+      ? `${prod.wellnessSummary} · 近7天共 ${wellRecent.length} 条健康记录 · 射箭7d ${prod.archDelta7 || 0} A-TSS`
+      : '尚未同步 Intervals.icu 健康/睡眠数据（点击侧栏「同步 Intervals 数据」后自动导入）';
+  }
+
+  // Module B: Sunday Weekly Evaluation selector & metrics
+  const isSunday = todayDate.getDay() === 0;
+  const sunBadge = document.getElementById('coach-sunday-badge');
+  if (sunBadge) {
+    sunBadge.textContent = isSunday ? '今日周日 · 推荐复盘' : '支持周日/任意周复盘';
+    sunBadge.className = `pill font-mono ${isSunday ? 'bg-[#F39C12]/20 text-[#F39C12] border border-[#F39C12]/50' : 'bg-[#0B0E11] text-[#8B949E] border border-[#262E3A]'}`;
+  }
+  const wkSel = document.getElementById('coach-weekly-select');
+  if (wkSel) {
+    const prevVal = wkSel.value;
+    const opts = [];
+    const seenMon = new Set();
+    const addOpt = (mon, label) => {
+      if (seenMon.has(mon)) return;
+      seenMon.add(mon);
+      opts.push({ mon, label });
+    };
+    addOpt(curMon, `本周 (${curMon.slice(5)} ~ ${addDays(curMon, 6).slice(5)})`);
+    const lastMon = addDays(curMon, -7);
+    addOpt(lastMon, `上周 (${lastMon.slice(5)} ~ ${addDays(lastMon, 6).slice(5)})`);
+    const prev2Mon = addDays(curMon, -14);
+    addOpt(prev2Mon, `两周前 (${prev2Mon.slice(5)} ~ ${addDays(prev2Mon, 6).slice(5)})`);
+    if (STATE.plan && Array.isArray(STATE.plan.weeks)) {
+      STATE.plan.weeks.forEach(w => {
+        if (w.startDate <= curMon) addOpt(w.startDate, `计划 W${w.weekNum} (${w.startDate.slice(5)} ~ ${addDays(w.startDate, 6).slice(5)})`);
+      });
+    }
+    wkSel.innerHTML = opts.map(o => `<option value="${o.mon}">${esc(o.label)}</option>`).join('');
+    wkSel.value = seenMon.has(prevVal) ? prevVal : curMon;
+
+    const snap = getCoachWeeklySnapshot(wkSel.value || curMon);
+    const wGrid = document.getElementById('coach-weekly-metrics');
+    if (wGrid) {
+      wGrid.innerHTML = [
+        ['计划 / 实际 TSS', `${snap.planTss != null ? snap.planTss : '--'} / ${snap.actTss}`, 'text-[#00A8E8]'],
+        ['周达成率', snap.adherence != null ? `${snap.adherence}%` : '--', 'text-[#2ECC71]'],
+        ['骑行 / 佳明 RPE', `${snap.actCount}场 · ${snap.avgRpe != null ? 'RPE ' + snap.avgRpe : '--'}`, 'text-[#F39C12]'],
+        ['周均 HRV / 睡眠', `${snap.avgHrv != null ? snap.avgHrv + 'ms' : '--'} / ${snap.avgSleepH != null ? snap.avgSleepH + 'h' : '--'}`, 'text-[#F3F4F6]']
+      ].map(([k, v, cls]) => `<div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2"><div class="text-[10px] text-[#8B949E]">${k}</div><div class="font-mono font-bold text-xs ${cls} mt-0.5 truncate">${v}</div></div>`).join('');
+    }
+  }
+
+  // Module C: Compact Chat Log
   const logEl = document.getElementById('coach-chat-log');
   if (logEl) {
     const msgs = STATE.coachChat || [];
     if (!msgs.length) {
-      logEl.innerHTML = '<div class="text-xs text-[#8B949E] py-6 text-center">点击上方快捷问题或直接输入提问；AI 教练将基于你的实时体能、课表与训练日记给出针对性建议。</div>';
+      logEl.innerHTML = '<div class="text-xs text-[#8B949E] py-4 text-center">自由向 AI 教练提问，系统会自动附带 Intervals 健康数据、佳明 RPE、课表与近期活动。</div>';
     } else {
       logEl.innerHTML = msgs.map(m => `
-        <div class="p-2.5 rounded border ${m.role === 'user' ? 'bg-[#151A21] border-[#262E3A] ml-6' : 'bg-[#0B0E11] border-[#007CC3]/60 mr-4'}">
-          <div class="flex items-center justify-between text-[10px] font-mono text-[#8B949E] mb-1">
+        <div class="p-2 rounded border ${m.role === 'user' ? 'bg-[#151A21] border-[#262E3A] ml-6' : 'bg-[#0B0E11] border-[#007CC3]/60 mr-4'}">
+          <div class="flex items-center justify-between text-[10px] font-mono text-[#8B949E] mb-0.5">
             <span>${m.role === 'user' ? '你' : 'AI 教练'}</span>
             <span>${esc(m.at || '')}</span>
           </div>
           <div class="text-xs text-[#F3F4F6] leading-relaxed">${m.role === 'user' ? esc(m.content) : renderSafeMarkdown(m.content)}</div>
         </div>`).join('');
       logEl.scrollTop = logEl.scrollHeight;
-    }
-  }
-
-  const dList = document.getElementById('diary-list');
-  if (dList) {
-    const items = STATE.trainingDiary || [];
-    if (!items.length) {
-      dList.innerHTML = '<div class="text-xs text-[#8B949E] text-center py-3">暂无训练日记，记录今日主观体感与身体反馈后将自动喂给 AI 教练。</div>';
-    } else {
-      dList.innerHTML = items.map(it => `
-        <div class="p-2.5 rounded bg-[#0B0E11] border border-[#262E3A] space-y-1">
-          <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
-            <span class="text-[#F3F4F6] font-bold">${esc(it.date)} · RPE ${it.rpe}</span>
-            <div class="flex items-center gap-1.5">
-              <span class="pill bg-[#151A21] text-[#2ECC71] border border-[#262E3A]">${esc(it.feel)}</span>
-              <button type="button" data-del-diary="${esc(it.id)}" class="text-[#8B949E] hover:text-[#E74C3C] text-xs px-1">&times;</button>
-            </div>
-          </div>
-          ${it.note ? `<div class="text-xs text-[#8B949E] leading-snug">${esc(it.note)}</div>` : ''}
-        </div>`).join('');
-      dList.querySelectorAll('[data-del-diary]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          STATE.trainingDiary = (STATE.trainingDiary || []).filter(x => x.id !== btn.dataset.delDiary);
-          saveState(); renderCoachTab();
-        });
-      });
     }
   }
 }
@@ -5941,21 +6064,49 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
   if (inpCoach) inpCoach.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendCoachMsg(inpCoach.value); } });
   const btnCoachClr = document.getElementById('btn-coach-clear');
   if (btnCoachClr) btnCoachClr.addEventListener('click', () => { STATE.coachChat = []; saveState(); renderCoachTab(); toast('已清空 AI 教练对话', 'info'); });
-  document.querySelectorAll('#coach-quick-prompts button[data-q]').forEach(b => b.addEventListener('click', () => sendCoachMsg(b.dataset.q)));
 
-  const btnDiarySave = document.getElementById('btn-diary-save');
-  if (btnDiarySave) {
-    btnDiarySave.addEventListener('click', () => {
-      const dt = (document.getElementById('diary-date')?.value || localDateStr(new Date())).slice(0, 10);
-      const rpe = Math.max(1, Math.min(10, Number(document.getElementById('diary-rpe')?.value) || 6));
-      const feel = document.getElementById('diary-feel')?.value || '正常';
-      const note = String(document.getElementById('diary-note')?.value || '').trim().slice(0, 300);
-      STATE.trainingDiary = STATE.trainingDiary || [];
-      STATE.trainingDiary.unshift({ id: 'd_' + Date.now().toString(36), date: dt, rpe, feel, note });
-      if (STATE.trainingDiary.length > 60) STATE.trainingDiary = STATE.trainingDiary.slice(0, 60);
-      const nEl = document.getElementById('diary-note'); if (nEl) nEl.value = '';
-      saveState(); renderCoachTab();
-      toast('已保存训练日记（AI 教练将自动读取）', 'ok');
+  const wkSelEl = document.getElementById('coach-weekly-select');
+  if (wkSelEl) wkSelEl.addEventListener('change', () => {
+    const resEl = document.getElementById('coach-weekly-result');
+    if (resEl) { resEl.classList.add('hidden'); resEl.innerHTML = ''; }
+    renderCoachTab();
+  });
+
+  const btnHealthEval = document.getElementById('btn-coach-health-eval');
+  if (btnHealthEval) {
+    btnHealthEval.addEventListener('click', async () => {
+      const box = document.getElementById('coach-health-result');
+      if (!isLlmEnabled()) { toast('请先在「系统设置」启用 LLM 引擎', 'warn'); return; }
+      if (box) { box.classList.remove('hidden'); box.innerHTML = '<span class="text-[#8B949E]">AI 教练正在分析 Intervals.icu 近期健康/睡眠/HRV 与佳明 RPE 数据...</span>'; }
+      try {
+        const reply = await callLlmCoach(
+          '请基于 Intervals.icu 导入的近 7–14 天健康与恢复数据（HRV、静息心率 RHR、睡眠时长与评分、步数、压力/酸痛/疲劳字段）、CTL/ATL/TSB/ACWR、近 7 天佳明活动 RPE 以及今日身体红旗，给出：1) 今日训练状态综合定级（绿灯正常 / 黄灯降阶 / 红灯休整）；2) 关键恢复指标趋势解读；3) 对今日课表与射箭叠加的具体执行/恢复建议。',
+          { contextPacket: buildCoachContextPacket() }
+        );
+        if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="text-[#2ECC71]">AI 健康与训练状态诊断</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div>${renderSafeMarkdown(reply)}</div>`;
+      } catch (err) {
+        if (box) box.innerHTML = `<span class="text-[#E74C3C]">诊断失败：${esc(err.message)}</span>`;
+      }
+    });
+  }
+
+  const btnWeeklyEval = document.getElementById('btn-coach-weekly-eval');
+  if (btnWeeklyEval) {
+    btnWeeklyEval.addEventListener('click', async () => {
+      const box = document.getElementById('coach-weekly-result');
+      if (!isLlmEnabled()) { toast('请先在「系统设置」启用 LLM 引擎', 'warn'); return; }
+      const selMon = document.getElementById('coach-weekly-select')?.value || mondayOfDateStr(localDateStr(new Date()));
+      const snap = getCoachWeeklySnapshot(selMon);
+      if (box) { box.classList.remove('hidden'); box.innerHTML = `<span class="text-[#8B949E]">AI 教练正在评价 ${snap.weekStart} ~ ${snap.weekEnd} 一周课程完成度与身体状况...</span>`; }
+      try {
+        const reply = await callLlmCoach(
+          `请作为周日复盘教练，全面评价过去一周（${snap.weekStart} ~ ${snap.weekEnd}）的训练落实与身体状况：1) 课程完成程度与负荷达成度（计划 ${snap.planTss ?? '--'} vs 实际 ${snap.actTss} TSS，达成率 ${snap.adherence ?? '--'}%，骑行 ${snap.actCount} 场 / ${snap.actHours}h，射箭叠加 ${snap.crossTss} A-TSS）；2) 结合佳明活动 RPE（均值 ${snap.avgRpe ?? '--'}）、有氧解耦（${snap.avgDec ?? '--'}%）与 M4 执行分（${snap.avgExec ?? '--'}）评价训练质量；3) 结合该周 HRV/睡眠/RHR 判断身体疲劳吸收状况；4) 给出下周课表是按期推进、原地巩固还是减量的明确建议。`,
+          { contextPacket: buildCoachContextPacket({ weeklyReviewSnapshot: snap }) }
+        );
+        if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="text-[#F39C12]">AI 周度复盘评估（${esc(snap.weekStart.slice(5))}~${esc(snap.weekEnd.slice(5))}）</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div>${renderSafeMarkdown(reply)}</div>`;
+      } catch (err) {
+        if (box) box.innerHTML = `<span class="text-[#E74C3C]">周度评估失败：${esc(err.message)}</span>`;
+      }
     });
   }
 
