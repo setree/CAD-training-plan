@@ -1,4 +1,4 @@
-# CAD Planning (v17.9)
+# CAD Planning (v17.10)
 
 单文件、零后端、纯前端的骑行 + 射箭自适应训练规划系统，基于 Intervals.icu、佳明数据体系与智能骑行台工作流。
 
@@ -19,6 +19,6 @@ node tests/regression.mjs
 - `AGENTS.md`：给 Antigravity / AI Agent 的完整架构交接书与 5 条开发铁律
 - `src/build_cad_app.py`：唯一源码真相（所有改动均改此文件后重新编译）
 - `data/riduck_workout_catalog.json`：136 堂课程库数据源（133 Riduck + 3 户外课）
-- `dist/cad_planning.html`：编译生成的单文件应用（v17.9）
+- `dist/cad_planning.html`：编译生成的单文件应用（v17.10）
 - `tests/regression.mjs`：自动化回归测试（自检、30 组排课矩阵、射箭 A-TSS、云端续写）
 - `docs/`：历史架构白皮书、射箭模块设计说明、开源对标与审阅报告

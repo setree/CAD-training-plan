@@ -236,6 +236,10 @@ tailwind.config = {
   }
   #modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(11,14,17,0.86); }
   #modal-center { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0.75rem; }
+  @media (max-width: 639px) {
+    .card { max-width: 100%; overflow-x: clip; }
+    #plan-active-wrapper, #tab-workouts, #tab-planner, #tab-history, #tab-analytics, #tab-settings, #tab-coach { max-width: 100%; min-width: 0; }
+  }
 </style>
 </head>
 <body class="min-h-screen pb-20 lg:pb-6 overflow-x-hidden bg-[#0B0E11] text-[#F3F4F6]">
@@ -247,7 +251,7 @@ tailwind.config = {
     <div class="min-w-0">
       <div class="flex items-center gap-1.5">
         <span class="text-sm font-bold text-[#F3F4F6] tracking-tight truncate">CAD Planning</span>
-        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v17.9</span>
+        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v17.10</span>
       </div>
       <div class="text-[11px] text-[#8B949E] font-mono truncate mt-0.5" id="hdr-subline">FTP — · 课程池加载中</div>
     </div>
@@ -297,7 +301,7 @@ tailwind.config = {
   <div class="flex items-center gap-2 min-w-0">
     <div class="w-7 h-7 rounded bg-[#007CC3] flex items-center justify-center text-white font-bold text-[11px] shrink-0">CAD</div>
     <span class="text-sm font-bold text-[#F3F4F6] truncate">CAD Planning</span>
-    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v17.9</span>
+    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v17.10</span>
   </div>
   <div class="flex items-center gap-1.5 shrink-0">
     <button type="button" id="btn-coach-mobile" data-tab="coach" class="hidden min-h-[36px] px-2.5 py-1 rounded bg-[#151A21] border border-[#007CC3] text-[#00A8E8] text-xs font-semibold shrink-0">AI教练</button>
@@ -1154,7 +1158,7 @@ const WORKOUT_CATALOG = [{"id":"ANA_1MIN","f":"base","n":"ANAEROBIC 8X1 MINUTE",
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v17.9';
+const APP_VERSION = 'v17.10';
 const isRideType = t => /Ride$/i.test(String(t || ''));
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
@@ -5210,6 +5214,10 @@ async function syncIntervalsData() {
     }
 
     saveState();
+    ['coach-health-result', 'coach-weekly-result', 'det-ai-brief-box', 'rev-ai-box'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.classList.add('hidden'); el.innerHTML = ''; }
+    });
     renderAll();
     if (epErrors.length) {
       toast(`部分同步完成（${STATE.activities.length} 条活动），但以下端点失败：${epErrors.join('；')}`, 'warn');
@@ -5663,12 +5671,20 @@ function buildDecisionPacket(scope = 'health', opts = {}) {
   if (bf === 'neck_down' || prod.rCode === 'critical_rest') {
     code = 'RED'; label = '红灯 · 建议休整'; allowedActions = ['rest', 'seek_medical_if_redflag'];
     if (bf === 'neck_down') reasons.push('今日身体红旗：颈下/发烧症状');
-    if (prod.rCode === 'critical_rest') reasons.push(`准备度过低 (${prod.readiness ?? '--'})`);
-  } else if (bf === 'joint' || bf === 'neck_up' || prod.rCode === 'caution' || gs.some(g => g.code === 'G1' || g.code === 'G2' || g.code === 'G4')) {
+    if (prod.rCode === 'critical_rest') reasons.push(`极度疲劳 (准备度 ${prod.readiness ?? '--'})`);
+  } else if (
+    bf === 'joint' || bf === 'neck_up' ||
+    prod.rCode === 'tired' ||
+    prod.gCode === 'overreaching' ||
+    (prod.wkScale != null && prod.wkScale < 0.95) ||
+    gs.some(g => g.code === 'G1' || g.code === 'G2' || g.code === 'G4')
+  ) {
     code = 'YELLOW'; label = '黄灯 · 建议降阶保护'; allowedActions = ['downgrade_to_z2', 'reduce_reps', 'skip_hi'];
     if (bf === 'joint') reasons.push('今日身体红旗：关节/肌腱痛');
     if (bf === 'neck_up') reasons.push('今日身体红旗：颈上轻症');
-    if (prod.rCode === 'caution') reasons.push(`准备度偏谨慎 (${prod.readiness ?? '--'})`);
+    if (prod.rCode === 'tired') reasons.push(`轻度疲劳 (准备度 ${prod.readiness ?? '--'})`);
+    if (prod.gCode === 'overreaching') reasons.push(`过度负荷 (ACWR ${prod.acwr ?? '--'})`);
+    else if (prod.wkScale != null && prod.wkScale < 0.95) reasons.push(`周负荷缩放 ${Math.round(prod.wkScale * 100)}%`);
     gs.forEach(g => reasons.push(`${g.code}:${g.label}`));
   } else {
     reasons.push(prod.hasRealData ? `准备度 ${prod.readiness ?? '--'} · ACWR ${prod.acwr ?? '--'} · G1–G4 正常` : '暂无实时红旗');
@@ -5783,9 +5799,11 @@ function buildCoachContextPacket(extra = {}) {
   };
 }
 
-// v17.9: Activity-date-anchored deep review context (fixes 12/11 activity reading 12/14 instead of 12/12)
+// v17.9 + v17.10: Activity-date-anchored deep review context (no today's live decision leak into historical rides)
 function buildActivityReviewContextPacket(a) {
+  const todayStr = localDateStr(new Date());
   const actDate = (a.start_date_local || '').slice(0, 10);
+  const isRecentAct = actDate >= addDays(todayStr, -1);
   const execSc = computeExecutionScore(a, STATE.plan, STATE.remotePlannedEvents);
   const nextW = findNextScheduledWorkout(actDate);
   const aroundWell = (STATE.wellness || []).filter(w => {
@@ -5799,12 +5817,15 @@ function buildActivityReviewContextPacket(a) {
     rhr: w.restingHR || null,
     sleepH: w.sleepSecs ? +(w.sleepSecs / 3600).toFixed(2) : null
   }));
-  return {
-    reviewMode: 'activity_deep_review',
+  const pkt = {
+    reviewMode: isRecentAct ? 'recent_activity_deep_review' : 'historical_activity_deep_review',
     activityDate: actDate,
-    decision: buildDecisionPacket('health'),
     ...buildPlanAndPdcMeta(),
-    athlete: { ftp: STATE.settings.ftp, weight: STATE.settings.weight, lthr: STATE.settings.lthr, maxHr: STATE.settings.maxHr },
+    athlete: {
+      ftp: (a.icu_ftp && a.icu_ftp > 50) ? Math.round(a.icu_ftp) : STATE.settings.ftp,
+      ftpSource: (a.icu_ftp && a.icu_ftp > 50) ? 'intervals_activity_ftp' : 'current_setting',
+      weight: STATE.settings.weight, lthr: STATE.settings.lthr, maxHr: STATE.settings.maxHr
+    },
     selectedActivity: {
       date: actDate,
       name: cleanUntrustedText(a.name || a.type, 50),
@@ -5823,6 +5844,8 @@ function buildActivityReviewContextPacket(a) {
     nextScheduledWorkout: nextW,
     aroundActivityWellness: aroundWell
   };
+  if (isRecentAct) pkt.decision = buildDecisionPacket('health');
+  return pkt;
 }
 
 function getCoachWeeklySnapshot(weekStart) {
@@ -5881,7 +5904,7 @@ function getCoachWeeklySnapshot(weekStart) {
     avgRhr: rhrs.length ? Math.round(rhrs.reduce((s, v) => s + v, 0) / rhrs.length) : null,
     activities: acts.map(a => ({
       date: (a.start_date_local || '').slice(0, 10),
-      name: String(a.name || a.type || '').slice(0, 40),
+      name: cleanUntrustedText(a.name || a.type, 40),
       min: Math.round((a.moving_time || 0) / 60),
       tss: Math.round(a.icu_training_load || 0),
       rpe: a.icu_rpe != null ? a.icu_rpe : (a.session_rpe != null ? a.session_rpe : null),
@@ -5961,6 +5984,11 @@ function buildWeeklyReviewContextPacket(weekStart) {
     };
   }
 
+  // v17.10: Read historical FTP directly from synced Intervals.icu activities on or before weekEnd (no local snapshot bloat)
+  const histFtpAct = (STATE.activities || [])
+    .filter(a => a && a.icu_ftp > 50 && (a.start_date_local || '').slice(0, 10) <= weekEnd)
+    .sort((a, b) => String(b.start_date_local || '').localeCompare(String(a.start_date_local || '')))[0];
+  const weekFtp = histFtpAct ? Math.round(histFtpAct.icu_ftp) : STATE.settings.ftp;
   const decision = buildDecisionPacket('weekly', { snap });
   return {
     reviewMode: isHistorical ? 'historical_review' : (decision.dataQuality.isWeekComplete ? 'current_week_sunday_review' : 'midweek_preview'),
@@ -5969,7 +5997,9 @@ function buildWeeklyReviewContextPacket(weekStart) {
     decision,
     ...buildPlanAndPdcMeta(),
     athlete: {
-      ftp: STATE.settings.ftp, weight: STATE.settings.weight,
+      ftp: weekFtp,
+      ftpSource: histFtpAct ? 'intervals_historical' : 'current_setting',
+      weight: STATE.settings.weight,
       rhr: STATE.settings.rhr, lthr: STATE.settings.lthr, maxHr: STATE.settings.maxHr
     },
     weekEndState,
@@ -6337,6 +6367,10 @@ function switchLlmProvider(nextProv) {
     const prof = s.llmProfiles[nextProv] || { baseUrl: '', model: '' };
     s.llmBaseUrl = prof.baseUrl || '';
     s.llmModel = prof.model || '';
+    const stEl = document.getElementById('llm-test-status');
+    if (stEl && prevProv !== 'none' && prevProv !== nextProv && s.llmKey) {
+      stEl.textContent = `已切换至 ${nextProv}，请核对并更换对应平台的 API Key`;
+    }
   } else {
     s.llmBaseUrl = '';
     s.llmModel = '';
@@ -6386,6 +6420,9 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
     const q = String(qText || '').trim();
     if (!q) return;
     if (!isLlmEnabled()) { toast('请先在「系统设置」启用 LLM 引擎', 'warn'); return; }
+    if (!(STATE.wellness || []).length && !(STATE.activities || []).length && !STATE.plan) {
+      toast('提示：尚未同步 Intervals 数据或生成计划，AI 仅能基于通用知识回答', 'info');
+    }
     const nowT = new Date().toTimeString().slice(0, 5);
     STATE.coachChat = STATE.coachChat || [];
     STATE.coachChat.push({ role: 'user', content: q, at: nowT });
@@ -6428,11 +6465,13 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
       const box = document.getElementById('coach-health-result');
       if (!isLlmEnabled()) { toast('请先在「系统设置」启用 LLM 引擎', 'warn'); return; }
       if (!(STATE.wellness || []).length && !(STATE.activities || []).length) {
+        if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
         toast('暂无同步的健康或活动数据，请先同步 Intervals.icu 数据', 'warn'); return;
       }
       const pkt = buildCoachContextPacket();
       const dec = pkt.decision;
       const vBadgeCls = dec.verdict.code === 'RED' ? 'text-[#E74C3C]' : (dec.verdict.code === 'YELLOW' ? 'text-[#F39C12]' : 'text-[#2ECC71]');
+      btnHealthEval.disabled = true;
       if (box) { box.classList.remove('hidden'); box.innerHTML = '<span class="text-[#8B949E]">AI 教练正在基于引擎结论与 Intervals.icu 健康/恢复数据生成解读...</span>'; }
       try {
         const reply = await callLlmCoach(
@@ -6442,6 +6481,8 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
         if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="${vBadgeCls}">引擎结论：${esc(dec.verdict.label)}</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div class="text-[11px] font-mono text-[#8B949E]">依据：${esc(dec.verdict.reasons.join(' · '))}</div><div>${renderSafeMarkdown(reply)}</div><div class="text-[10px] text-[#8B949E] pt-1 border-t border-[#262E3A]">免责声明：以上仅为训练数据分析参考，非医疗诊断；如出现发烧、胸痛或关节红肿请停止训练并就医。</div>`;
       } catch (err) {
         if (box) box.innerHTML = `<span class="text-[#E74C3C]">评估失败：${esc(err.message)}</span>`;
+      } finally {
+        btnHealthEval.disabled = false;
       }
     });
   }
@@ -6456,10 +6497,12 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
       const snap = pkt.evaluatedWeekSnapshot;
       const dec = pkt.decision;
       if (snap.actCount === 0 && snap.planTss == null) {
+        if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
         toast('该周期既无同步活动也无计划课表，请先同步数据或切换其他周期', 'warn'); return;
       }
       const isHist = pkt.reviewMode === 'historical_review';
       const isMid = pkt.reviewMode === 'midweek_preview';
+      btnWeeklyEval.disabled = true;
       if (box) { box.classList.remove('hidden'); box.innerHTML = `<span class="text-[#8B949E]">AI 教练正在${isHist ? '按历史时间节点复盘' : (isMid ? '生成周中预复盘' : '评价')} ${snap.weekStart} ~ ${snap.weekEnd} ...</span>`; }
       try {
         const promptTxt = isHist
@@ -6471,9 +6514,11 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
         const titleLabel = isHist
           ? `AI 历史周回溯复盘（${esc(snap.weekStart.slice(5))}~${esc(snap.weekEnd.slice(5))}）`
           : (isMid ? `AI 周中预复盘（截至 ${esc(dec.asOf.slice(5))}）` : `AI 周日复盘评估（${esc(snap.weekStart.slice(5))}~${esc(snap.weekEnd.slice(5))}）`);
-        if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="text-[#F39C12]">${titleLabel} · 引擎：${esc(dec.verdict.label)}</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div>${renderSafeMarkdown(reply)}</div>`;
+        if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="text-[#F39C12]">${titleLabel} · 引擎：${esc(dec.verdict.label)}</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div>${renderSafeMarkdown(reply)}</div><div class="text-[10px] text-[#8B949E] pt-1 border-t border-[#262E3A]">免责声明：以上仅为训练复盘参考，非医疗诊断。</div>`;
       } catch (err) {
         if (box) box.innerHTML = `<span class="text-[#E74C3C]">周度评估失败：${esc(err.message)}</span>`;
+      } finally {
+        btnWeeklyEval.disabled = false;
       }
     });
   }
@@ -6486,21 +6531,27 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
       const sel = wk ? wk.days[STATE.selectedDayIdx] : null;
       const sw = sel && sel.workoutId ? CATALOG_BY_ID[sel.workoutId] : null;
       if (!sel || !sw) { toast('当前选中日为休息日，无需解读课表', 'info'); return; }
-      if (box) { box.classList.remove('hidden'); box.innerHTML = '<span class="text-[#8B949E]">AI 教练正在结合你的体能状态与本课分段结构生成执行建议...</span>'; }
+      btnAiDay.disabled = true;
+      if (box) { box.classList.remove('hidden'); box.innerHTML = '<span class="text-[#8B949E]">AI 教练正在结合本课分段结构生成执行建议...</span>'; }
       try {
+        const todayD = localDateStr(new Date());
+        const isPastDay = sel.date < todayD;
         const met = calcMetricsFromSegments(getEffectiveSegments(sw, STATE.planConfig.filters, sel.mod || {}));
         const segsSummary = summarizeWorkoutSegs(sw, STATE.planConfig.filters, sel.mod || {});
         const pkt = buildCoachContextPacket({
-          selectedDay: { date: sel.date, role: sel.role, workout: cleanUntrustedText(sw.n, 60), durationMin: met.durationMin, tss: met.tss, ifVal: met.ifVal, segsSummary }
+          selectedDay: { date: sel.date, isPastDay, role: sel.role, workout: cleanUntrustedText(sw.n, 60), durationMin: met.durationMin, tss: met.tss, ifVal: met.ifVal, segsSummary }
         });
         const dec = pkt.decision;
-        const reply = await callLlmCoach(
-          `确定性引擎当前状态结论为「${dec.verdict.label}」。请针对选中的课程「${sw.n}」（${met.durationMin}m / ${met.tss} TSS / IF ${met.ifVal}，日期 ${sel.date}，槽位 ${sel.role}，主项结构见 selectedDay.segsSummary）给出简洁执行要点：1) 遵循引擎状态定级说明按计划执行或降阶方式；2) 结合主项 %FTP 与踏频目标给出控瓦与踏频重点；3) 补给与课后恢复建议。`,
-          { contextPacket: pkt }
-        );
-        if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="text-[#00A8E8]">AI 教练单日解读 · 引擎：${esc(dec.verdict.label)}</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div>${renderSafeMarkdown(reply)}</div>`;
+        const dayPrompt = isPastDay
+          ? `选中的课程「${sw.n}」日期为过去日期 ${sel.date}（${met.durationMin}m / ${met.tss} TSS / IF ${met.ifVal}，主项结构见 selectedDay.segsSummary）。请按历史课表解析口径说明：1) 该课的设计训练目的与主项 %FTP/踏频重点；2) 常规补给与恢复要点（不要套用今天的实时状态去判断是否降阶）。`
+          : `确定性引擎当前状态结论为「${dec.verdict.label}」。请针对选中的课程「${sw.n}」（${met.durationMin}m / ${met.tss} TSS / IF ${met.ifVal}，日期 ${sel.date}，槽位 ${sel.role}，主项结构见 selectedDay.segsSummary）给出简洁执行要点：1) 遵循引擎状态定级说明按计划执行或降阶方式；2) 结合主项 %FTP 与踏频目标给出控瓦与踏频重点；3) 补给与课后恢复建议。`;
+        const reply = await callLlmCoach(dayPrompt, { contextPacket: pkt });
+        const dayHeader = isPastDay ? `AI 历史课表结构解析（${esc(sel.date)}）` : `AI 教练单日解读 · 引擎：${esc(dec.verdict.label)}`;
+        if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="text-[#00A8E8]">${dayHeader}</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div>${renderSafeMarkdown(reply)}</div><div class="text-[10px] text-[#8B949E] pt-1 border-t border-[#262E3A]">免责声明：以上仅为训练执行建议，非医疗诊断。</div>`;
       } catch (err) {
         if (box) box.innerHTML = `<span class="text-[#E74C3C]">AI 解读失败：${esc(err.message)}</span>`;
+      } finally {
+        btnAiDay.disabled = false;
       }
     });
   }
@@ -6511,6 +6562,7 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
       const box = document.getElementById('rev-ai-box');
       const a = (STATE.activities || []).find(x => x.id === STATE.selectedActivityId);
       if (!a) { toast('请先在左侧选择一条骑行活动记录', 'warn'); return; }
+      btnAiRev.disabled = true;
       if (box) { box.classList.remove('hidden'); box.innerHTML = '<span class="text-[#8B949E]">AI 教练正在按该场活动日期与下一堂课表生成深度复盘...</span>'; }
       try {
         const pkt = buildActivityReviewContextPacket(a);
@@ -6521,9 +6573,11 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
           `请深度复盘 ${sa.date} 的活动「${sa.name}」（时长 ${sa.min}m，NP ${sa.np}W，TSS ${sa.tss}，解耦 ${sa.decoupling != null ? sa.decoupling + '%' : '--'}，佳明 RPE ${sa.rpe ?? '--'}），仅点评单场执行质量与恢复负荷（不要仅凭单场夸大长期生理适应），并严格针对「${nextHint}」（见 nextScheduledWorkout）给出具体的下一堂课衔接建议。`,
           { contextPacket: pkt }
         );
-        if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="text-[#00A8E8]">AI 教练深度复盘（${esc(sa.date)}${nw ? ' → 衔接 ' + esc(nw.date.slice(5)) : ''}）</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div>${renderSafeMarkdown(reply)}</div>`;
+        if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="text-[#00A8E8]">AI 教练深度复盘（${esc(sa.date)}${nw ? ' → 衔接 ' + esc(nw.date.slice(5)) : ''}）</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div>${renderSafeMarkdown(reply)}</div><div class="text-[10px] text-[#8B949E] pt-1 border-t border-[#262E3A]">免责声明：以上仅为训练数据分析参考，非医疗诊断。</div>`;
       } catch (err) {
         if (box) box.innerHTML = `<span class="text-[#E74C3C]">AI 复盘失败：${esc(err.message)}</span>`;
+      } finally {
+        btnAiRev.disabled = false;
       }
     });
   }
