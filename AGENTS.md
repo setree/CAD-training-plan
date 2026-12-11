@@ -1,6 +1,6 @@
-# CAD Planning (v16.3) — Antigravity 架构交接书与开发规则
+# CAD Planning (v17.0) — Antigravity 架构交接书与开发规则
 
-本项目是 **CAD Planning（当前版本 v16.3）**：单文件、零后端、纯前端的骑行 + 射箭自适应训练规划系统，直连 Intervals.icu API，面向 Garmin Edge + Tacx NEO 2T 室内外骑行与反曲/复合弓射箭跨项负荷管理。
+本项目是 **CAD Planning（当前版本 v17.0）**：单文件、零后端、纯前端的骑行 + 射箭自适应训练规划系统，直连 Intervals.icu API，面向 Garmin Edge + Tacx NEO 2T 室内外骑行与反曲/复合弓射箭跨项负荷管理。
 
 ## 一、五条开发铁律（修改前必读）
 

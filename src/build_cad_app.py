@@ -273,7 +273,7 @@ tailwind.config = {
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <h1 class="text-base font-bold text-white truncate">CAD Planning</h1>
-          <span id="hdr-version-badge" class="pill bg-slate-800 text-slate-400 border border-garmin-border font-mono">v16.3</span>
+          <span id="hdr-version-badge" class="pill bg-slate-800 text-slate-400 border border-garmin-border font-mono">v17.0</span>
           <span id="hdr-status-badge" class="pill bg-slate-700/60 text-slate-300 border border-slate-600">—</span>
         </div>
         <div class="text-xs text-slate-400 truncate" id="hdr-subline">FTP — · 课程池加载中</div>
@@ -363,6 +363,19 @@ tailwind.config = {
           <div class="text-xs text-slate-400">硬约束校验状态</div>
           <div id="wk-stat-audit" class="text-sm font-semibold text-slate-400 mt-1.5">—</div>
         </div>
+      </div>
+
+      <!-- Body Red-Flag Quick Selector (v17.0) -->
+      <div class="flex flex-wrap items-center gap-1.5 mt-3 pt-3 border-t border-garmin-border/70 text-xs">
+        <span class="text-slate-400 mr-1">今日身体红旗：</span>
+        <div id="body-flag-group" class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-bflag="ok" class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition">状态正常</button>
+          <button type="button" data-bflag="doms" class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition">轻度酸痛</button>
+          <button type="button" data-bflag="joint" class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition">关节/肌腱痛</button>
+          <button type="button" data-bflag="neck_up" class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition">颈上轻症</button>
+          <button type="button" data-bflag="neck_down" class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition">颈下/发烧</button>
+        </div>
+        <span id="body-flag-hint" class="text-[11px] text-slate-400 ml-auto"></span>
       </div>
 
       <!-- Week Selector Strip -->
@@ -996,7 +1009,7 @@ const WORKOUT_CATALOG = __CATALOG_JSON__;
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v16.3';
+const APP_VERSION = 'v17.0';
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
 const DAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
@@ -1059,31 +1072,35 @@ function migrateArcheryItem(item) {
 }
 
 function applyArcheryNextDayProtection(wk, dayIdx) {
-  if (!wk || !wk.days || dayIdx >= 6) return { triggered: false, heavy: false, dayAtss: 0, thr: 50, mode: 'none', msg: '' };
+  if (!wk || !wk.days || dayIdx >= 6) return { triggered: false, heavy: false, dayAtss: 0, thr: 50, mode: 'none', msg: '', doms48h: false };
   const arr = (STATE.weeklyCrossByWeek[wk.weekNum] || []).map(migrateArcheryItem);
   const dayAtss = arr.filter(x => x.checked && x.dayIdx === dayIdx).reduce((s, x) => s + (x.atss || 0), 0);
   const wkTarget = wk.targetWkTss || 400;
   const thr = Math.max(50, Math.round(0.12 * wkTarget));
   const heavy = dayAtss >= Math.round(0.25 * wkTarget);
   const nextD = wk.days[dayIdx + 1];
+  const day2D = dayIdx + 2 <= 6 ? wk.days[dayIdx + 2] : null;
+  const doms48h = !!(heavy && day2D && day2D.role === 'HI' && day2D.workoutId && !day2D.skipped);
   let triggered = false, mode = 'none', msg = '';
   if (dayAtss >= thr && nextD && nextD.role === 'HI' && nextD.workoutId && !nextD.skipped) {
     const nextW = CATALOG_BY_ID[nextD.workoutId];
     if (!nextD._archProtPrev) nextD._archProtPrev = JSON.parse(JSON.stringify(nextD.mod || {}));
-    if (nextW && nextW.rs && nextW.rs.recSegs > 0) {
+    // v17.0: Prefer reducing reps first (lowers total load & duration), then stretchBand, then manual advice
+    if (nextW && Array.isArray(nextW.mut) && nextW.mut.includes('REDUCE_REPETITIONS')) {
+      nextD.mod.repDelta = Math.max(-2, (nextD._archProtPrev.repDelta || 0) - 1);
+      triggered = true; mode = 'rep'; msg = '次日高强度已自动减 1 组主项降载';
+    } else if (nextW && nextW.rs && nextW.rs.recSegs > 0) {
       nextD.mod.stretchBand = 2;
       triggered = true; mode = 'stretch'; msg = '次日高强度恢复段已切入 Band 2（拉长组间恢复）';
-    } else if (nextW && Array.isArray(nextW.mut) && nextW.mut.includes('REDUCE_REPETITIONS')) {
-      nextD.mod.repDelta = Math.max(-2, (nextD._archProtPrev.repDelta || 0) - 1);
-      triggered = true; mode = 'rep'; msg = '次日高强度不支持恢复拉伸，已自动减 1 组主项降载';
     } else {
-      triggered = true; mode = 'advice'; msg = '次日高强度无恢复拉伸/减组位，建议手动换为轻松有氧或休息';
+      triggered = true; mode = 'advice'; msg = '次日高强度无减组/恢复拉伸位，建议手动换为轻松有氧或休息';
     }
+    if (doms48h) msg += '（重箭量提示：后天亦为高强，注意 48h 延迟性酸痛）';
   } else if (dayAtss < thr && nextD && nextD._archProtPrev) {
     nextD.mod = JSON.parse(JSON.stringify(nextD._archProtPrev));
     delete nextD._archProtPrev;
   }
-  return { triggered, heavy, dayAtss, thr, mode, msg };
+  return { triggered, heavy, dayAtss, thr, mode, msg, doms48h };
 }
 
 function countWorkSets(w) {
@@ -1151,6 +1168,7 @@ function defaultState() {
     powerCurveIndoor90d: null,
     customWorkouts: [],
     remoteWorkoutStubs: {},
+    bodyStatus: { code: 'ok', date: '' },
     dismissedProposals: [],
     remotePlannedEvents: [],
     refFtpStats: null,
@@ -1424,16 +1442,44 @@ function getEffectiveSegments(w, filters, mod = {}) {
   return segs;
 }
 
+// v17.0: Standard 30-second rolling-average Normalized Power (NP) so short sprints/micro-intervals match Coggan/Intervals TSS
 function calcMetricsFromSegments(segs) {
-  let totalSec = 0, weightedSum4 = 0, workHiSec = 0;
+  let totalSec = 0, workHiSec = 0;
+  const win = new Float64Array(30);
+  let winIdx = 0, winSum = 0, rollSum4 = 0, rollCnt = 0;
+  const ftpRef = Math.max(100, (typeof STATE !== 'undefined' && STATE.settings && STATE.settings.ftp) ? STATE.settings.ftp : 180);
+
   for (const s of segs) {
-    const dur = s[1];
-    totalSec += dur;
-    const avgIf = s[4] === 'r' ? (s[2] + s[3]) / 2 : (s[4] === 'w' ? s[2] / Math.max(100, STATE.settings.ftp) : 0.65);
-    weightedSum4 += dur * Math.pow(avgIf, 4);
-    if (s[4] === 'r' && Math.max(s[2], s[3]) >= 0.85 && s[7] === 0) workHiSec += dur;
+    const dur = Math.max(0, Math.round(s[1] || 0));
+    if (dur === 0) continue;
+    const isRel = s[4] === 'r';
+    const pStart = isRel ? s[2] : (s[4] === 'w' ? s[2] / ftpRef : 0.65);
+    const pEnd = isRel ? s[3] : pStart;
+    if (isRel && Math.max(s[2], s[3]) >= 0.85 && s[7] === 0) workHiSec += dur;
+
+    const span = Math.max(1, dur - 1);
+    const isRamp = Math.abs(pEnd - pStart) > 1e-6;
+    for (let k = 0; k < dur; k++) {
+      const p = isRamp ? (pStart + (pEnd - pStart) * (k / span)) : pStart;
+      if (totalSec >= 30) winSum -= win[winIdx];
+      win[winIdx] = p;
+      winSum += p;
+      winIdx = (winIdx + 1) % 30;
+      totalSec++;
+      if (totalSec >= 30) {
+        const avg30 = winSum / 30;
+        const a2 = avg30 * avg30;
+        rollSum4 += a2 * a2;
+        rollCnt++;
+      }
+    }
   }
-  const npIf = totalSec > 0 ? Math.pow(weightedSum4 / totalSec, 0.25) : 0;
+  let npIf = 0;
+  if (rollCnt > 0) {
+    npIf = Math.pow(rollSum4 / rollCnt, 0.25);
+  } else if (totalSec > 0) {
+    npIf = winSum / totalSec;
+  }
   const tss = Math.round((totalSec / 3600) * npIf * npIf * 100);
   return { durationMin: Math.round(totalSec / 60), tss, ifVal: +npIf.toFixed(2), workHiMin: Math.round(workHiSec / 60) };
 }
@@ -1552,7 +1598,9 @@ function computeProductiveState() {
   const ctl = hasWellness ? +(Number(latestW.ctl) + archCtlBonus).toFixed(1) : null;
   const atl = hasWellness ? +(Number(latestW.atl || 0) + archAtlBonus).toFixed(1) : null;
   const tsb = hasWellness ? +(ctl - atl).toFixed(1) : null;
-  const acwr = hasWellness ? +(atl / Math.max(5, ctl)).toFixed(2) : null;
+  // v17.0: Symmetric archery weighting in ACWR prevents steady-state archery from inflating ATL/CTL by 2x
+  const acwrSymArch = (archCountCtl && archDelta7 > 0) ? (0.30 * archDelta7 / 7) : 0;
+  const acwr = hasWellness ? +((Number(latestW.atl || 0) + acwrSymArch) / Math.max(5, Number(latestW.ctl) + acwrSymArch)).toFixed(2) : null;
   const cycStats = computeCyclingOnlyCtl(STATE.activities);
   const cyclingCtl = cycStats.cyclingCtl;
   // Detect strong cross-sport aerobic base (e.g. long-term runner transitioning to cycling)
@@ -1898,7 +1946,8 @@ function allocateWeeklyRoles(trainDaysRaw, longDaysRaw, hiPref = 'auto') {
     roles[d] = prevIsLong ? 'LONG_Z2' : 'LONG';
   });
 
-  const desiredHi = hiPref === '1' ? 1 : (hiPref === '3' && trainDays.length >= 6 ? 3 : (hiPref === '2' ? 2 : (trainDays.length <= 2 ? 1 : 2)));
+  // v17.0: 2-3 day schedules default to 1 HI + easy/long (prevents 60+ TSS/h overload; users can still choose hiPref='2')
+  const desiredHi = hiPref === '1' ? 1 : (hiPref === '3' && trainDays.length >= 6 ? 3 : (hiPref === '2' ? 2 : (trainDays.length <= 3 ? 1 : 2)));
   const lockPreLong = trainDays.length >= 4 && !(desiredHi === 3 && trainDays.length === 6);
   if (lockPreLong) {
     for (const ld of longDays) {
@@ -2422,17 +2471,20 @@ function generateFullPlan(persist = true) {
   }
   enforceMonotonic31(weeks, prod);
 
-  // 0-3: Mid-week generation keeps Monday anchor, marks past days < todayStr as past/skipped, prorates W1 target
+  // v17.0 (P10): Mid-week generation prorates W1 target by REMAINING TRAINING DAYS (not calendar days / 7)
   const todayStr = localDateStr(new Date());
   const w1 = weeks[0];
   if (w1 && w1.startDate < todayStr && addDays(w1.startDate, 6) >= todayStr) {
-    let remain = 0;
+    const totalTrain = w1.days.filter(d => !!d.workoutId).length;
+    let remainTrain = 0;
     for (const d of w1.days) {
       if (d.date < todayStr) { d.skipped = true; d.past = true; }
-      else remain++;
+      else if (d.workoutId) remainTrain++;
     }
     w1.partial = true;
-    w1.targetWkTss = Math.max(50, Math.round((w1.targetWkTss || 200) * remain / 7));
+    w1.remainTrainDays = remainTrain;
+    w1.totalTrainDays = totalTrain;
+    w1.targetWkTss = totalTrain > 0 ? Math.round((w1.targetWkTss || 200) * (remainTrain / totalTrain)) : 0;
     w1.originalDays = JSON.parse(JSON.stringify(w1.days));
   }
 
@@ -2586,6 +2638,30 @@ function fuelNote(w, met, role = '') {
   return `本场约 ${min} 分钟：骑行中碳水 60–90 g/h（合计约 ${lo}–${hi} g${paceHint}），出发前 1–2 小时补充 1–1.5 g/kg 碳水。`;
 }
 
+function getRehabMicroPrescription(sel, wk) {
+  const crossArr = (wk && STATE.weeklyCrossByWeek && STATE.weeklyCrossByWeek[wk.weekNum]) ? STATE.weeklyCrossByWeek[wk.weekNum].filter(c => c.checked) : [];
+  const hasArcheryNear = crossArr.some(c => c.dayIdx === sel.dayIdx || c.dayIdx === sel.dayIdx - 1);
+  if (hasArcheryNear) {
+    return {
+      t: '🩺 射箭+骑行康复微处方（10分钟）',
+      b: '1) 弹力带肩袖外旋激活 2×15（稳定肩胛）；2) 胸小肌门框拉伸每侧 30s×2；3) 前臂屈肌离心松解 + 胸椎开合旋转 2×8（对冲拉弓不对称等长负荷）。'
+    };
+  }
+  if (!sel.workoutId || sel.skipped) {
+    return {
+      t: '🩺 休息日康复微处方（10分钟）',
+      b: '1) 90/90 髋关节流动性 2×60s；2) 髂腰肌弓步拉伸每侧 30s×2；3) 臀中肌蚌式开合 2×15；4) 胸椎泡沫轴伸展 2×10（缓解骑行长期屈髋与圆肩）。'
+    };
+  }
+  if (sel.role === 'LONG' || sel.role === 'HI') {
+    return {
+      t: '🩺 高强/长骑后恢复微处方（10分钟）',
+      b: '1) 股四头肌与髂胫束轻滚轴各 60s（避开膝盖骨）；2) 单腿臀桥激活 2×12；3) 小腿腓肠肌/比目鱼肌台阶拉伸 30s×2；4) 仰卧抱膝腰椎减压 60s。'
+    };
+  }
+  return null;
+}
+
 function getCoachNotes(w, metrics, ftp) {
   const goalMap = {
     SST: `在 85–95% FTP 甜区积累高性价比有氧与乳酸阈值耐力（主项有效做功 ${metrics.workHiMin} 分钟），在可控疲劳下推动 FTP 上升。`,
@@ -2736,6 +2812,23 @@ function renderWorkoutsTab() {
       openModal(`计划独立不变量审计（${invAudit.passed}/${invAudit.total} 通过）`, `<div class="space-y-1">${rows}</div>`, [{ label: '关闭' }]);
     };
   }
+  // Body Red-Flag selector sync (v17.0)
+  const todayBfStr = localDateStr(new Date());
+  const curBf = (STATE.bodyStatus && STATE.bodyStatus.date === todayBfStr) ? STATE.bodyStatus.code : 'ok';
+  const bfMeta = {
+    ok: { cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50', hint: '身体信号正常，按计划执行' },
+    doms: { cls: 'bg-sky-500/20 text-sky-300 border-sky-500/50', hint: '肌肉轻度酸痛：充分热身，关注后程体感' },
+    joint: { cls: 'bg-amber-500/25 text-amber-300 border-amber-500/50', hint: '康复红旗：已触发今日高强/长骑降级提案，避免带痛硬顶' },
+    neck_up: { cls: 'bg-amber-500/20 text-amber-200 border-amber-500/45', hint: '颈部以上轻症：建议今日降为轻松 Z1/Z2，禁高强' },
+    neck_down: { cls: 'bg-rose-500/25 text-rose-300 border-rose-500/55', hint: '医学红线（颈下/发烧）：严禁训练，已弹出今日休整提案' }
+  };
+  document.querySelectorAll('#body-flag-group button[data-bflag]').forEach(btn => {
+    const on = btn.dataset.bflag === curBf;
+    btn.className = `px-2.5 py-1 rounded-lg border text-[11px] font-medium transition ${on ? (bfMeta[curBf]?.cls || '') : 'bg-[#0d131d] text-slate-400 border-garmin-border hover:text-white'}`;
+  });
+  const bfHintEl = document.getElementById('body-flag-hint');
+  if (bfHintEl) bfHintEl.textContent = (bfMeta[curBf] || bfMeta.ok).hint;
+
   // M8: Non-silent adjustment proposals bar
   const propBar = document.getElementById('plan-proposals-bar');
   if (propBar) {
@@ -2882,17 +2975,18 @@ function renderWorkoutsTab() {
   document.getElementById('wk-stat-hours').textContent = `${(sumMin / 60).toFixed(1)}h`;
   document.getElementById('wk-stat-tss').textContent = crossTss > 0 ? `${sumTss} + ${crossTss}` : `${sumTss}`;
   const tDiffEl = document.getElementById('wk-stat-target-diff');
-  if (tDiffEl && wk.targetWkTss) {
-    const gapPct = Math.round(((sumTss - wk.targetWkTss) / wk.targetWkTss) * 100);
+  if (tDiffEl && (wk.targetWkTss != null)) {
     if (wk.partial) {
-      const remCnt = wk.days.filter(d => !d.past).length;
-      tDiffEl.textContent = `部分周（剩余 ${remCnt} 天，按 ${remCnt}/7 折算）`;
+      const remTrain = wk.remainTrainDays != null ? wk.remainTrainDays : wk.days.filter(d => !d.past && d.workoutId).length;
+      const totTrain = wk.totalTrainDays != null ? wk.totalTrainDays : Math.max(remTrain, (STATE.planConfig.trainDays || []).length || 5);
+      tDiffEl.textContent = remTrain > 0 ? `部分周（剩余 ${remTrain}/${totTrain} 个训练日，目标 ${wk.targetWkTss}）` : '部分周（本周已无剩余训练日）';
       tDiffEl.className = 'text-[11px] font-mono mt-0.5 text-slate-400';
-    } else {
+    } else if (wk.targetWkTss > 0) {
+      const gapPct = Math.round(((sumTss - wk.targetWkTss) / wk.targetWkTss) * 100);
       tDiffEl.textContent = `目标 ${wk.targetWkTss} · 偏差 ${gapPct >= 0 ? '+' : ''}${gapPct}%`;
       tDiffEl.className = `text-[11px] font-mono mt-0.5 ${Math.abs(gapPct) > 8 ? 'text-amber-300' : 'text-slate-400'}`;
+      if (Math.abs(gapPct) > 8 && !wk.isDeload && !wk.isTaper && !wk.partial) violations.push(`目标偏差${gapPct >= 0 ? '+' : ''}${gapPct}%`);
     }
-    if (Math.abs(gapPct) > 8 && !wk.isDeload && !wk.isTaper && !wk.partial) violations.push(`目标偏差${gapPct >= 0 ? '+' : ''}${gapPct}%`);
   }
   const wkEndD = addDays(wk.startDate, 6);
   const otherSportTss = Math.round(STATE.activities.filter(a => ['Run','Swim','Hike'].includes(a.type) && (a.start_date_local||'').slice(0,10) >= wk.startDate && (a.start_date_local||'').slice(0,10) <= wkEndD).reduce((acc, a) => acc + (a.icu_training_load || 0), 0));
@@ -2914,7 +3008,12 @@ function renderWorkoutsTab() {
     document.getElementById('det-meta').textContent = '今日无骑行课表，注意睡眠、补水与轻量拉伸恢复。';
     document.getElementById('det-cadence-note').textContent = '';
     document.getElementById('det-svg-container').innerHTML = '<div class="text-center text-xs text-slate-500 py-8">休息日无功率分段</div>';
-    document.getElementById('det-coach-grid').innerHTML = '';
+    const restRehab = getRehabMicroPrescription(sel, wk);
+    document.getElementById('det-coach-grid').innerHTML = restRehab ? `
+      <div class="bg-[#0d131d] border border-emerald-500/30 rounded-xl p-3 sm:col-span-2">
+        <div class="text-xs font-bold text-emerald-300 mb-1">${restRehab.t}</div>
+        <div class="text-xs text-slate-300 leading-relaxed">${restRehab.b}</div>
+      </div>` : '';
     const diffBannerR = document.getElementById('det-diff-banner');
     const origSelR = (wk.originalDays && wk.originalDays[sel.dayIdx]) ? wk.originalDays[sel.dayIdx] : null;
     if (origSelR && !sel.past && (sel.skipped !== origSelR.skipped || sel.workoutId !== origSelR.workoutId)) {
@@ -2988,6 +3087,8 @@ function renderWorkoutsTab() {
     notes = notes.filter(n => !String(n.t || '').includes('补给策略'));
     notes.push({ t: '碳水补给建议（≥90m）', b: fTxt });
   }
+  const rehabCard = getRehabMicroPrescription(sel, wk);
+  if (rehabCard) notes.push(rehabCard);
   const evList = evidenceCards(STATE.planConfig.goalMode || 'build', sel.role === 'LONG' || met.durationMin >= 90);
   const evHtml = evList.map(e => `<div class="text-[11px] text-slate-300"><span class="font-mono text-emerald-300 font-bold">[${e.grade}]</span> ${e.plain} <span class="text-slate-500">—— ${e.ref}</span></div>`).join('');
   notes.push({ t: '运动科学依据（离线）', b: `<div class="space-y-1">${evHtml}</div>` });
@@ -3654,13 +3755,16 @@ function continuePlanFromRemote({ anchorWeekNum = 1, totalWeeks = null, continue
         }
       }
       if (isFirstCont && startStr > contMon) {
-        let remCnt = 0;
+        const totTr = wk.days.filter(d => !!d.workoutId).length;
+        let remTr = 0;
         for (const d of wk.days) {
           if (d.date < startStr) { d.skipped = true; d.past = true; }
-          else remCnt++;
+          else if (d.workoutId) remTr++;
         }
         wk.partial = true;
-        wk.targetWkTss = Math.max(50, Math.round((wk.targetWkTss || 200) * remCnt / 7));
+        wk.remainTrainDays = remTr;
+        wk.totalTrainDays = totTr;
+        wk.targetWkTss = totTr > 0 ? Math.round((wk.targetWkTss || 200) * (remTr / totTr)) : 0;
       }
 
       wk.originalDays = JSON.parse(JSON.stringify(wk.days));
@@ -4026,6 +4130,23 @@ function buildPlanProposals() {
   const prod = computeProductiveState();
   const curWk = STATE.plan.weeks.find(w => todayStr >= w.startDate && todayStr <= addDays(w.startDate, 6)) || getActiveWeek();
 
+  // v17.0: Body Red-Flag Interceptor (joint pain / neck-down fever / neck-up mild symptoms)
+  const bf = STATE.bodyStatus && STATE.bodyStatus.date === todayStr ? STATE.bodyStatus.code : 'ok';
+  if (curWk && (bf === 'neck_down' || bf === 'joint' || bf === 'neck_up')) {
+    const todayDay = curWk.days.find(d => d.date === todayStr && d.workoutId && !d.skipped);
+    if (todayDay && (bf === 'neck_down' || (bf === 'joint' && (todayDay.role === 'HI' || todayDay.role === 'LONG')) || (bf === 'neck_up' && todayDay.role === 'HI'))) {
+      const pid = `body_redflag_${curWk.weekNum}_${todayDay.dayIdx}_${todayStr}_${bf}`;
+      if (!dismissed.has(pid)) {
+        const meta = bf === 'neck_down'
+          ? { title: '医学红线（颈下/发烧）· 今日强制休整', desc: '出现发烧、胸闷或颈部以下症状时严禁训练。点击采纳将跳过今日全部课表。', action: 'rest' }
+          : (bf === 'joint'
+            ? { title: '康复红旗（关节/肌腱痛）· 今日降级保护', desc: '检测到关节/肌腱痛，拦截今日高强/长骑，建议降级为轻量恢复骑行（或完全休息）。', action: 'easy' }
+            : { title: '颈上轻症 · 今日高强降阶建议', desc: '鼻塞/咽痛等颈部以上轻症建议避免高强度刺激，降阶为轻松恢复骑行。', action: 'easy' });
+        proposals.push({ id: pid, kind: 'body_redflag', weekNum: curWk.weekNum, dayIdx: todayDay.dayIdx, bfAction: meta.action, title: meta.title, desc: meta.desc });
+      }
+    }
+  }
+
   const createdDay = (STATE.plan.createdAt || '').slice(0, 10);
   if (curWk && STATE.activities.length) {
     const rideDates = new Set(STATE.activities.filter(a => (a.type === 'Ride' || a.type === 'VirtualRide') && (a.moving_time || 0) >= 1200).map(a => (a.start_date_local || '').slice(0, 10)));
@@ -4119,6 +4240,21 @@ function applyPlanProposal(prop) {
     dst.workoutId = src.workoutId; dst.role = 'HI'; dst.mod = { ...(src.mod || {}) }; dst.skipped = false;
     src.workoutId = oldDstWid || src.workoutId; src.role = oldDstWid ? oldDstRole : src.role; src.mod = oldDstWid ? oldDstMod : src.mod; src.skipped = true;
     toast(`已采纳：将核心课顺延至 ${DAY_NAMES[prop.toIdx]}`, 'ok');
+  } else if (prop.kind === 'body_redflag') {
+    const wk = getWeekByNum(prop.weekNum);
+    if (!wk) return;
+    pushUndoSnapshot(wk);
+    const d = wk.days[prop.dayIdx];
+    if (prop.bfAction === 'rest') {
+      d.skipped = true;
+      toast('已采纳红线保护：今日课表设为休息（跳过不补）', 'ok');
+    } else {
+      const rec = CATALOG_BY_ID['RECOVERY_45'] || getFilteredPool(STATE.planConfig.filters).find(w => w.int === 'LOW');
+      if (rec) {
+        d.workoutId = rec.id; d.role = 'REC'; d.mod = {}; d.skipped = false;
+        toast(`已采纳康复降级：今日课表改为「${rec.n}」`, 'ok');
+      }
+    }
   } else if (prop.kind === 'guardrail_downshift') {
     const wk = getWeekByNum(prop.weekNum);
     if (!wk) return;
@@ -4868,6 +5004,12 @@ function switchTab(tabName) {
 }
 
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+document.querySelectorAll('#body-flag-group button[data-bflag]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    STATE.bodyStatus = { code: btn.dataset.bflag, date: localDateStr(new Date()) };
+    saveState(); renderAll();
+  });
+});
 
 document.getElementById('subtab-long-btn').addEventListener('click', () => {
   document.getElementById('planner-long-panel').classList.remove('hidden');
