@@ -16,6 +16,7 @@ const scriptCode = html.slice(startIdx + '<script>'.length, endIdx);
 // Minimal DOM & Browser shim for headless Node VM execution
 const storage = new Map();
 function makeEl(id = '') {
+  const _cls = new Set();
   return {
     id,
     value: '',
@@ -24,7 +25,12 @@ function makeEl(id = '') {
     textContent: '',
     style: {},
     dataset: {},
-    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    classList: {
+      add(...xs) { xs.forEach(x => _cls.add(x)); },
+      remove(...xs) { xs.forEach(x => _cls.delete(x)); },
+      toggle(x, f) { if (f === undefined) { _cls.has(x) ? _cls.delete(x) : _cls.add(x); } else { f ? _cls.add(x) : _cls.delete(x); } },
+      contains(x) { return _cls.has(x); }
+    },
     addEventListener() {},
     removeEventListener() {},
     querySelector() { return makeEl(); },
@@ -81,6 +87,14 @@ const ctx = {
     setItem: (k, v) => storage.set(k, String(v)),
     removeItem: (k) => storage.delete(k),
   },
+  sessionStorage: (() => {
+    const sm = new Map();
+    return {
+      getItem: (k) => (sm.has(k) ? sm.get(k) : null),
+      setItem: (k, v) => sm.set(k, String(v)),
+      removeItem: (k) => sm.delete(k),
+    };
+  })(),
   navigator: { clipboard: { writeText: async () => {} } },
   fetch: async () => { throw new Error('Network disabled in regression tests'); },
   alert: () => {},
@@ -98,7 +112,7 @@ assert.equal(selfTest.pass, true, `runSelfTest failed: ${JSON.stringify(selfTest
 assert.equal(selfTest.catalogTotal, 136, 'Expected 136 catalog workouts');
 assert.equal(selfTest.dslErrors, 0, 'Expected 0 DSL errors');
 assert.equal(selfTest.hangulLeft, 0, 'Expected 0 Hangul characters left');
-console.log('✓ [1/13] window.runSelfTest passed (136 workouts, 0 DSL errors, 0 Hangul)');
+console.log('✓ [1/14] window.runSelfTest passed (136 workouts, 0 DSL errors, 0 Hangul)');
 
 // 2. Real 30-combo Scheduling Matrix (2-7 trainDays x 4/8/12/16/24 weeks) — fixes C0
 const matrixCheck = vm.runInContext(`(() => {
@@ -134,7 +148,7 @@ const matrixCheck = vm.runInContext(`(() => {
   return { total: daysList.length * weeksList.length, failures };
 })()`, ctx);
 assert.equal(matrixCheck.failures.length, 0, `Matrix failures: ${JSON.stringify(matrixCheck.failures)}`);
-console.log(`✓ [2/13] Real scheduling matrix passed (${matrixCheck.total}/${matrixCheck.total} combos, 12/12 invariants each)`);
+console.log(`✓ [2/14] Real scheduling matrix passed (${matrixCheck.total}/${matrixCheck.total} combos, 12/12 invariants each)`);
 
 // 3. Archery A-TSS Engine Sanity & Monotonicity Checks
 const archeryCheck = vm.runInContext(`(() => {
@@ -147,7 +161,7 @@ const archeryCheck = vm.runInContext(`(() => {
 assert.equal(archeryCheck.zero, 0, 'Zero archery session should yield 0 A-TSS');
 assert.ok(archeryCheck.rLight > 0 && archeryCheck.rHeavy > archeryCheck.rLight, `Unexpected archery A-TSS scaling: ${JSON.stringify(archeryCheck)}`);
 assert.ok(archeryCheck.cMid > 0, `Expected positive compound A-TSS, got ${archeryCheck.cMid}`);
-console.log(`✓ [3/13] Archery A-TSS engine passed (light=${archeryCheck.rLight}, compound=${archeryCheck.cMid}, heavy=${archeryCheck.rHeavy})`);
+console.log(`✓ [3/14] Archery A-TSS engine passed (light=${archeryCheck.rLight}, compound=${archeryCheck.cMid}, heavy=${archeryCheck.rHeavy})`);
 
 // 4. R1-R4 Remote Plan Continuation, Duplicate-W1 Regression & activeWeek Alignment
 const contCheck = vm.runInContext(`(() => {
@@ -157,8 +171,8 @@ const contCheck = vm.runInContext(`(() => {
     STATE = defaultState();
     STATE.remotePlannedEvents = [
       { id: 'old1', category: 'WORKOUT', start_date_local: '2026-12-02T00:00:00', name: '上周旧课', icu_training_load: 50, moving_time: 3600 },
-      { id: 'cur1', category: 'WORKOUT', start_date_local: '2026-12-08T00:00:00', name: '[CAD W1/13] Z2 基础有氧 60m', icu_training_load: 48, moving_time: 3600 },
-      { id: 'cur2', category: 'WORKOUT', start_date_local: '2026-12-10T00:00:00', name: '[CAD W1/13] 甜蜜点 2x15m', icu_training_load: 72, moving_time: 3600 },
+      { id: 'cur1', category: 'WORKOUT', start_date_local: '2026-12-08T00:00:00', name: '[CAD W1/14] Z2 基础有氧 60m', icu_training_load: 48, moving_time: 3600 },
+      { id: 'cur2', category: 'WORKOUT', start_date_local: '2026-12-10T00:00:00', name: '[CAD W1/14] 甜蜜点 2x15m', icu_training_load: 72, moving_time: 3600 },
     ];
     continuePlanFromRemote({ anchorWeekNum: 1, totalWeeks: 12, continueStartDate: '2026-12-14', persist: true });
     const wNumsA = STATE.plan.weeks.map(w => w.weekNum);
@@ -169,8 +183,8 @@ const contCheck = vm.runInContext(`(() => {
     // 4B: anchorWeekNum=2 (12/07 only) -> W2..W12, activeWeek=3 resolves to W3(12/14)
     STATE = defaultState();
     STATE.remotePlannedEvents = [
-      { id: 'e1', category: 'WORKOUT', start_date_local: '2026-12-07T00:00:00', name: '[CAD W2/13] Z2 基础有氧 60m', icu_training_load: 48, moving_time: 3600 },
-      { id: 'e2', category: 'WORKOUT', start_date_local: '2026-12-09T00:00:00', name: '[CAD W2/13] 甜蜜点 2x15m', icu_training_load: 72, moving_time: 3600 },
+      { id: 'e1', category: 'WORKOUT', start_date_local: '2026-12-07T00:00:00', name: '[CAD W2/14] Z2 基础有氧 60m', icu_training_load: 48, moving_time: 3600 },
+      { id: 'e2', category: 'WORKOUT', start_date_local: '2026-12-09T00:00:00', name: '[CAD W2/14] 甜蜜点 2x15m', icu_training_load: 72, moving_time: 3600 },
     ];
     const ok = continuePlanFromRemote({ anchorWeekNum: 2, totalWeeks: 12, continueStartDate: '2026-12-14', persist: false });
     const wLocked = STATE.plan && STATE.plan.weeks.filter(w => w.locked).length;
@@ -200,7 +214,7 @@ assert.equal(contCheck.firstWk, 2, `Expected first weekNum=2, got ${contCheck.fi
 assert.equal(contCheck.lastWk, 12, `Expected last weekNum=12, got ${contCheck.lastWk}`);
 assert.equal(contCheck.activeBNum, 3, `Expected activeWeek=3 on W2..W12 plan, got ${contCheck.activeBNum}`);
 assert.equal(contCheck.activeBStart, '2026-12-14', `Expected activeWeek=3 start=2026-12-14, got ${contCheck.activeBStart}`);
-console.log(`✓ [4/13] R1–R4 Continuation & W1/activeWeek alignment passed (no 11/30 dup W1, W${contCheck.firstWk}..W${contCheck.lastWk})`);
+console.log(`✓ [4/14] R1–R4 Continuation & W1/activeWeek alignment passed (no 11/30 dup W1, W${contCheck.firstWk}..W${contCheck.lastWk})`);
 
 // 5. R1 Reload Persistence (fresh VM) + R5 FTP Ramp DSL Check
 const reloadStorage = new Map([[ 'CAD_PLANNING_V21_STATE', contCheck.persistedRaw ]]);
@@ -239,7 +253,7 @@ assert.equal(r1r5Check.auditPassed, r1r5Check.auditTotal, `R1 reload audit faile
 assert.equal(r1r5Check.rampHasFreeride, false, 'R5 failed: FTP_RAMP_L2 must NOT compile ramp steps as freeride');
 assert.equal(r1r5Check.rampHas90Pct, true, 'R5 failed: FTP_RAMP_L2 should emit exact single-point 90% step');
 assert.equal(r1r5Check.test20Has20mFreeride, true, 'R5 failed: FTP_TEST_20 must keep 20m freeride block');
-console.log('✓ [5/13] R1 reload persistence (12/12 audit) & R5 FTP_RAMP / FTP_TEST_20 DSL passed');
+console.log('✓ [5/14] R1 reload persistence (12/12 audit) & R5 FTP_RAMP / FTP_TEST_20 DSL passed');
 
 // 6. Batch 2 Checks: C1/C2 Net CTL & C8/C9 Archery Protection Fallback + Revert
 const batch2Check = vm.runInContext(`(() => {
@@ -278,7 +292,7 @@ const batch2Check = vm.runInContext(`(() => {
     // Future gap continuation: locked 2026-12-07 + new start 2027-01-04 -> no 12/14..12/28 weeks, activeWeek opens on 2027-01-04
     STATE = defaultState();
     STATE.remotePlannedEvents = [
-      { id: 'c1', category: 'WORKOUT', start_date_local: '2026-12-08T00:00:00', name: '[CAD W1/13] Z2 60m', icu_training_load: 48, moving_time: 3600 },
+      { id: 'c1', category: 'WORKOUT', start_date_local: '2026-12-08T00:00:00', name: '[CAD W1/14] Z2 60m', icu_training_load: 48, moving_time: 3600 },
     ];
     continuePlanFromRemote({ anchorWeekNum: 1, totalWeeks: 12, continueStartDate: '2026-12-14', persist: false });
     const lkWks = STATE.plan.weeks.filter(w => w.locked);
@@ -303,7 +317,7 @@ assert.equal(batch2Check.gapStarts.includes('2026-12-14'), false, `Gap weeks sho
 assert.equal(batch2Check.gapStarts.includes('2026-12-21'), false, `Gap weeks should stay empty: ${JSON.stringify(batch2Check.gapStarts)}`);
 assert.equal(batch2Check.gapActiveStart, '2027-01-04', `Expected activeWeek to open on 2027-01-04, got ${batch2Check.gapActiveStart}`);
 assert.equal(batch2Check.gapInvOk, true, 'Future-gap continuation plan should pass 12/12 audit');
-console.log(`✓ [6/13] Batch 2 & future-gap passed (archery mode=${batch2Check.p1Mode} & revert ok; Net CTL maintain=${batch2Check.mRes.net}, build=${batch2Check.bRes.net}; 2027-01 gap ok)`);
+console.log(`✓ [6/14] Batch 2 & future-gap passed (archery mode=${batch2Check.p1Mode} & revert ok; Net CTL maintain=${batch2Check.mRes.net}, build=${batch2Check.bRes.net}; 2027-01 gap ok)`);
 
 // 7. v16.2 Edge-Case Guards (A1/A2/B1/B2/B3/B4/B5)
 const v162Check = vm.runInContext(`(() => {
@@ -320,8 +334,8 @@ const v162Check = vm.runInContext(`(() => {
     STATE.undoByWeek = { 3: ['stale_undo'] };
     STATE.weeklyCrossByWeek = { 3: [{ id: 'old_arch', dayIdx: 0, date: '2026-10-01', atss: 60, checked: true }] };
     STATE.remotePlannedEvents = [
-      { id: 'r1', category: 'WORKOUT', start_date_local: '2026-12-01T00:00:00', name: '[CAD W1/13] Z2 60m', icu_training_load: 48, moving_time: 3600 },
-      { id: 'r2', category: 'WORKOUT', start_date_local: '2026-12-08T00:00:00', name: '[CAD W2/13] SST', icu_training_load: 72, moving_time: 3600 },
+      { id: 'r1', category: 'WORKOUT', start_date_local: '2026-12-01T00:00:00', name: '[CAD W1/14] Z2 60m', icu_training_load: 48, moving_time: 3600 },
+      { id: 'r2', category: 'WORKOUT', start_date_local: '2026-12-08T00:00:00', name: '[CAD W2/14] SST', icu_training_load: 72, moving_time: 3600 },
     ];
     continuePlanFromRemote({ anchorWeekNum: 2, totalWeeks: 12, continueStartDate: '2026-12-21', persist: false });
     const b2Locked = STATE.plan.weeks.filter(w => w.locked).map(w => ({ w: w.weekNum, s: w.startDate }));
@@ -332,8 +346,8 @@ const v162Check = vm.runInContext(`(() => {
     continuePlanFromRemote({ anchorWeekNum: 2, totalWeeks: 12, continueStartDate: '2027-01-04', persist: false });
     const b1Locked = STATE.plan.weeks.filter(w => w.locked).map(w => ({ w: w.weekNum, s: w.startDate }));
 
-    // B4: Conflict between external_id (w1) and title ([CAD W2/13]) prefers title & flags conflict
-    const b4Tag = parseRemoteCycleTag({ external_id: 'cad_plan_abc_w1of12_2026-12-08', name: '[CAD W2/13] SST' });
+    // B4: Conflict between external_id (w1) and title ([CAD W2/14]) prefers title & flags conflict
+    const b4Tag = parseRemoteCycleTag({ external_id: 'cad_plan_abc_w1of12_2026-12-08', name: '[CAD W2/14] SST' });
 
     // v16.3: Legacy pre-v16.2 archery item (no date field, only weekNum+dayIdx) must survive generateFullPlan via backfill
     STATE = defaultState();
@@ -359,7 +373,7 @@ assert.equal(v162Check.b3CrossEmpty, true, 'B3 failed: stale out-of-range archer
 assert.equal(v162Check.b4Tag.weekNum, 2, `B4 failed: expected title weekNum=2, got ${v162Check.b4Tag.weekNum}`);
 assert.equal(v162Check.b4Tag.tagConflict, true, 'B4 failed: expected tagConflict=true');
 assert.equal(v162Check.legacyDate, '2026-12-09', `v16.3 failed: legacy archery item lost or wrong date (${v162Check.legacyDate})`);
-console.log('✓ [7/13] v16.2/v16.3 edge-case guards passed (B1/B2 anchor preserve, B3 cleanup + legacy archery backfill, B4 conflict, B5 Monday norm)');
+console.log('✓ [7/14] v16.2/v16.3 edge-case guards passed (B1/B2 anchor preserve, B3 cleanup + legacy archery backfill, B4 conflict, B5 Monday norm)');
 
 // 8. v17.0 Coach Upgrades (30s rolling NP, symmetric archery ACWR, 3-day safe density, body red-flag & rehab)
 const v17Check = vm.runInContext(`(() => {
@@ -412,7 +426,7 @@ assert.ok(v17Check.d3TssH <= 58, `3-day TSS/h too high: ${v17Check.d3TssH}`);
 assert.equal(v17Check.hasRfProp, true, 'Body red-flag proposal did not trigger for neck_down');
 assert.equal(v17Check.skippedAfterRf, true, 'Applying neck_down red-flag proposal did not skip today');
 assert.equal(v17Check.hasRehab, true, 'Rehab micro-prescription missing on rest day');
-console.log(`✓ [8/13] v17.0 coach upgrades passed (30s NP AW2_SPRINT_T3=${v17Check.sprintTss}, symACWR=${v17Check.symAcwr}, 3d=${v17Check.d3HiCnt}HI/${v17Check.d3TssH}TSS/h, red-flag+rehab ok)`);
+console.log(`✓ [8/14] v17.0 coach upgrades passed (30s NP AW2_SPRINT_T3=${v17Check.sprintTss}, symACWR=${v17Check.symAcwr}, 3d=${v17Check.d3HiCnt}HI/${v17Check.d3TssH}TSS/h, red-flag+rehab ok)`);
 
 // 9. v17.1 Quality Feedback, Explicit raceDate T-2 Opener, Gentle Deload & 2-Day Low-Recovery Proposal
 const v171Check = vm.runInContext(`(() => {
@@ -481,7 +495,7 @@ assert.equal(v171Check.raceClear, true, 'v17.1: race day should be cleared of tr
 assert.ok(v171Check.w4GentleHi <= 1, `v17.1: gentleDeload W4 should have <=1 HI, got ${v171Check.w4GentleHi}`);
 assert.equal(v171Check.hasLrProp, true, 'v17.1: 2d <6h sleep should trigger low_recovery_streak proposal');
 assert.equal(v171Check.lrRoleAfter, 'REC', `v17.1: applying low_recovery_streak should set role=REC, got ${v171Check.lrRoleAfter}`);
-console.log('✓ [9/13] v17.1 upgrades passed (quality loop + T-2 raceDate + gentleDeload + 2d low-recovery proposal)');
+console.log('✓ [9/14] v17.1 upgrades passed (quality loop + T-2 raceDate + gentleDeload + 2d low-recovery proposal)');
 
 // 10. v17.2 PDC Phenotype Linkage, PDC Comparison & 24-Week Anti-Plateau Variety
 const v172Check = vm.runInContext(`(() => {
@@ -524,7 +538,7 @@ assert.ok(v172Check.uniqueCnt >= 26, `v17.2: expected >=26 unique workouts over 
 assert.ok(v172Check.maxHiRepeat <= 8, `v17.2: single HI repeated too often (${v172Check.maxHiRepeat})`);
 assert.equal(v172Check.hasPhenotypeNote, true, 'v17.2: PDC phenotype note missing in build mode');
 assert.equal(v172Check.hasPdcCmp, true, 'v17.2: PDC comparison missing in det-meta');
-console.log(`✓ [10/13] v17.2 upgrades passed (24w unique=${v172Check.uniqueCnt} workouts, maxHI=${v172Check.maxHiRepeat}, phenotype + PDC compare ok)`);
+console.log(`✓ [10/14] v17.2 upgrades passed (24w unique=${v172Check.uniqueCnt} workouts, maxHI=${v172Check.maxHiRepeat}, phenotype + PDC compare ok)`);
 
 // 11. v17.3 Cross-week Race Taper, Post-Calibration Monotonicity, 7d Archery Window & Safety Guards
 const v173Check = vm.runInContext(`(() => {
@@ -605,7 +619,7 @@ const v173Check = vm.runInContext(`(() => {
 
     // 11.7 S6: applyPlanProposal never mutates a locked week
     STATE = defaultState();
-    STATE.remotePlannedEvents = [{ id: 'e1', category: 'WORKOUT', start_date_local: today + 'T00:00:00', name: '[CAD W1/13] SST', icu_training_load: 70, moving_time: 3600 }];
+    STATE.remotePlannedEvents = [{ id: 'e1', category: 'WORKOUT', start_date_local: today + 'T00:00:00', name: '[CAD W1/14] SST', icu_training_load: 70, moving_time: 3600 }];
     continuePlanFromRemote({ anchorWeekNum: 1, totalWeeks: 12, continueStartDate: addDays(thisMon, 7), persist: false });
     STATE.bodyStatus = { code: 'neck_down', date: today };
     const lkProp = buildPlanProposals().find(p => p.kind === 'body_redflag');
@@ -641,7 +655,7 @@ assert.equal(v173Check.s3Ok, true, 'v17.3: S3 red-flag rest on 2-day week must p
 assert.equal(v173Check.s5Stale, false, 'v17.3: S5 5-day-old wellness must not trigger low_recovery_streak');
 assert.equal(v173Check.s6Mutated, false, 'v17.3: S6 applyPlanProposal must not mutate locked week');
 assert.equal(v173Check.real24Ok, true, 'v17.3: 24w real-data CTL=55 plan must pass 12/12 audit');
-console.log(`✓ [11/13] v17.3 upgrades passed (4x cross-week raceDate 12/12, 2d max=${v173Check.max2dTssH} TSS/h, S1-S6 guards & 24w real-data ok)`);
+console.log(`✓ [11/14] v17.3 upgrades passed (4x cross-week raceDate 12/12, 2d max=${v173Check.max2dTssH} TSS/h, S1-S6 guards & 24w real-data ok)`);
 
 // 12. v17.4 Logic Fixes (N1/N3/N8/R6) & Garmin Connect UI / Independent Settings Card
 const v174Check = vm.runInContext(`(() => {
@@ -700,7 +714,7 @@ assert.equal(v174Check.rdMin, '2026-12-07', `v17.4 R6: raceDate min mismatch (${
 assert.equal(v174Check.rdMax, '2027-01-31', `v17.4 R6: raceDate max mismatch (${v174Check.rdMax})`);
 assert.ok(html.includes('id="pc-sidebar"') && html.includes('id="btn-sync-mobile"') && html.includes('课表输出与设备偏好（Garmin / NEO 2T）'), 'v17.4 UI: Garmin Connect sidebar, mobile bar & independent DSL/push card must exist');
 assert.ok(html.includes('--gc-bg: #0B0E11') && html.includes('tabular-nums') && html.includes('svg-crosshair'), 'v17.4 UI: Garmin Connect tokens, tabular-nums & SVG crosshair must exist');
-console.log(`✓ [12/13] v17.4 upgrades passed (N1 W1 ratio=${v174Check.w1Ratio}, N3 cons=${v174Check.consCap}/${v174Check.normCap}, N8/R6 & Garmin Connect UI ok)`);
+console.log(`✓ [12/14] v17.4 upgrades passed (N1 W1 ratio=${v174Check.w1Ratio}, N3 cons=${v174Check.consCap}/${v174Check.normCap}, N8/R6 & Garmin Connect UI ok)`);
 
 // 13. v17.5 History Report Fallback, Tooltip Clamp, Offline CSS & O3-O7 Fixes
 const v175Check = vm.runInContext(`(() => {
@@ -751,6 +765,61 @@ assert.equal(v175Check.o3Ok, true, 'v17.5 O3: completed past ride must show 已�
 assert.ok(html.includes('id="det-svg-container" class="w-full bg-[#0B0E11] border border-[#262E3A] rounded p-3 overflow-visible"'), 'v17.5: SVG container must use overflow-visible');
 assert.ok(html.includes('const host = tipEl.parentElement') && html.includes('tipEl.offsetWidth') && html.includes('tipEl.offsetHeight'), 'v17.5: tooltip must measure inner host and actual dimensions');
 assert.ok(html.includes('id="rev-mmp-placeholder"') && html.includes('.relative { position: relative; }') && html.includes('.absolute { position: absolute; }'), 'v17.5: MMP placeholder & offline fallback CSS must exist');
-console.log('✓ [13/13] v17.5 UI & history fixes passed (no-plan/future-plan report, GravelRide, tooltip clamp, offline CSS, O3/O5 ok)');
+console.log('✓ [13/14] v17.5 UI & history fixes passed (no-plan/future-plan report, GravelRide, tooltip clamp, offline CSS, O3/O5 ok)');
+
+// 14. v17.6 SVG Crosshair CTM Fix & LLM Coach Module + Conditional Tab Visibility
+const v176Check = vm.runInContext(`(() => {
+  const backup = JSON.parse(JSON.stringify(STATE));
+  try {
+    STATE = defaultState();
+    syncLlmUiVisibility();
+    const hiddenWhenOff = [
+      document.getElementById('nav-tab-coach').classList.contains('hidden'),
+      document.getElementById('btn-coach-mobile').classList.contains('hidden'),
+      document.getElementById('btn-ai-day-brief').classList.contains('hidden'),
+      document.getElementById('btn-ai-rev-brief').classList.contains('hidden')
+    ].every(Boolean);
+
+    STATE.settings.llmProvider = 'deepseek';
+    STATE.settings.llmKey = 'sk-test-secret';
+    STATE.settings.icuKeySessionOnly = true;
+    saveState();
+    syncLlmUiVisibility();
+    const visibleWhenOn = [
+      !document.getElementById('nav-tab-coach').classList.contains('hidden'),
+      !document.getElementById('btn-coach-mobile').classList.contains('hidden'),
+      !document.getElementById('btn-ai-day-brief').classList.contains('hidden'),
+      !document.getElementById('btn-ai-rev-brief').classList.contains('hidden')
+    ].every(Boolean);
+
+    const storedLs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const storedSs = JSON.parse(sessionStorage.getItem(SESSION_SECRET_KEY) || '{}');
+    const sessionSecretOk = (storedLs.settings && storedLs.settings.llmKey === '') && (storedSs.llmKey === 'sk-test-secret');
+
+    STATE.trainingDiary = [{ id: 'd1', date: localDateStr(new Date()), rpe: 7, feel: '正常', note: '甜区稳健' }];
+    const pkt = buildCoachContextPacket();
+    const mdHtml = renderSafeMarkdown('<img src=x onerror=alert(1)> **稳健推进**');
+
+    STATE.settings.llmProvider = 'none';
+    syncLlmUiVisibility();
+    const hiddenAgain = document.getElementById('nav-tab-coach').classList.contains('hidden');
+
+    return {
+      hiddenWhenOff, visibleWhenOn, hiddenAgain, sessionSecretOk,
+      hasDiaryInCtx: Array.isArray(pkt.recentDiary) && pkt.recentDiary.length === 1,
+      xssEscaped: mdHtml.includes('&lt;img') && !mdHtml.includes('<img') && mdHtml.includes('<strong') && mdHtml.includes('稳健推进</strong>')
+    };
+  } finally {
+    STATE = backup;
+  }
+})()`, ctx);
+assert.equal(v176Check.hiddenWhenOff, true, 'v17.6: AI Coach tab & buttons must be hidden when llmProvider=none');
+assert.equal(v176Check.visibleWhenOn, true, 'v17.6: AI Coach tab & buttons must show when llmProvider=deepseek');
+assert.equal(v176Check.hiddenAgain, true, 'v17.6: AI Coach tab must hide again when switching back to none');
+assert.equal(v176Check.sessionSecretOk, true, 'v17.6: icuKeySessionOnly must keep llmKey in sessionStorage only');
+assert.equal(v176Check.hasDiaryInCtx, true, 'v17.6: buildCoachContextPacket must include recentDiary');
+assert.equal(v176Check.xssEscaped, true, 'v17.6: renderSafeMarkdown must escape HTML/XSS while keeping bold');
+assert.ok(html.includes('svgEl.getScreenCTM()') && html.includes('createSVGPoint()') && html.includes('Math.min(710, Math.max(36, vx))'), 'v17.6: SVG crosshair must use getScreenCTM().inverse() clamped to [36,710]');
+console.log('✓ [14/14] v17.6 SVG CTM crosshair & LLM Coach module passed (conditional tab hide/show, session key, diary ctx, XSS safe)');
 
 console.log('\nALL REGRESSION CHECKS PASSED.');

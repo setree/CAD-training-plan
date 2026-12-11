@@ -447,7 +447,7 @@ tailwind.config = {
     <div class="min-w-0">
       <div class="flex items-center gap-1.5">
         <span class="text-sm font-bold text-[#F3F4F6] tracking-tight truncate">CAD Planning</span>
-        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v17.5</span>
+        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v17.6</span>
       </div>
       <div class="text-[11px] text-[#8B949E] font-mono truncate mt-0.5" id="hdr-subline">FTP — · 课程池加载中</div>
     </div>
@@ -474,6 +474,10 @@ tailwind.config = {
       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>系统设置</span>
     </button>
+    <button id="nav-tab-coach" data-tab="coach" class="tab-btn hidden w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>AI 教练</span>
+    </button>
   </nav>
 
   <div class="p-3 border-t border-[#262E3A] space-y-2.5">
@@ -493,12 +497,15 @@ tailwind.config = {
   <div class="flex items-center gap-2 min-w-0">
     <div class="w-7 h-7 rounded bg-[#007CC3] flex items-center justify-center text-white font-bold text-[11px] shrink-0">CAD</div>
     <span class="text-sm font-bold text-[#F3F4F6] truncate">CAD Planning</span>
-    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v17.5</span>
+    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v17.6</span>
   </div>
-  <button type="button" id="btn-sync-mobile" class="min-h-[36px] px-2.5 py-1 rounded bg-[#007CC3] hover:bg-[#0095E8] text-white text-xs font-semibold shrink-0 flex items-center gap-1">
-    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-    <span>同步</span>
-  </button>
+  <div class="flex items-center gap-1.5 shrink-0">
+    <button type="button" id="btn-coach-mobile" data-tab="coach" class="hidden min-h-[36px] px-2.5 py-1 rounded bg-[#151A21] border border-[#007CC3] text-[#00A8E8] text-xs font-semibold shrink-0">AI教练</button>
+    <button type="button" id="btn-sync-mobile" class="min-h-[36px] px-2.5 py-1 rounded bg-[#007CC3] hover:bg-[#0095E8] text-white text-xs font-semibold shrink-0 flex items-center gap-1">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      <span>同步</span>
+    </button>
+  </div>
 </header>
 
 <!-- Main Content Shell -->
@@ -615,11 +622,13 @@ tailwind.config = {
           <div id="det-diff-banner" class="hidden mt-2 text-xs bg-amber-500/10 border border-amber-500/30 text-amber-200 rounded-lg px-2.5 py-1.5"><div id="det-diff-inner" class="flex flex-wrap items-center gap-2"></div></div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-ai-day-brief" class="hidden px-3 py-1.5 rounded bg-[#1E252F] hover:bg-[#262E3A] border border-[#007CC3] text-xs font-semibold text-[#00A8E8] transition">AI 教练解读</button>
           <button id="btn-swap-day-open" class="px-3 py-1.5 rounded-lg bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-medium text-slate-200 transition">从合规课池换课</button>
           <button id="btn-copy-dsl" class="px-3 py-1.5 rounded-lg bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-medium text-sky-300 transition">复制 Intervals DSL</button>
           <button id="btn-push-day" class="px-3 py-1.5 rounded-lg bg-garmin-blue hover:bg-sky-600 text-xs font-semibold text-white transition">推送单日课表</button>
         </div>
       </div>
+      <div id="det-ai-brief-box" class="hidden bg-[#0B0E11] border border-[#007CC3] rounded p-3 text-xs text-[#F3F4F6] leading-relaxed space-y-1.5"></div>
 
       <!-- Visual Power Profile SVG -->
       <div>
@@ -953,8 +962,12 @@ tailwind.config = {
             <h3 id="rev-title" class="text-base font-bold text-white">点击左侧任意骑行记录进行秒级流复盘</h3>
             <p id="rev-sub" class="text-xs text-slate-400 mt-0.5">同步 Intervals.icu 后，按需拉取秒级功率/心率/踏频流计算 8 维高阶指标</p>
           </div>
-          <button id="btn-fetch-streams" class="hidden px-3 py-1.5 rounded-lg bg-garmin-blue hover:bg-sky-600 text-xs font-semibold text-white transition">拉取秒级流高阶复盘</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-ai-rev-brief" class="hidden px-3 py-1.5 rounded bg-[#1E252F] hover:bg-[#262E3A] border border-[#007CC3] text-xs font-semibold text-[#00A8E8] transition">AI 深度复盘</button>
+            <button id="btn-fetch-streams" class="hidden px-3 py-1.5 rounded-lg bg-garmin-blue hover:bg-sky-600 text-xs font-semibold text-white transition">拉取秒级流高阶复盘</button>
+          </div>
         </div>
+        <div id="rev-ai-box" class="hidden bg-[#0B0E11] border border-[#007CC3] rounded p-3 text-xs text-[#F3F4F6] leading-relaxed space-y-1.5"></div>
         <div id="rev-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
         <div id="rev-charts-area" class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-[#0b1018] border border-garmin-border rounded-xl p-3">
@@ -1185,35 +1198,119 @@ tailwind.config = {
         </div>
       </div>
 
-      <!-- Card 3: Optional LLM & Garmin CN Gateway -->
+      <!-- Card 3: LLM AI Coach Engine & Garmin CN Gateway -->
       <div class="lg:col-span-12 card card-top-purple p-3 lg:p-4 space-y-3 min-w-0">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-[#F3F4F6]">接口预留：LLM 文案润色与佳明代理</h3>
-          <span class="gc-label">RESERVED</span>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-[#F3F4F6]">AI 教练引擎（LLM BYOK）与佳明代理</h3>
+          <span class="gc-label">LLM COACH &amp; GATEWAY</span>
         </div>
-        <p class="text-[11px] text-[#F39C12]">以下为后续版本预留配置槽位（当前纯本地确定性引擎独立运行，暂未发起外部 LLM / 佳明请求）。</p>
+        <p class="text-[11px] text-[#8B949E]">默认关闭（纯本地确定性引擎独立运行，并自动隐藏「AI 教练」导航与入口）。启用后支持直连 DeepSeek / Gemini / 自定义 OpenAI 兼容网关，仅按需手动触发分析，绝不静默改写课表；API Key 同样受上方「仅本次会话保存密钥」保护。</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div>
-            <label class="block text-[11px] text-[#8B949E] mb-1">LLM 润色引擎（默认关闭）</label>
+            <label class="block text-[11px] text-[#8B949E] mb-1">LLM 引擎（默认关闭）</label>
             <select id="set-llm-provider" class="w-full px-2.5 py-1.5 text-sm">
               <option value="none">关闭（纯本地确定性引擎）</option>
               <option value="deepseek">DeepSeek (OpenAI 兼容)</option>
               <option value="gemini">Google Gemini API</option>
+              <option value="openai_compat">自定义 OpenAI 兼容 / Ollama</option>
             </select>
           </div>
           <div>
-            <label class="block text-[11px] text-[#8B949E] mb-1">LLM API Key（可选）</label>
+            <label class="block text-[11px] text-[#8B949E] mb-1">LLM API Key</label>
             <input type="password" id="set-llm-key" placeholder="sk-... 或 AIza..." class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
           <div>
-            <label class="block text-[11px] text-[#8B949E] mb-1">中国区佳明代理网关（Cloudflare Worker）</label>
+            <label class="block text-[11px] text-[#8B949E] mb-1">自定义 Base URL（可选，留空走官方）</label>
+            <input type="text" id="set-llm-baseurl" placeholder="如 https://api.deepseek.com/v1" class="w-full px-2.5 py-1.5 text-sm font-mono">
+          </div>
+          <div>
+            <label class="block text-[11px] text-[#8B949E] mb-1">模型名称（可选，留空走默认）</label>
+            <input type="text" id="set-llm-model" placeholder="deepseek-chat / gemini-2.5-flash" class="w-full px-2.5 py-1.5 text-sm font-mono">
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-test-llm" type="button" class="gc-tap px-3 py-1.5 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white transition">测试 LLM 连接</button>
+          <span id="llm-test-status" class="text-[11px] font-mono text-[#8B949E]"></span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-[#262E3A]">
+          <div>
+            <label class="block text-[11px] text-[#8B949E] mb-1">中国区佳明代理网关（预留 · Cloudflare Worker）</label>
             <input type="text" id="set-garmin-proxy" placeholder="https://your-worker.workers.dev" class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
           <div>
-            <label class="block text-[11px] text-[#8B949E] mb-1">Garmin CN Personal API Key (GCDC_...)</label>
+            <label class="block text-[11px] text-[#8B949E] mb-1">Garmin CN Personal API Key (预留 · GCDC_...)</label>
             <input type="password" id="set-garmin-key" placeholder="GCDC_..." class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: AI COACH & TRAINING DIARY (hidden when llmProvider === 'none') -->
+  <section id="tab-coach" class="hidden space-y-3">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Left: AI Coach Conversation -->
+      <div class="lg:col-span-8 card card-top-blue p-3 lg:p-4 flex flex-col gap-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#262E3A] pb-2.5">
+          <div>
+            <h2 class="text-sm font-bold text-[#F3F4F6]">AI 骑行与康复教练</h2>
+            <p id="coach-ctx-summary" class="text-[11px] font-mono text-[#8B949E] mt-0.5">上下文加载中...</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="coach-provider-pill" class="pill bg-[#0B0E11] text-[#00A8E8] border border-[#262E3A] font-mono">--</span>
+            <button id="btn-coach-clear" type="button" class="px-2.5 py-1 rounded bg-[#1E252F] hover:bg-[#262E3A] border border-[#262E3A] text-xs text-[#8B949E] hover:text-[#F3F4F6]">清空对话</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5" id="coach-quick-prompts">
+          <button type="button" data-q="结合我今天的恢复状态、HRV/睡眠、身体红旗和当前周课表，今天适合顶高强还是应该降阶？" class="px-2.5 py-1.5 rounded bg-[#0B0E11] hover:bg-[#1E252F] border border-[#262E3A] text-xs text-[#F3F4F6] transition">今天适合顶高强吗？</button>
+          <button type="button" data-q="分析我近两周的骑行负荷、射箭叠加 A-TSS 与 ACWR 疲劳趋势，指出潜在过载风险。" class="px-2.5 py-1.5 rounded bg-[#0B0E11] hover:bg-[#1E252F] border border-[#262E3A] text-xs text-[#F3F4F6] transition">近两周疲劳与射箭叠加</button>
+          <button type="button" data-q="结合本周执行情况和当前 CTL/TSB，下周负荷应该按期推进还是原地巩固？" class="px-2.5 py-1.5 rounded bg-[#0B0E11] hover:bg-[#1E252F] border border-[#262E3A] text-xs text-[#F3F4F6] transition">下周该推还是该稳？</button>
+          <button type="button" data-q="结合我最近的训练日记主观体感与已完成骑行数据，给出下周实操建议和康复注意事项。" class="px-2.5 py-1.5 rounded bg-[#0B0E11] hover:bg-[#1E252F] border border-[#262E3A] text-xs text-[#F3F4F6] transition">结合日记复盘执行质量</button>
+        </div>
+
+        <div id="coach-chat-log" class="flex-1 min-h-[280px] max-h-[480px] overflow-y-auto scrollbar-thin space-y-2.5 bg-[#0B0E11] border border-[#262E3A] rounded p-3"></div>
+
+        <div class="flex items-end gap-2">
+          <textarea id="coach-chat-input" rows="2" placeholder="向 AI 教练提问（自动附带你的 FTP、CTL/ATL/TSB、HRV、当前周课表与训练日记）..." class="flex-1 px-2.5 py-2 text-xs resize-none"></textarea>
+          <button id="btn-coach-send" type="button" class="gc-tap px-4 py-2 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white shrink-0">发送</button>
+        </div>
+      </div>
+
+      <!-- Right: Training Diary (dsh-garmin-coach inspired) -->
+      <div class="lg:col-span-4 card card-top-green p-3 lg:p-4 space-y-3 min-w-0">
+        <div class="flex items-center justify-between gap-2 border-b border-[#262E3A] pb-2.5">
+          <h3 class="text-sm font-bold text-[#F3F4F6]">训练日记（Training Diary）</h3>
+          <span class="gc-label">SUBJECTIVE LOG</span>
+        </div>
+        <p class="text-[11px] text-[#8B949E]">记录主观体感 RPE、睡眠与关节/肩背状态，自动持久化并作为 AI 教练上下文（保留最近 60 条）。</p>
+        <div class="space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-[#8B949E] mb-1">日期</label>
+              <input type="date" id="diary-date" class="w-full px-2 py-1.5 text-xs font-mono">
+            </div>
+            <div>
+              <label class="block text-[11px] text-[#8B949E] mb-1">主观 RPE (1–10)</label>
+              <input type="number" id="diary-rpe" value="6" min="1" max="10" step="0.5" class="w-full px-2 py-1.5 text-xs font-mono">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-[#8B949E] mb-1">体感标签</label>
+            <select id="diary-feel" class="w-full px-2 py-1.5 text-xs">
+              <option value="状态饱满">状态饱满 · 双腿轻快</option>
+              <option value="正常">正常 · 按计划完成</option>
+              <option value="轻度疲惫">轻度疲惫 · 睡眠/工作压力偏大</option>
+              <option value="膝/肩不适">膝/肩不适 · 需关注康复</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-[#8B949E] mb-1">训练与身体备注</label>
+            <textarea id="diary-note" rows="2" placeholder="例如：甜区第3组心率略漂移；昨天射箭后右肩轻微发紧..." class="w-full px-2.5 py-1.5 text-xs resize-none"></textarea>
+          </div>
+          <button id="btn-diary-save" type="button" class="gc-tap w-full py-2 rounded bg-[#2ECC71]/20 hover:bg-[#2ECC71]/30 border border-[#2ECC71]/50 text-xs font-semibold text-[#2ECC71] transition">+ 保存今日训练日记</button>
+        </div>
+        <div id="diary-list" class="space-y-2 max-h-[300px] overflow-y-auto scrollbar-thin pt-2 border-t border-[#262E3A]"></div>
       </div>
     </div>
   </section>
@@ -1267,7 +1364,7 @@ const WORKOUT_CATALOG = __CATALOG_JSON__;
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v17.5';
+const APP_VERSION = 'v17.6';
 const isRideType = t => /Ride$/i.test(String(t || ''));
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
@@ -1401,7 +1498,7 @@ function defaultState() {
       ftp: 180, prevFtp: 180, weight: 68,
       ftpBasis: { value: 180, source: 'manual', cert: 'self_reported', appliedAt: '', alternatives: {} },
       ftpShockWeeksLeft: 0, ftpShockStartWeek: 0, ftpShockEndWeek: 0, maxHr: 190, rhr: 54, lthr: 172,
-      icuId: '', icuKey: '', icuProxy: '', icuKeySessionOnly: false, holidayNotePlaceholder: false, singlePointPower: false, archeryCountCtl: true, autoFillCadence: false, llmProvider: 'none', llmKey: '', garminProxy: '', garminKey: ''
+      icuId: '', icuKey: '', icuProxy: '', icuKeySessionOnly: false, holidayNotePlaceholder: false, singlePointPower: false, archeryCountCtl: true, autoFillCadence: false, llmProvider: 'none', llmKey: '', llmBaseUrl: '', llmModel: '', garminProxy: '', garminKey: ''
     },
     planConfig: {
       startDate, weeks: 12, goalMode: 'build', specialtyType: 'climb', _savedCadFilter: null, altSat: true, deloadLock: true, gentleDeload: false, raceTaper: false, raceDate: '',
@@ -1431,7 +1528,9 @@ function defaultState() {
     dismissedProposals: [],
     remotePlannedEvents: [],
     refFtpStats: null,
-    selectedActivityId: null
+    selectedActivityId: null,
+    trainingDiary: [],
+    coachChat: []
   };
 }
 
@@ -3557,7 +3656,16 @@ function renderWorkoutsTab() {
       tipEl.style.left = left + 'px';
       tipEl.style.top = top + 'px';
       if (crossEl && rect.width > 0) {
-        const vx = ((clientX - rect.left) / rect.width) * 720;
+        let vx = ((clientX - rect.left) / rect.width) * 720;
+        if (typeof svgEl.createSVGPoint === 'function' && typeof svgEl.getScreenCTM === 'function') {
+          const ctm = svgEl.getScreenCTM();
+          if (ctm) {
+            const pt = svgEl.createSVGPoint();
+            pt.x = clientX; pt.y = clientY;
+            vx = pt.matrixTransform(ctm.inverse()).x;
+          }
+        }
+        vx = Math.min(710, Math.max(36, vx));
         crossEl.setAttribute('x1', vx.toFixed(1));
         crossEl.setAttribute('x2', vx.toFixed(1));
         crossEl.setAttribute('opacity', '0.65');
@@ -5625,15 +5733,241 @@ async function fetchSelectedStreams() {
   }
 }
 
+// ==================== 10.5 LLM AI COACH & TRAINING DIARY (dsh-garmin-coach inspired, BYOK opt-in) ====================
+function isLlmEnabled() {
+  return !!(STATE.settings && STATE.settings.llmProvider && STATE.settings.llmProvider !== 'none');
+}
+
+function renderSafeMarkdown(text) {
+  const safe = esc(text || '');
+  return safe
+    .replace(/^###\s+(.+)$/gm, '<div class="font-bold text-[#00A8E8] mt-1.5">$1</div>')
+    .replace(/^##\s+(.+)$/gm, '<div class="font-bold text-[#F3F4F6] text-xs mt-2">$1</div>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="text-[#F3F4F6]">$1</strong>')
+    .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[#151A21] border border-[#262E3A] font-mono text-[#00A8E8]">$1</code>')
+    .replace(/^[-*]\s+(.+)$/gm, '<div class="pl-2 border-l-2 border-[#262E3A] my-0.5">$1</div>')
+    .replace(/\n/g, '<br>');
+}
+
+function buildCoachContextPacket(extra = {}) {
+  const todayStr = localDateStr(new Date());
+  const prod = computeProductiveState();
+  const wk = getActiveWeek();
+  const flt = STATE.planConfig.filters;
+  const recentActs = (STATE.activities || [])
+    .filter(a => (a.start_date_local || '').slice(0, 10) >= addDays(todayStr, -13))
+    .slice(0, 14)
+    .map(a => ({
+      date: (a.start_date_local || '').slice(0, 10),
+      type: a.type,
+      name: String(a.name || '').slice(0, 40),
+      min: Math.round((a.moving_time || 0) / 60),
+      tss: Math.round(a.icu_training_load || 0),
+      np: Math.round(a.icu_weighted_avg_watts || 0),
+      decoupling: typeof a.decoupling === 'number' && Math.abs(a.decoupling) < 40 ? +a.decoupling.toFixed(1) : null
+    }));
+  const weekPlan = wk ? {
+    weekNum: wk.weekNum,
+    startDate: wk.startDate,
+    phase: wk.phase,
+    isDeload: !!wk.isDeload,
+    isTaper: !!wk.isTaper,
+    targetWkTss: wk.targetWkTss,
+    days: wk.days.map(d => {
+      const w = d.workoutId && !d.skipped ? CATALOG_BY_ID[d.workoutId] : null;
+      const m = w ? calcMetricsFromSegments(getEffectiveSegments(w, flt, d.mod || {})) : null;
+      return { date: d.date, role: d.role, skipped: !!d.skipped, workout: w ? `${w.n}(${m.durationMin}m/${m.tss}TSS)` : 'REST' };
+    })
+  } : null;
+  const diary = (STATE.trainingDiary || []).slice(0, 5);
+  return {
+    today: todayStr,
+    athlete: {
+      ftp: STATE.settings.ftp,
+      weight: STATE.settings.weight,
+      rhr: STATE.settings.rhr,
+      lthr: STATE.settings.lthr,
+      maxHr: STATE.settings.maxHr
+    },
+    readinessState: {
+      status: prod.status,
+      ctl: prod.ctl,
+      atl: prod.atl,
+      tsb: prod.tsb,
+      acwr: prod.acwr,
+      readiness: prod.readiness,
+      archery7dAtss: prod.archDelta7 || 0,
+      wellnessSummary: prod.wellnessSummary,
+      guardrails: (prod.guardrails || []).map(g => `${g.code}:${g.label}`),
+      bodyRedFlag: (STATE.bodyStatus && STATE.bodyStatus.date === todayStr) ? STATE.bodyStatus.code : 'ok'
+    },
+    activeWeek: weekPlan,
+    recent14dActivities: recentActs,
+    recentDiary: diary,
+    ...extra
+  };
+}
+
+async function callLlmCoach(userPrompt, { contextPacket = null, history = [], timeoutMs = 25000 } = {}) {
+  const s = STATE.settings || {};
+  const provider = s.llmProvider || 'none';
+  if (provider === 'none') throw new Error('LLM 引擎未开启，请先在「系统设置」启用');
+  const apiKey = (s.llmKey || '').trim();
+  const baseUrl = (s.llmBaseUrl || '').trim().replace(/\/+$/, '');
+  if (!apiKey && provider !== 'openai_compat') throw new Error('请先在「系统设置」填入 LLM API Key');
+
+  const sysPrompt = [
+    '你是专业自行车耐力与运动康复 AI 教练（熟悉功率训练、Polarized/SweetSpot 周期、Garmin/Tacx ERG 以及反曲/复合弓射箭跨项负荷对冲）。',
+    '规则：1) 严格基于下方 JSON 真实数据作答，绝不编造未提供的数字；2) 尊重 G1-G4 安全护栏与医学红旗（发烧/颈下症状严禁训练，关节痛降级）；3) 输出简洁中文要点（含具体功率/时长/补给/康复建议）；4) 你只提供教练建议，不静默改写用户课表。',
+    contextPacket ? `\n【实时训练与生理上下文 JSON】\n${JSON.stringify(contextPacket)}` : ''
+  ].join('\n');
+
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), timeoutMs);
+  try {
+    if (provider === 'gemini') {
+      const model = (s.llmModel || '').trim() || 'gemini-2.5-flash';
+      const root = baseUrl || 'https://generativelanguage.googleapis.com/v1beta';
+      const url = `${root}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const contents = [
+        ...history.slice(-6).map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+        { role: 'user', parts: [{ text: userPrompt }] }
+      ];
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sysPrompt }] },
+          contents,
+          generationConfig: { temperature: 0.4, maxOutputTokens: 1024 }
+        }),
+        signal: ac.signal
+      });
+      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+      const data = await res.json();
+      const text = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
+        ? data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim()
+        : '';
+      if (!text) throw new Error('Gemini 返回空内容');
+      return text;
+    } else {
+      const isDeepSeek = provider === 'deepseek';
+      const defaultBase = isDeepSeek ? 'https://api.deepseek.com/v1' : 'http://localhost:11434/v1';
+      const endpointBase = baseUrl || defaultBase;
+      const url = /\/chat\/completions$/i.test(endpointBase) ? endpointBase : `${endpointBase}/chat/completions`;
+      const model = (s.llmModel || '').trim() || (isDeepSeek ? 'deepseek-chat' : 'gpt-4o-mini');
+      const headers = { 'Content-Type': 'application/json' };
+      if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+      const messages = [
+        { role: 'system', content: sysPrompt },
+        ...history.slice(-6).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content })),
+        { role: 'user', content: userPrompt }
+      ];
+      const res = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ model, messages, temperature: 0.4, max_tokens: 1024 }),
+        signal: ac.signal
+      });
+      if (!res.ok) throw new Error(`LLM HTTP ${res.status}`);
+      const data = await res.json();
+      const text = data.choices && data.choices[0] && data.choices[0].message ? String(data.choices[0].message.content || '').trim() : '';
+      if (!text) throw new Error('LLM 返回空内容');
+      return text;
+    }
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error(`LLM 请求超时 (${timeoutMs / 1000}s)`);
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function syncLlmUiVisibility() {
+  const on = isLlmEnabled();
+  ['nav-tab-coach', 'btn-coach-mobile', 'btn-ai-day-brief', 'btn-ai-rev-brief'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('hidden', !on);
+  });
+  const coachSec = document.getElementById('tab-coach');
+  if (!on && coachSec && !coachSec.classList.contains('hidden')) {
+    switchTab('workouts');
+  }
+}
+
+function renderCoachTab() {
+  syncLlmUiVisibility();
+  const prod = computeProductiveState();
+  const s = STATE.settings || {};
+  const ctxEl = document.getElementById('coach-ctx-summary');
+  if (ctxEl) {
+    ctxEl.textContent = `FTP ${s.ftp}W · CTL ${prod.ctl ?? '--'} / ATL ${prod.atl ?? '--'} / ACWR ${prod.acwr ?? '--'} · 准备度 ${prod.readiness ?? '--'} · 日记 ${(STATE.trainingDiary || []).length} 条`;
+  }
+  const provEl = document.getElementById('coach-provider-pill');
+  if (provEl) {
+    const pMap = { deepseek: 'DeepSeek', gemini: 'Gemini', openai_compat: 'OpenAI兼容', none: '已关闭' };
+    provEl.textContent = `${pMap[s.llmProvider] || s.llmProvider}${s.llmModel ? ' · ' + s.llmModel : ''}`;
+  }
+  const dDate = document.getElementById('diary-date');
+  if (dDate && !dDate.value) dDate.value = localDateStr(new Date());
+
+  const logEl = document.getElementById('coach-chat-log');
+  if (logEl) {
+    const msgs = STATE.coachChat || [];
+    if (!msgs.length) {
+      logEl.innerHTML = '<div class="text-xs text-[#8B949E] py-6 text-center">点击上方快捷问题或直接输入提问；AI 教练将基于你的实时体能、课表与训练日记给出针对性建议。</div>';
+    } else {
+      logEl.innerHTML = msgs.map(m => `
+        <div class="p-2.5 rounded border ${m.role === 'user' ? 'bg-[#151A21] border-[#262E3A] ml-6' : 'bg-[#0B0E11] border-[#007CC3]/60 mr-4'}">
+          <div class="flex items-center justify-between text-[10px] font-mono text-[#8B949E] mb-1">
+            <span>${m.role === 'user' ? '你' : 'AI 教练'}</span>
+            <span>${esc(m.at || '')}</span>
+          </div>
+          <div class="text-xs text-[#F3F4F6] leading-relaxed">${m.role === 'user' ? esc(m.content) : renderSafeMarkdown(m.content)}</div>
+        </div>`).join('');
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+  }
+
+  const dList = document.getElementById('diary-list');
+  if (dList) {
+    const items = STATE.trainingDiary || [];
+    if (!items.length) {
+      dList.innerHTML = '<div class="text-xs text-[#8B949E] text-center py-3">暂无训练日记，记录今日主观体感与身体反馈后将自动喂给 AI 教练。</div>';
+    } else {
+      dList.innerHTML = items.map(it => `
+        <div class="p-2.5 rounded bg-[#0B0E11] border border-[#262E3A] space-y-1">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+            <span class="text-[#F3F4F6] font-bold">${esc(it.date)} · RPE ${it.rpe}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="pill bg-[#151A21] text-[#2ECC71] border border-[#262E3A]">${esc(it.feel)}</span>
+              <button type="button" data-del-diary="${esc(it.id)}" class="text-[#8B949E] hover:text-[#E74C3C] text-xs px-1">&times;</button>
+            </div>
+          </div>
+          ${it.note ? `<div class="text-xs text-[#8B949E] leading-snug">${esc(it.note)}</div>` : ''}
+        </div>`).join('');
+      dList.querySelectorAll('[data-del-diary]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          STATE.trainingDiary = (STATE.trainingDiary || []).filter(x => x.id !== btn.dataset.delDiary);
+          saveState(); renderCoachTab();
+        });
+      });
+    }
+  }
+}
+
 // ==================== 11. NAVIGATION & EVENT BINDINGS ====================
 function switchTab(tabName) {
-  ['workouts','planner','history','analytics','settings'].forEach(t => {
-    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+  if (tabName === 'coach' && !isLlmEnabled()) tabName = 'workouts';
+  ['workouts','planner','history','analytics','settings','coach'].forEach(t => {
+    const sec = document.getElementById(`tab-${t}`);
+    if (sec) sec.classList.toggle('hidden', t !== tabName);
   });
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
   if (tabName === 'analytics') renderAnalyticsTab();
   if (tabName === 'history') renderHistoryTab();
   if (tabName === 'planner') renderPlannerTab();
+  if (tabName === 'coach') renderCoachTab();
 }
 
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -5750,10 +6084,123 @@ bindAutoSave('set-session-only', v => STATE.settings.icuKeySessionOnly = v);
 bindAutoSave('set-holiday-note', v => STATE.settings.holidayNotePlaceholder = v);
 bindAutoSave('set-single-point-pwr', v => STATE.settings.singlePointPower = v, true);
 bindAutoSave('set-auto-cadence', v => STATE.settings.autoFillCadence = v, true);
-bindAutoSave('set-llm-provider', v => STATE.settings.llmProvider = v);
+bindAutoSave('set-llm-provider', v => { STATE.settings.llmProvider = v; syncLlmUiVisibility(); }, true);
 bindAutoSave('set-llm-key', v => STATE.settings.llmKey = v);
+bindAutoSave('set-llm-baseurl', v => STATE.settings.llmBaseUrl = v);
+bindAutoSave('set-llm-model', v => STATE.settings.llmModel = v, true);
 bindAutoSave('set-garmin-proxy', v => STATE.settings.garminProxy = v);
 bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
+
+{
+  const btnTestLlm = document.getElementById('btn-test-llm');
+  if (btnTestLlm) {
+    btnTestLlm.addEventListener('click', async () => {
+      const stEl = document.getElementById('llm-test-status');
+      if (!isLlmEnabled()) { toast('请先选择 DeepSeek / Gemini / 自定义 OpenAI 兼容引擎', 'warn'); return; }
+      if (stEl) stEl.textContent = '连接测试中...';
+      try {
+        const reply = await callLlmCoach('请用一句话确认你已就绪，并复述我当前的 FTP 数值。', { contextPacket: { ftp: STATE.settings.ftp } });
+        if (stEl) stEl.textContent = `连接成功：${reply.slice(0, 60)}`;
+        toast('LLM 引擎连接成功！', 'ok');
+      } catch (err) {
+        if (stEl) stEl.textContent = `失败：${err.message}`;
+        toast(`LLM 测试失败：${err.message}`, 'err');
+      }
+    });
+  }
+
+  const sendCoachMsg = async qText => {
+    const q = String(qText || '').trim();
+    if (!q) return;
+    if (!isLlmEnabled()) { toast('请先在「系统设置」启用 LLM 引擎', 'warn'); return; }
+    const nowT = new Date().toTimeString().slice(0, 5);
+    STATE.coachChat = STATE.coachChat || [];
+    STATE.coachChat.push({ role: 'user', content: q, at: nowT });
+    if (STATE.coachChat.length > 24) STATE.coachChat = STATE.coachChat.slice(-24);
+    const inp = document.getElementById('coach-chat-input');
+    if (inp) inp.value = '';
+    renderCoachTab();
+    const btnS = document.getElementById('btn-coach-send');
+    if (btnS) { btnS.disabled = true; btnS.textContent = '思考中...'; }
+    try {
+      const reply = await callLlmCoach(q, { contextPacket: buildCoachContextPacket(), history: STATE.coachChat.slice(0, -1) });
+      STATE.coachChat.push({ role: 'assistant', content: reply, at: new Date().toTimeString().slice(0, 5) });
+      saveState(); renderCoachTab();
+    } catch (err) {
+      STATE.coachChat.push({ role: 'assistant', content: `请求失败：${err.message}`, at: new Date().toTimeString().slice(0, 5) });
+      renderCoachTab();
+      toast(`AI 教练响应失败：${err.message}`, 'err');
+    } finally {
+      if (btnS) { btnS.disabled = false; btnS.textContent = '发送'; }
+    }
+  };
+
+  const btnCoachSend = document.getElementById('btn-coach-send');
+  if (btnCoachSend) btnCoachSend.addEventListener('click', () => sendCoachMsg(document.getElementById('coach-chat-input')?.value));
+  const inpCoach = document.getElementById('coach-chat-input');
+  if (inpCoach) inpCoach.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendCoachMsg(inpCoach.value); } });
+  const btnCoachClr = document.getElementById('btn-coach-clear');
+  if (btnCoachClr) btnCoachClr.addEventListener('click', () => { STATE.coachChat = []; saveState(); renderCoachTab(); toast('已清空 AI 教练对话', 'info'); });
+  document.querySelectorAll('#coach-quick-prompts button[data-q]').forEach(b => b.addEventListener('click', () => sendCoachMsg(b.dataset.q)));
+
+  const btnDiarySave = document.getElementById('btn-diary-save');
+  if (btnDiarySave) {
+    btnDiarySave.addEventListener('click', () => {
+      const dt = (document.getElementById('diary-date')?.value || localDateStr(new Date())).slice(0, 10);
+      const rpe = Math.max(1, Math.min(10, Number(document.getElementById('diary-rpe')?.value) || 6));
+      const feel = document.getElementById('diary-feel')?.value || '正常';
+      const note = String(document.getElementById('diary-note')?.value || '').trim().slice(0, 300);
+      STATE.trainingDiary = STATE.trainingDiary || [];
+      STATE.trainingDiary.unshift({ id: 'd_' + Date.now().toString(36), date: dt, rpe, feel, note });
+      if (STATE.trainingDiary.length > 60) STATE.trainingDiary = STATE.trainingDiary.slice(0, 60);
+      const nEl = document.getElementById('diary-note'); if (nEl) nEl.value = '';
+      saveState(); renderCoachTab();
+      toast('已保存训练日记（AI 教练将自动读取）', 'ok');
+    });
+  }
+
+  const btnAiDay = document.getElementById('btn-ai-day-brief');
+  if (btnAiDay) {
+    btnAiDay.addEventListener('click', async () => {
+      const box = document.getElementById('det-ai-brief-box');
+      const wk = getActiveWeek();
+      const sel = wk ? wk.days[STATE.selectedDayIdx] : null;
+      const sw = sel && sel.workoutId ? CATALOG_BY_ID[sel.workoutId] : null;
+      if (!sel || !sw) { toast('当前选中日为休息日，无需解读课表', 'info'); return; }
+      if (box) { box.classList.remove('hidden'); box.innerHTML = '<span class="text-[#8B949E]">AI 教练正在结合你的体能状态与今日课表生成执行建议...</span>'; }
+      try {
+        const met = calcMetricsFromSegments(getEffectiveSegments(sw, STATE.planConfig.filters, sel.mod || {}));
+        const reply = await callLlmCoach(
+          `请针对我选中的这堂课「${sw.n}」（${met.durationMin}分钟 / ${met.tss} TSS / IF ${met.ifVal}，日期 ${sel.date}，槽位 ${sel.role}）给出简洁的教练执行要点：1) 结合我当前的 HRV/恢复/射箭负荷/身体红旗是否建议按原计划执行或降阶；2) 配速/控瓦与踏频执行重点；3) 补给与课后恢复建议。`,
+          { contextPacket: buildCoachContextPacket({ selectedDay: { date: sel.date, role: sel.role, workout: sw.n, durationMin: met.durationMin, tss: met.tss, ifVal: met.ifVal } }) }
+        );
+        if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="text-[#00A8E8]">AI 教练单日解读</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div>${renderSafeMarkdown(reply)}</div>`;
+      } catch (err) {
+        if (box) box.innerHTML = `<span class="text-[#E74C3C]">AI 解读失败：${esc(err.message)}</span>`;
+      }
+    });
+  }
+
+  const btnAiRev = document.getElementById('btn-ai-rev-brief');
+  if (btnAiRev) {
+    btnAiRev.addEventListener('click', async () => {
+      const box = document.getElementById('rev-ai-box');
+      const a = (STATE.activities || []).find(x => x.id === STATE.selectedActivityId);
+      if (!a) { toast('请先在左侧选择一条骑行活动记录', 'warn'); return; }
+      if (box) { box.classList.remove('hidden'); box.innerHTML = '<span class="text-[#8B949E]">AI 教练正在深度复盘该场训练数据...</span>'; }
+      try {
+        const execSc = computeExecutionScore(a, STATE.plan, STATE.remotePlannedEvents);
+        const reply = await callLlmCoach(
+          `请深度复盘这场活动「${a.name || a.type}」（${(a.start_date_local || '').slice(0, 10)}，时长 ${Math.round((a.moving_time || 0) / 60)}m，NP ${Math.round(a.icu_weighted_avg_watts || 0)}W，TSS ${Math.round(a.icu_training_load || 0)}，解耦 ${a.decoupling != null ? a.decoupling.toFixed(1) + '%' : '--'}），给出执行质量点评、生理适应判断与下一堂课衔接建议。`,
+          { contextPacket: buildCoachContextPacket({ selectedActivity: { date: (a.start_date_local || '').slice(0, 10), name: a.name, type: a.type, min: Math.round((a.moving_time || 0) / 60), np: Math.round(a.icu_weighted_avg_watts || 0), tss: Math.round(a.icu_training_load || 0), decoupling: a.decoupling, execScore: execSc ? execSc.score : null } }) }
+        );
+        if (box) box.innerHTML = `<div class="flex items-center justify-between"><strong class="text-[#00A8E8]">AI 教练深度复盘</strong><button type="button" onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-[#8B949E] hover:text-white">&times;</button></div><div>${renderSafeMarkdown(reply)}</div>`;
+      } catch (err) {
+        if (box) box.innerHTML = `<span class="text-[#E74C3C]">AI 复盘失败：${esc(err.message)}</span>`;
+      }
+    });
+  }
+}
 
 bindAutoSave('cfg-start-date', v => {
   if (!v) return;
@@ -6333,17 +6780,21 @@ function populateSettingsInputs() {
   const acEl = document.getElementById('set-auto-cadence'); if (acEl) acEl.checked = !!s.autoFillCadence;
   setValSafe('set-llm-provider', s.llmProvider);
   setValSafe('set-llm-key', s.llmKey);
+  setValSafe('set-llm-baseurl', s.llmBaseUrl || '');
+  setValSafe('set-llm-model', s.llmModel || '');
   setValSafe('set-garmin-proxy', s.garminProxy);
   setValSafe('set-garmin-key', s.garminKey);
 }
 
 function renderAll() {
   populateSettingsInputs();
+  syncLlmUiVisibility();
   document.getElementById('hdr-subline').textContent = `FTP ${STATE.settings.ftp}W · ${WORKOUT_CATALOG.length} 堂课程池就绪${STATE.activities.length ? ` · 已同步 ${STATE.activities.length} 条记录` : ''}`;
   renderWorkoutsTab();
   renderPlannerTab();
   renderHistoryTab();
   renderAnalyticsTab();
+  renderCoachTab();
 }
 
 // Reproducible Benchmark Self-Test Suite (zero localStorage mutation; run `runSelfTest()` in DevTools)
