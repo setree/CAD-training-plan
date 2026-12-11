@@ -97,7 +97,7 @@ assert.equal(selfTest.pass, true, `runSelfTest failed: ${JSON.stringify(selfTest
 assert.equal(selfTest.catalogTotal, 136, 'Expected 136 catalog workouts');
 assert.equal(selfTest.dslErrors, 0, 'Expected 0 DSL errors');
 assert.equal(selfTest.hangulLeft, 0, 'Expected 0 Hangul characters left');
-console.log('✓ [1/9] window.runSelfTest passed (136 workouts, 0 DSL errors, 0 Hangul)');
+console.log('✓ [1/10] window.runSelfTest passed (136 workouts, 0 DSL errors, 0 Hangul)');
 
 // 2. Real 30-combo Scheduling Matrix (2-7 trainDays x 4/8/12/16/24 weeks) — fixes C0
 const matrixCheck = vm.runInContext(`(() => {
@@ -133,7 +133,7 @@ const matrixCheck = vm.runInContext(`(() => {
   return { total: daysList.length * weeksList.length, failures };
 })()`, ctx);
 assert.equal(matrixCheck.failures.length, 0, `Matrix failures: ${JSON.stringify(matrixCheck.failures)}`);
-console.log(`✓ [2/9] Real scheduling matrix passed (${matrixCheck.total}/${matrixCheck.total} combos, 12/12 invariants each)`);
+console.log(`✓ [2/10] Real scheduling matrix passed (${matrixCheck.total}/${matrixCheck.total} combos, 12/12 invariants each)`);
 
 // 3. Archery A-TSS Engine Sanity & Monotonicity Checks
 const archeryCheck = vm.runInContext(`(() => {
@@ -146,7 +146,7 @@ const archeryCheck = vm.runInContext(`(() => {
 assert.equal(archeryCheck.zero, 0, 'Zero archery session should yield 0 A-TSS');
 assert.ok(archeryCheck.rLight > 0 && archeryCheck.rHeavy > archeryCheck.rLight, `Unexpected archery A-TSS scaling: ${JSON.stringify(archeryCheck)}`);
 assert.ok(archeryCheck.cMid > 0, `Expected positive compound A-TSS, got ${archeryCheck.cMid}`);
-console.log(`✓ [3/9] Archery A-TSS engine passed (light=${archeryCheck.rLight}, compound=${archeryCheck.cMid}, heavy=${archeryCheck.rHeavy})`);
+console.log(`✓ [3/10] Archery A-TSS engine passed (light=${archeryCheck.rLight}, compound=${archeryCheck.cMid}, heavy=${archeryCheck.rHeavy})`);
 
 // 4. R1-R4 Remote Plan Continuation, Duplicate-W1 Regression & activeWeek Alignment
 const contCheck = vm.runInContext(`(() => {
@@ -199,7 +199,7 @@ assert.equal(contCheck.firstWk, 2, `Expected first weekNum=2, got ${contCheck.fi
 assert.equal(contCheck.lastWk, 12, `Expected last weekNum=12, got ${contCheck.lastWk}`);
 assert.equal(contCheck.activeBNum, 3, `Expected activeWeek=3 on W2..W12 plan, got ${contCheck.activeBNum}`);
 assert.equal(contCheck.activeBStart, '2026-12-14', `Expected activeWeek=3 start=2026-12-14, got ${contCheck.activeBStart}`);
-console.log(`✓ [4/9] R1–R4 Continuation & W1/activeWeek alignment passed (no 11/30 dup W1, W${contCheck.firstWk}..W${contCheck.lastWk})`);
+console.log(`✓ [4/10] R1–R4 Continuation & W1/activeWeek alignment passed (no 11/30 dup W1, W${contCheck.firstWk}..W${contCheck.lastWk})`);
 
 // 5. R1 Reload Persistence (fresh VM) + R5 FTP Ramp DSL Check
 const reloadStorage = new Map([[ 'CAD_PLANNING_V21_STATE', contCheck.persistedRaw ]]);
@@ -238,7 +238,7 @@ assert.equal(r1r5Check.auditPassed, r1r5Check.auditTotal, `R1 reload audit faile
 assert.equal(r1r5Check.rampHasFreeride, false, 'R5 failed: FTP_RAMP_L2 must NOT compile ramp steps as freeride');
 assert.equal(r1r5Check.rampHas90Pct, true, 'R5 failed: FTP_RAMP_L2 should emit exact single-point 90% step');
 assert.equal(r1r5Check.test20Has20mFreeride, true, 'R5 failed: FTP_TEST_20 must keep 20m freeride block');
-console.log('✓ [5/9] R1 reload persistence (12/12 audit) & R5 FTP_RAMP / FTP_TEST_20 DSL passed');
+console.log('✓ [5/10] R1 reload persistence (12/12 audit) & R5 FTP_RAMP / FTP_TEST_20 DSL passed');
 
 // 6. Batch 2 Checks: C1/C2 Net CTL & C8/C9 Archery Protection Fallback + Revert
 const batch2Check = vm.runInContext(`(() => {
@@ -302,7 +302,7 @@ assert.equal(batch2Check.gapStarts.includes('2026-12-14'), false, `Gap weeks sho
 assert.equal(batch2Check.gapStarts.includes('2026-12-21'), false, `Gap weeks should stay empty: ${JSON.stringify(batch2Check.gapStarts)}`);
 assert.equal(batch2Check.gapActiveStart, '2027-01-04', `Expected activeWeek to open on 2027-01-04, got ${batch2Check.gapActiveStart}`);
 assert.equal(batch2Check.gapInvOk, true, 'Future-gap continuation plan should pass 12/12 audit');
-console.log(`✓ [6/9] Batch 2 & future-gap passed (archery mode=${batch2Check.p1Mode} & revert ok; Net CTL maintain=${batch2Check.mRes.net}, build=${batch2Check.bRes.net}; 2027-01 gap ok)`);
+console.log(`✓ [6/10] Batch 2 & future-gap passed (archery mode=${batch2Check.p1Mode} & revert ok; Net CTL maintain=${batch2Check.mRes.net}, build=${batch2Check.bRes.net}; 2027-01 gap ok)`);
 
 // 7. v16.2 Edge-Case Guards (A1/A2/B1/B2/B3/B4/B5)
 const v162Check = vm.runInContext(`(() => {
@@ -358,7 +358,7 @@ assert.equal(v162Check.b3CrossEmpty, true, 'B3 failed: stale out-of-range archer
 assert.equal(v162Check.b4Tag.weekNum, 2, `B4 failed: expected title weekNum=2, got ${v162Check.b4Tag.weekNum}`);
 assert.equal(v162Check.b4Tag.tagConflict, true, 'B4 failed: expected tagConflict=true');
 assert.equal(v162Check.legacyDate, '2026-12-09', `v16.3 failed: legacy archery item lost or wrong date (${v162Check.legacyDate})`);
-console.log('✓ [7/9] v16.2/v16.3 edge-case guards passed (B1/B2 anchor preserve, B3 cleanup + legacy archery backfill, B4 conflict, B5 Monday norm)');
+console.log('✓ [7/10] v16.2/v16.3 edge-case guards passed (B1/B2 anchor preserve, B3 cleanup + legacy archery backfill, B4 conflict, B5 Monday norm)');
 
 // 8. v17.0 Coach Upgrades (30s rolling NP, symmetric archery ACWR, 3-day safe density, body red-flag & rehab)
 const v17Check = vm.runInContext(`(() => {
@@ -411,7 +411,7 @@ assert.ok(v17Check.d3TssH <= 58, `3-day TSS/h too high: ${v17Check.d3TssH}`);
 assert.equal(v17Check.hasRfProp, true, 'Body red-flag proposal did not trigger for neck_down');
 assert.equal(v17Check.skippedAfterRf, true, 'Applying neck_down red-flag proposal did not skip today');
 assert.equal(v17Check.hasRehab, true, 'Rehab micro-prescription missing on rest day');
-console.log(`✓ [8/9] v17.0 coach upgrades passed (30s NP AW2_SPRINT_T3=${v17Check.sprintTss}, symACWR=${v17Check.symAcwr}, 3d=${v17Check.d3HiCnt}HI/${v17Check.d3TssH}TSS/h, red-flag+rehab ok)`);
+console.log(`✓ [8/10] v17.0 coach upgrades passed (30s NP AW2_SPRINT_T3=${v17Check.sprintTss}, symACWR=${v17Check.symAcwr}, 3d=${v17Check.d3HiCnt}HI/${v17Check.d3TssH}TSS/h, red-flag+rehab ok)`);
 
 // 9. v17.1 Quality Feedback, Explicit raceDate T-2 Opener, Gentle Deload & 2-Day Low-Recovery Proposal
 const v171Check = vm.runInContext(`(() => {
@@ -480,6 +480,49 @@ assert.equal(v171Check.raceClear, true, 'v17.1: race day should be cleared of tr
 assert.ok(v171Check.w4GentleHi <= 1, `v17.1: gentleDeload W4 should have <=1 HI, got ${v171Check.w4GentleHi}`);
 assert.equal(v171Check.hasLrProp, true, 'v17.1: 2d <6h sleep should trigger low_recovery_streak proposal');
 assert.equal(v171Check.lrRoleAfter, 'REC', `v17.1: applying low_recovery_streak should set role=REC, got ${v171Check.lrRoleAfter}`);
-console.log('✓ [9/9] v17.1 upgrades passed (quality loop + T-2 raceDate + gentleDeload + 2d low-recovery proposal)');
+console.log('✓ [9/10] v17.1 upgrades passed (quality loop + T-2 raceDate + gentleDeload + 2d low-recovery proposal)');
+
+// 10. v17.2 PDC Phenotype Linkage, PDC Comparison & 24-Week Anti-Plateau Variety
+const v172Check = vm.runInContext(`(() => {
+  const backup = JSON.parse(JSON.stringify(STATE));
+  try {
+    // 10.1 24-week 5-day variety check (was only 17 unique workouts with THRD_3X12 x11)
+    STATE = defaultState();
+    STATE.planConfig.weeks = 24;
+    generateFullPlan(false);
+    const inv24 = auditPlanInvariants(STATE.plan, STATE.planConfig);
+    const counts = {};
+    for (const w of STATE.plan.weeks) {
+      for (const d of w.days) {
+        if (d.workoutId && !d.skipped) counts[d.workoutId] = (counts[d.workoutId] || 0) + 1;
+      }
+    }
+    const uniqueCnt = Object.keys(counts).length;
+    const maxHiRepeat = Math.max(0, ...Object.entries(counts).filter(([id]) => CATALOG_BY_ID[id]?.int === 'HIGH').map(([, c]) => c));
+
+    // 10.2 PDC Phenotype (TT specialist -> high FTP vs lower 5m MAP) triggers phenotype note in build mode
+    STATE = defaultState();
+    STATE.settings.weight = 68; STATE.settings.ftp = 260;
+    STATE.refFtpStats = { pdc1350s: 260, p5m: 265, p1m: 380, pmax5s: 620 };
+    STATE.powerCurve90d = { secs: [5, 60, 300, 1200, 3600], watts: [620, 380, 265, 265, 250] };
+    generateFullPlan(false);
+    const w2Focus = STATE.plan.weeks[1].focusText;
+    STATE.activeWeek = 2;
+    const hiDayIdx = STATE.plan.weeks[1].days.findIndex(d => d.role === 'HI' && d.workoutId);
+    STATE.selectedDayIdx = hiDayIdx >= 0 ? hiDayIdx : 0;
+    renderWorkoutsTab();
+    const detMeta = document.getElementById('det-meta').textContent;
+
+    return { inv24Ok: inv24.passed === inv24.total, uniqueCnt, maxHiRepeat, hasPhenotypeNote: w2Focus.includes('画像'), hasPdcCmp: detMeta.includes('主项对比PDC') };
+  } finally {
+    STATE = backup;
+  }
+})()`, ctx);
+assert.equal(v172Check.inv24Ok, true, 'v17.2: 24-week plan should pass 12/12 invariants');
+assert.ok(v172Check.uniqueCnt >= 26, `v17.2: expected >=26 unique workouts over 24w, got ${v172Check.uniqueCnt}`);
+assert.ok(v172Check.maxHiRepeat <= 8, `v17.2: single HI repeated too often (${v172Check.maxHiRepeat})`);
+assert.equal(v172Check.hasPhenotypeNote, true, 'v17.2: PDC phenotype note missing in build mode');
+assert.equal(v172Check.hasPdcCmp, true, 'v17.2: PDC comparison missing in det-meta');
+console.log(`✓ [10/10] v17.2 upgrades passed (24w unique=${v172Check.uniqueCnt} workouts, maxHI=${v172Check.maxHiRepeat}, phenotype + PDC compare ok)`);
 
 console.log('\nALL REGRESSION CHECKS PASSED.');

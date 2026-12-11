@@ -73,7 +73,7 @@ tailwind.config = {
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <h1 class="text-base font-bold text-white truncate">CAD Planning</h1>
-          <span id="hdr-version-badge" class="pill bg-slate-800 text-slate-400 border border-garmin-border font-mono">v17.1</span>
+          <span id="hdr-version-badge" class="pill bg-slate-800 text-slate-400 border border-garmin-border font-mono">v17.2</span>
           <span id="hdr-status-badge" class="pill bg-slate-700/60 text-slate-300 border border-slate-600">—</span>
         </div>
         <div class="text-xs text-slate-400 truncate" id="hdr-subline">FTP — · 课程池加载中</div>
@@ -820,7 +820,7 @@ const WORKOUT_CATALOG = [{"id":"ANA_1MIN","f":"base","n":"ANAEROBIC 8X1 MINUTE",
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v17.1';
+const APP_VERSION = 'v17.2';
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
 const DAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
@@ -1712,12 +1712,15 @@ function pickWorkout(pool, filters, limits, criteria, usedRecent) {
   const targetTss = criteria.targetTss || 60;
   const targetDur = criteria.targetDur || null;
   const sameWeekSet = criteria.usedThisWeek || null;
+  const usageCounts = criteria.usageCounts || null;
   cands.sort((a, b) => {
     const score = w => {
       let sc = Math.abs(getTss(w) - targetTss) * 1.5;
       if (targetDur) sc += Math.abs(getDm(w) - targetDur) * 0.4;
       if (sameWeekSet && sameWeekSet.has(w.id)) sc += 240;
       else if (usedRecent.has(w.id)) sc += 36;
+      if (usageCounts && usageCounts[w.id]) sc += Math.min(usageCounts[w.id], 5) * 8;
+      if (criteria.targetWorkHiSec && w.whs) sc += Math.abs(w.whs - criteria.targetWorkHiSec) * 0.008;
       if (criteria.preferApplied && w.f === 'applied-v2') sc -= 5;
       if (criteria.targetTier && w.tier) sc += Math.abs(w.tier - criteria.targetTier) * 4;
       if (criteria.penalizeIds && criteria.penalizeIds.includes(w.id)) sc += 28;
@@ -1848,6 +1851,7 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
   const avgExecScore = contextOpts.avgExecScore != null ? contextOpts.avgExecScore : null;
   const avgDecoupling = contextOpts.avgDecoupling != null ? contextOpts.avgDecoupling : null;
   const prevSundayHard = !!contextOpts.prevSundayHard;
+  const usageCounts = contextOpts.usageCounts || null;
 
   const wkStart = addDays(cfg.startDate, (wNum - 1) * 7);
   const wkEndDate = addDays(wkStart, 6);
@@ -2006,6 +2010,7 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
       : (prod.anaPct < 6 ? ['VO2MAX', 'APP_VO2', 'OVER_UNDER', 'THRD']
         : (wNum % 2 === 1 ? ['THRD', 'OVER_UNDER', 'APP_FTP'] : ['VO2MAX', 'APP_VO2', 'OVER_UNDER'])));
 
+  let phenotypeNote = '';
   if (!isDeload) {
     if (isCrossTransfer && wNum <= 4) {
       hi1Purposes = ['SST', 'APP_FTP', 'TEMPO', 'APP_RETURN'];
@@ -2021,6 +2026,20 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
       else if (specType === 'climb') { hi1Purposes = ['APP_CLIMB', 'CLIMB_TEMPO', 'THRD']; hi2Purposes = ['APP_HILL', 'HILL_REPEATS', 'OVER_UNDER']; }
       else if (specType === 'endurance') { hi1Purposes = ['SST', 'TEMPO', 'BAL', 'APP_AEROBIC']; hi2Purposes = ['SST', 'TEMPO', 'APP_FTP', 'BAL']; }
       else if (specType === 'tt') { hi1Purposes = ['APP_TT', 'THRD', 'SST']; hi2Purposes = ['THRD', 'APP_TT', 'APP_FTP']; }
+    } else if (goalMode === 'build' && STATE.refFtpStats) {
+      // v17.2: PDC Rider Phenotype-driven workout selection (early blocks address limiter, late blocks sharpen strength)
+      const wkgProf = computeWkgProfile(STATE.refFtpStats, STATE.settings.weight, STATE.settings.ftp);
+      const rt = wkgProf.riderType;
+      if (ratio <= 0.45) {
+        if (rt === '冲刺爆发型') { hi1Purposes = ['SST', 'APP_FTP', 'TEMPO', 'THRD']; phenotypeNote = `画像补短(${rt}→拉长有氧TTE)`; }
+        else if (rt === '计时巡航型' && liveAllowVo2) { hi2Purposes = ['VO2MAX', 'APP_VO2', 'OVER_UNDER', 'THRD']; phenotypeNote = `画像补短(${rt}→抬升5m MAP)`; }
+        else if (rt === '爬坡耐力型') { hi2Purposes = ['APP_HILL', 'HILL_REPEATS', 'OVER_UNDER', 'THRD']; phenotypeNote = `画像联动(${rt})`; }
+        else if (rt === '突围进攻型') { hi1Purposes = ['THRD', 'APP_FTP', 'SST', 'OVER_UNDER']; phenotypeNote = `画像补短(${rt}→巩固阈值)`; }
+      } else {
+        if (rt === '计时巡航型') { hi1Purposes = ['APP_TT', 'THRD', 'APP_FTP', 'SST']; phenotypeNote = `画像特化(${rt}→巡航TTE)`; }
+        else if (rt === '爬坡耐力型') { hi1Purposes = ['APP_CLIMB', 'THRD', 'APP_FTP', 'SST']; phenotypeNote = `画像特化(${rt}→爬坡阈值)`; }
+        else if (rt === '冲刺爆发型' && liveAllowVo2) { hi2Purposes = ['OVER_UNDER', 'VO2MAX', 'APP_VO2', 'THRD']; phenotypeNote = `画像特化(${rt}→高强爆发)`; }
+      }
     }
   }
   const hi3Purposes = ['SST', 'TEMPO', 'APP_FTP', 'THRD'];
@@ -2051,10 +2070,11 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
         const slotMin = (isDeload || isTaper)
           ? Math.max(18, Math.round(slotTarget * 0.65))
           : (goalMode === 'specialty' && specType === 'cadence' && r === 'HI1' ? Math.max(30, hiMin - 15) : hiMin);
+        const targetWorkHiSec = (isDeload || isTaper) ? null : Math.round(Math.min(wdMax * 60 * 0.62, 1200 + blockIdx * 240 + blockPos * 120));
         picked = pickWorkout(pool, flt, lim, {
           purposes: purp, forbidPurposes: forbidVo2, forbidIds,
           maxDur: wdMax, targetTss: slotTarget, minTss: slotMin, maxTss: (isDeload || isTaper) ? Math.max(35, Math.round(slotTarget * 1.15)) : hiMax,
-          minWorkHiSec, preferApplied: flt.allowApplied, targetTier, preferHighDensity: isTimeCrunched, usedThisWeek
+          minWorkHiSec, targetWorkHiSec, preferApplied: flt.allowApplied, targetTier, preferHighDensity: isTimeCrunched, usedThisWeek, usageCounts
         }, recentIds);
       }
       if (picked && stBand < 5) {
@@ -2069,7 +2089,7 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
         const recTarget = (isDeload || isTaper) ? Math.max(15, Math.round(dayShareTss * 0.85)) : Math.max(18, Math.min(35, dayShareTss));
         picked = pickWorkout(pool, flt, lim, {
           role: 'REC', purposes: ['RECOVERY', 'APP_RETURN', 'APP_HEALTH', 'BASE'], forbidPurposes: ['VO2MAX', 'APP_VO2'],
-          maxDur: Math.min(wdMax, 60), maxPowerPct: 70, maxWorkHiSec: 0, targetTss: recTarget, usedThisWeek
+          maxDur: Math.min(wdMax, 60), maxPowerPct: 70, maxWorkHiSec: 0, targetTss: recTarget, usedThisWeek, usageCounts
         }, recentIds);
       }
     } else if (r === 'LOW') {
@@ -2077,7 +2097,7 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
       const lowTarget = Math.max(20, Math.min(Math.round(wdMax * 0.72), dayShareTss));
       picked = pickWorkout(pool, flt, lim, {
         role: 'LOW', purposes: ['BASE', 'APP_RETURN', 'ENDURANCE', 'APP_HEALTH'], forbidPurposes: ['VO2MAX', 'APP_VO2'],
-        maxDur: wdMax, maxPowerPct: 75, maxWorkHiSec: 0, targetTss: lowTarget, usedThisWeek
+        maxDur: wdMax, maxPowerPct: 75, maxWorkHiSec: 0, targetTss: lowTarget, usedThisWeek, usageCounts
       }, recentIds);
     } else if (r === 'LONG' || r === 'LONG_Z2') {
       uiRole = 'LONG';
@@ -2216,6 +2236,7 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
   if (lowExecQuality) adjNotes.push(`上周执行均分 ${avgExecScore} (<75) 原地巩固`);
   if (highDecoupling) adjNotes.push(`上周平均解耦 ${avgDecoupling}% (>6%) 原地巩固`);
   if (prevSundayHard) adjNotes.push(`上周日高强→本周一已 48h 降阶保护`);
+  if (phenotypeNote) adjNotes.push(phenotypeNote);
   if (isDeload && cfg.gentleDeload) adjNotes.push(`温和减量（同步降强）`);
   const focusText = isTaper
     ? `第 ${wNum} 周 · ${phase}（${trainCount} 练 · 目标 ~${targetWkTss} TSS${hasExplicitRace ? ` · 目标赛 ${cfg.raceDate}` : ''}）：训练量大幅削减 42%–52%，保留短高强刺激与赛前 T-2 Opener 激活，推升 TSB 至 +5~+25 迎接比赛。`
@@ -2310,11 +2331,13 @@ function generateFullPlan(persist = true) {
   const prod = computeProductiveState();
   const weeks = [];
   let recentIds = new Set();
+  const usageCounts = {};
 
   for (let wNum = 1; wNum <= cfg.weeks; wNum++) {
-    const res = buildWeekPlan(wNum, pool, prod, recentIds);
+    const res = buildWeekPlan(wNum, pool, prod, recentIds, { usageCounts });
     weeks.push(res.week);
     recentIds = res.usedIds;
+    res.usedIds.forEach(id => { usageCounts[id] = (usageCounts[id] || 0) + 1; });
   }
   enforceMonotonic31(weeks, prod);
 
@@ -2888,7 +2911,18 @@ function renderWorkoutsTab() {
   const trNote = sw.tr ? ` · 追踪目标: ${sw.tr.l}` : '';
   const pmaxCheck = (STATE.refFtpStats && STATE.refFtpStats.pmax5s) ? applyPmaxCapacityCap(getEffectiveSegments(sw, flt, { ...(sel.mod || {}), disablePmaxCap: true }), ftp, STATE.refFtpStats.pmax5s) : { cappedCount: 0 };
   const pmaxNote = pmaxCheck.cappedCount > 0 ? ` · Pmax封顶(${pmaxCheck.maxOrigW}→${pmaxCheck.maxCappedW}W)` : '';
-  document.getElementById('det-meta').textContent = `${met.durationMin} 分钟 · 预计 ${met.tss} TSS · IF ${met.ifVal} · ${setsCnt ? `主项 ${setsCnt} 段` : '连续耐力（无间歇段）'} · 有效高强 ${met.workHiMin}m · ${sw.cm}${sel.mod.stretchBand && sel.mod.stretchBand < 5 ? ` · 恢复 Band ${sel.mod.stretchBand}` : ''}${trNote}${pmaxNote}`;
+  // v17.2: Compare main work interval target power against athlete's real 90d PDC expected power
+  let pdcNote = '';
+  if (STATE.powerCurve90d) {
+    const workSegs = segs.filter(s => s[6] === 'M' && s[7] === 0 && s[4] === 'r' && s[1] >= 30);
+    if (workSegs.length) {
+      const peakSeg = workSegs.reduce((best, s) => (((s[2] + s[3]) / 2) > ((best[2] + best[3]) / 2) ? s : best), workSegs[0]);
+      const targetW = Math.round(ftp * ((peakSeg[2] + peakSeg[3]) / 2));
+      const pdcW = expectedPowerFromCurve(STATE.powerCurve90d, peakSeg[1]);
+      if (pdcW > 0) pdcNote = ` · 主项对比PDC ${targetW}W/预期${pdcW}W(${Math.round(targetW * 100 / pdcW)}%)`;
+    }
+  }
+  document.getElementById('det-meta').textContent = `${met.durationMin} 分钟 · 预计 ${met.tss} TSS · IF ${met.ifVal} · ${setsCnt ? `主项 ${setsCnt} 段` : '连续耐力（无间歇段）'} · 有效高强 ${met.workHiMin}m · ${sw.cm}${sel.mod.stretchBand && sel.mod.stretchBand < 5 ? ` · 恢复 Band ${sel.mod.stretchBand}` : ''}${trNote}${pmaxNote}${pdcNote}`;
   const diffBanner = document.getElementById('det-diff-banner');
   const origSel = (wk.originalDays && wk.originalDays[sel.dayIdx]) ? wk.originalDays[sel.dayIdx] : null;
   const selChanged = origSel && JSON.stringify({ id: sel.workoutId, sk: sel.skipped, m: sel.mod }) !== JSON.stringify({ id: origSel.workoutId, sk: origSel.skipped, m: origSel.mod || {} });
@@ -3602,10 +3636,13 @@ function continuePlanFromRemote({ anchorWeekNum = 1, totalWeeks = null, continue
     }
   }
 
+  const usageCountsCont = {};
+  rem.usedIds.forEach(id => { usageCountsCont[id] = 1; });
   try {
     for (let wNum = anchorWeekNum + 1; wNum <= effTotal; wNum++) {
       const isFirstCont = (wNum === anchorWeekNum + 1);
-      const res = buildWeekPlan(wNum, pool, prod, recentIds, { applyLiveState: isFirstCont, adherence: isFirstCont ? remAdherence : null });
+      const res = buildWeekPlan(wNum, pool, prod, recentIds, { applyLiveState: isFirstCont, adherence: isFirstCont ? remAdherence : null, usageCounts: usageCountsCont });
+      res.usedIds.forEach(id => { usageCountsCont[id] = (usageCountsCont[id] || 0) + 1; });
       const wk = res.week;
 
       if (isFirstCont && rem.lastWeekWasDeload && wk.isDeload) {
