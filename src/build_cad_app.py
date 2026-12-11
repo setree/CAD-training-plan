@@ -220,15 +220,20 @@ tailwind.config = {
       },
       colors: {
         garmin: {
-          bg: '#080b10',
-          card: '#151c28',
-          card2: '#1b2434',
-          border: '#243044',
-          blue: '#007cc3',
-          green: '#10b981',
-          amber: '#f59e0b',
-          red: '#ef4444',
-          purple: '#8b5cf6'
+          bg: '#0B0E11',
+          card: '#151A21',
+          card2: '#1E252F',
+          border: '#262E3A',
+          blue: '#007CC3',
+          blueHover: '#0095E8',
+          green: '#2ECC71',
+          cyan: '#00A8E8',
+          amber: '#F39C12',
+          red: '#E74C3C',
+          purple: '#00A8E8',
+          text: '#F3F4F6',
+          muted: '#8B949E',
+          tick: '#484F58'
         }
       }
     }
@@ -236,69 +241,136 @@ tailwind.config = {
 };
 </script>
 <style>
-  body { background-color: #080b10; color: #e2e8f0; -webkit-font-smoothing: antialiased; }
-  .card { background: #151c28; border: 1px solid #243044; border-radius: 14px; }
-  .card-top-blue { border-top: 3px solid #007cc3; }
-  .card-top-green { border-top: 3px solid #10b981; }
-  .card-top-amber { border-top: 3px solid #f59e0b; }
-  .card-top-red { border-top: 3px solid #ef4444; }
-  .card-top-purple { border-top: 3px solid #8b5cf6; }
-  .tab-btn.active { background: rgba(0,124,195,0.18); color: #38bdf8; border-color: #007cc3; }
-  .mobile-nav-btn.active { color: #38bdf8; }
-  .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
-  .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
-  input[type="number"], input[type="text"], input[type="password"], input[type="date"], select, textarea {
-    background: #0d131d; border: 1px solid #2d3b52; color: #f1f5f9; border-radius: 8px;
+  :root {
+    --gc-bg: #0B0E11;
+    --gc-card: #151A21;
+    --gc-hover: #1E252F;
+    --gc-border: #262E3A;
+    --gc-blue: #007CC3;
+    --gc-blue-hover: #0095E8;
+    --gc-green: #2ECC71;
+    --gc-cyan: #00A8E8;
+    --gc-amber: #F39C12;
+    --gc-red: #E74C3C;
+    --gc-text: #F3F4F6;
+    --gc-muted: #8B949E;
+    --gc-tick: #484F58;
   }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: #007cc3; box-shadow: 0 0 0 2px rgba(0,124,195,0.22); }
-  .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
-  #mobile-nav { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); }
-  /* O1: Offline fallback CSS when Tailwind CDN is unreachable (no !important so responsive md:flex still works) */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: hidden; background-color: var(--gc-bg); color: var(--gc-text); -webkit-font-smoothing: antialiased; }
+  .font-mono, .tabular-nums, .gc-kpi { font-variant-numeric: tabular-nums; }
+  .card { background: var(--gc-card); border: 1px solid var(--gc-border); border-radius: 6px; box-shadow: none !important; }
+  .card-top-blue { border-top: 2px solid var(--gc-blue); }
+  .card-top-green { border-top: 2px solid var(--gc-green); }
+  .card-top-amber { border-top: 2px solid var(--gc-amber); }
+  .card-top-red { border-top: 2px solid var(--gc-red); }
+  .card-top-purple { border-top: 2px solid var(--gc-cyan); }
+  .gc-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gc-muted); font-weight: 600; }
+  .gc-kpi { font-size: 24px; font-weight: 700; line-height: 1.15; color: var(--gc-text); }
+  @media (min-width: 640px) { .gc-kpi { font-size: 28px; } }
+  @media (min-width: 1024px) { .gc-kpi { font-size: 32px; } }
+  .gc-unit { font-size: 12px; font-weight: 500; color: var(--gc-muted); margin-left: 3px; }
+  /* PC Sidebar Nav: 3px Garmin Blue Left Indicator */
+  .tab-btn { border-left: 3px solid transparent; border-radius: 0 4px 4px 0; color: var(--gc-muted); }
+  .tab-btn:hover { background: var(--gc-hover); color: var(--gc-text); }
+  .tab-btn.active { border-left-color: var(--gc-blue); background: var(--gc-card); color: var(--gc-text); font-weight: 600; }
+  /* Mobile Bottom Nav: 56px + Safe Area */
+  #mobile-nav { min-height: 56px; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--gc-bg); border-top: 1px solid var(--gc-border); }
+  .mobile-nav-btn { min-height: 52px; border-top: 2px solid transparent; color: var(--gc-muted); }
+  .mobile-nav-btn.active { border-top-color: var(--gc-blue); color: var(--gc-text); }
+  .mobile-nav-btn.active svg { color: var(--gc-blue); }
+  /* Touch Targets on Mobile (<1024px) */
+  @media (max-width: 1023px) {
+    .gc-tap, #week-tabs button, #body-flag-group button, #tab-settings input, #tab-settings select, #tab-planner input[type="date"], #tab-planner select { min-height: 44px; }
+  }
+  .scrollbar-thin::-webkit-scrollbar { height: 5px; width: 5px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--gc-border); border-radius: 3px; }
+  input[type="number"], input[type="text"], input[type="password"], input[type="date"], select, textarea {
+    background: var(--gc-bg); border: 1px solid var(--gc-border); color: var(--gc-text); border-radius: 4px; box-shadow: none;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gc-blue); box-shadow: none; }
+  .pill { font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+  /* O1: Offline fallback CSS when Tailwind CDN is unreachable (no !important so responsive classes still work) */
   .hidden { display: none; }
   @media (min-width: 768px) {
     .md\:flex { display: flex; }
     .md\:hidden { display: none; }
   }
-  #modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.75); }
-  #modal-center { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+  @media (min-width: 1024px) {
+    .lg\:flex { display: flex; }
+    .lg\:hidden { display: none; }
+    .lg\:pl-\[220px\] { padding-left: 220px; }
+  }
+  #modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(11,14,17,0.86); }
+  #modal-center { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0.75rem; }
 </style>
 </head>
-<body class="min-h-screen pb-24 md:pb-10 overflow-x-hidden">
+<body class="min-h-screen pb-20 lg:pb-6 overflow-x-hidden bg-[#0B0E11] text-[#F3F4F6]">
 
-<!-- Top Header -->
-<header class="sticky top-0 z-30 bg-[#080b10]/95 backdrop-blur border-b border-garmin-border">
-  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3 min-w-0">
-      <div class="w-9 h-9 rounded-xl bg-garmin-blue/20 border border-garmin-blue/50 flex items-center justify-center text-sky-400 font-bold text-sm shrink-0">CAD</div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <h1 class="text-base font-bold text-white truncate">CAD Planning</h1>
-          <span id="hdr-version-badge" class="pill bg-slate-800 text-slate-400 border border-garmin-border font-mono">v17.3</span>
-          <span id="hdr-status-badge" class="pill bg-slate-700/60 text-slate-300 border border-slate-600">—</span>
-        </div>
-        <div class="text-xs text-slate-400 truncate" id="hdr-subline">FTP — · 课程池加载中</div>
+<!-- PC Left Fixed Sidebar (>= 1024px, 220px) -->
+<aside id="pc-sidebar" class="hidden lg:flex fixed inset-y-0 left-0 z-30 w-[220px] flex-col bg-[#0B0E11] border-r border-[#262E3A]">
+  <div class="px-4 py-3.5 border-b border-[#262E3A] flex items-center gap-2.5">
+    <div class="w-8 h-8 rounded bg-[#007CC3] flex items-center justify-center text-white font-bold text-xs tracking-wider shrink-0">CAD</div>
+    <div class="min-w-0">
+      <div class="flex items-center gap-1.5">
+        <span class="text-sm font-bold text-[#F3F4F6] tracking-tight truncate">CAD Planning</span>
+        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v17.4</span>
       </div>
-    </div>
-
-    <!-- Desktop Nav -->
-    <nav class="hidden md:flex items-center gap-1.5" id="desktop-nav">
-      <button data-tab="workouts" class="tab-btn active px-3.5 py-1.5 rounded-lg text-sm font-medium border border-transparent text-slate-300 hover:text-white transition">训练课程</button>
-      <button data-tab="planner" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border border-transparent text-slate-300 hover:text-white transition">排课工具</button>
-      <button data-tab="history" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border border-transparent text-slate-300 hover:text-white transition">历史复盘</button>
-      <button data-tab="analytics" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border border-transparent text-slate-300 hover:text-white transition">数据分析</button>
-      <button data-tab="settings" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium border border-transparent text-slate-300 hover:text-white transition">系统设置</button>
-    </nav>
-
-    <div class="flex items-center gap-2 shrink-0">
-      <button id="btn-sync-top" class="px-3 py-1.5 rounded-lg bg-garmin-blue hover:bg-sky-600 text-white text-xs font-semibold transition flex items-center gap-1.5">
-        <span>同步数据</span>
-      </button>
+      <div class="text-[11px] text-[#8B949E] font-mono truncate mt-0.5" id="hdr-subline">FTP — · 课程池加载中</div>
     </div>
   </div>
+
+  <nav class="flex-1 py-3 px-2 space-y-1 overflow-y-auto" id="desktop-nav">
+    <button data-tab="workouts" class="tab-btn active w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>训练课程</span>
+    </button>
+    <button data-tab="planner" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+      <span>排课工具</span>
+    </button>
+    <button data-tab="history" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span>历史复盘</span>
+    </button>
+    <button data-tab="analytics" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>数据分析</span>
+    </button>
+    <button data-tab="settings" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>系统设置</span>
+    </button>
+  </nav>
+
+  <div class="p-3 border-t border-[#262E3A] space-y-2.5">
+    <div class="flex items-center justify-between gap-2">
+      <span class="gc-label">STATUS</span>
+      <span id="hdr-status-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A]">—</span>
+    </div>
+    <button id="btn-sync-top" class="w-full py-2 px-3 rounded bg-[#007CC3] hover:bg-[#0095E8] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+      <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      <span>同步 Intervals 数据</span>
+    </button>
+  </div>
+</aside>
+
+<!-- Mobile Minimal Top Status Bar (< 1024px, 48px) -->
+<header class="lg:hidden sticky top-0 z-30 h-12 bg-[#0B0E11] border-b border-[#262E3A] px-3 flex items-center justify-between gap-2 max-w-full">
+  <div class="flex items-center gap-2 min-w-0">
+    <div class="w-7 h-7 rounded bg-[#007CC3] flex items-center justify-center text-white font-bold text-[11px] shrink-0">CAD</div>
+    <span class="text-sm font-bold text-[#F3F4F6] truncate">CAD Planning</span>
+    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v17.4</span>
+  </div>
+  <button type="button" id="btn-sync-mobile" class="min-h-[36px] px-2.5 py-1 rounded bg-[#007CC3] hover:bg-[#0095E8] text-white text-xs font-semibold shrink-0 flex items-center gap-1">
+    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    <span>同步</span>
+  </button>
 </header>
 
-<!-- Main Container -->
-<main class="max-w-7xl mx-auto px-4 pt-5 space-y-5">
+<!-- Main Content Shell -->
+<div class="lg:pl-[220px] min-w-0 max-w-full">
+<main class="max-w-7xl mx-auto px-3 lg:px-4 pt-3 lg:pt-4 space-y-2 lg:space-y-3 min-w-0">
 
   <!-- TAB 1: WORKOUTS -->
   <section id="tab-workouts" class="space-y-5">
@@ -345,23 +417,23 @@ tailwind.config = {
       </div>
 
       <!-- Week Metrics Row -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4 pt-4 border-t border-garmin-border">
-        <div>
-          <div class="text-xs text-slate-400">当前查看周总时长</div>
-          <div id="wk-stat-hours" class="text-xl font-mono font-bold text-white mt-0.5">0.0h</div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-3 mt-3 pt-3 border-t border-[#262E3A]">
+        <div class="min-w-0">
+          <div class="gc-label">WEEK DURATION · 周总时长</div>
+          <div id="wk-stat-hours" class="gc-kpi font-mono text-[#F3F4F6] mt-0.5">0.0h</div>
         </div>
-        <div>
-          <div class="text-xs text-slate-400">当前查看周总 TSS</div>
-          <div id="wk-stat-tss" class="text-xl font-mono font-bold text-sky-400 mt-0.5">0</div>
-          <div id="wk-stat-target-diff" class="text-[11px] font-mono text-slate-400 mt-0.5"></div>
+        <div class="min-w-0">
+          <div class="gc-label">WEEK LOAD · 周总 TSS</div>
+          <div id="wk-stat-tss" class="gc-kpi font-mono text-[#00A8E8] mt-0.5">0</div>
+          <div id="wk-stat-target-diff" class="text-[11px] font-mono text-[#8B949E] mt-0.5 truncate"></div>
         </div>
-        <div>
-          <div class="text-xs text-slate-400">有效训练日 / 射箭叠加</div>
-          <div id="wk-stat-days" class="text-xl font-mono font-bold text-emerald-400 mt-0.5">5 天</div>
+        <div class="min-w-0">
+          <div class="gc-label">SESSIONS · 有效日/射箭</div>
+          <div id="wk-stat-days" class="gc-kpi font-mono text-[#2ECC71] mt-0.5">5 天</div>
         </div>
-        <div>
-          <div class="text-xs text-slate-400">硬约束校验状态</div>
-          <div id="wk-stat-audit" class="text-sm font-semibold text-slate-400 mt-1.5">—</div>
+        <div class="min-w-0">
+          <div class="gc-label">AUDIT · 硬约束校验</div>
+          <div id="wk-stat-audit" class="text-sm font-semibold text-[#8B949E] mt-1.5">—</div>
         </div>
       </div>
 
@@ -884,83 +956,109 @@ tailwind.config = {
   </section>
 
   <!-- TAB 5: SETTINGS -->
-  <section id="tab-settings" class="hidden space-y-5">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-      <!-- Intervals & Athlete Profile -->
-      <div class="card card-top-blue p-5 space-y-4">
-        <h3 class="text-base font-bold text-white">生理基准与 Intervals.icu 直连</h3>
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+  <section id="tab-settings" class="hidden space-y-3">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Card 1: Athlete Profile & Intervals.icu Connection -->
+      <div class="lg:col-span-7 card card-top-blue p-3 lg:p-4 space-y-3 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-[#F3F4F6]">生理基准与 Intervals.icu 直连</h3>
+          <span class="gc-label">PROFILE &amp; SYNC</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">当前 FTP (W)</label>
+            <label class="block text-[11px] text-[#8B949E] mb-1">当前 FTP (W)</label>
             <input type="number" id="set-ftp" value="180" min="80" max="450" class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">体重 (kg)</label>
+            <label class="block text-[11px] text-[#8B949E] mb-1">体重 (kg)</label>
             <input type="number" id="set-weight" value="68" min="35" max="150" step="0.1" class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">最大心率</label>
+            <label class="block text-[11px] text-[#8B949E] mb-1">最大心率</label>
             <input type="number" id="set-maxhr" value="190" min="120" max="230" class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">静息心率</label>
+            <label class="block text-[11px] text-[#8B949E] mb-1">静息心率</label>
             <input type="number" id="set-rhr" value="54" min="35" max="100" class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">阈值心率</label>
+            <label class="block text-[11px] text-[#8B949E] mb-1">阈值心率</label>
             <input type="number" id="set-lthr" value="172" min="110" max="210" class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-garmin-border">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-[#262E3A]">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Intervals.icu Athlete ID</label>
-            <input type="text" id="set-icu-id" placeholder="例如 i123456" class="w-full px-3 py-1.5 text-sm font-mono">
+            <label class="block text-[11px] text-[#8B949E] mb-1">Intervals.icu Athlete ID</label>
+            <input type="text" id="set-icu-id" placeholder="例如 i123456" class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Intervals.icu API Key</label>
-            <input type="password" id="set-icu-key" placeholder="在 Intervals 设置页获取" class="w-full px-3 py-1.5 text-sm font-mono">
+            <label class="block text-[11px] text-[#8B949E] mb-1">Intervals.icu API Key</label>
+            <input type="password" id="set-icu-key" placeholder="在 Intervals 设置页获取" class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-garmin-border">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-[#262E3A]">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Intervals 代理前缀（可选，弱网/自建反代）</label>
-            <input type="text" id="set-icu-proxy" placeholder="留空直连 https://intervals.icu" class="w-full px-3 py-1.5 text-sm font-mono">
+            <label class="block text-[11px] text-[#8B949E] mb-1">Intervals 代理前缀（可选，弱网/自建反代）</label>
+            <input type="text" id="set-icu-proxy" placeholder="留空直连 https://intervals.icu" class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
-          <div class="flex flex-col gap-1.5 pt-2">
-            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
-              <input type="checkbox" id="set-session-only" class="w-4 h-4 accent-amber-500">
+          <div class="flex items-center pt-1">
+            <label class="flex items-center gap-2 text-xs text-[#F3F4F6] cursor-pointer">
+              <input type="checkbox" id="set-session-only" class="w-4 h-4 accent-[#F39C12] shrink-0">
               <span>仅本次会话保存密钥（存 sessionStorage，关闭标签即清）</span>
             </label>
-            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-              <input type="checkbox" id="set-holiday-note" class="w-4 h-4 accent-sky-500">
-              <span>推送日历契约：假期首日自动写入 0 TSS 占位 NOTE</span>
-            </label>
-            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-              <input type="checkbox" id="set-single-point-pwr" class="w-4 h-4 accent-purple-500">
-              <span>DSL 功率目标改用单点百分比（默认输出约 10–15W 对称区间，佳明/NEO 2T 推荐）</span>
-            </label>
-            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-              <input type="checkbox" id="set-auto-cadence" class="w-4 h-4 accent-emerald-500">
-              <span>常规分段自动补全推荐踏频（默认关闭，尊重原课程库自由踏频）</span>
-            </label>
           </div>
         </div>
-        <p class="text-[11px] text-slate-400">安全与隐私说明：同步时浏览器直连 Intervals.icu 接口，本地持久化密钥等同于浏览器端明文，建议在公共设备勾选「仅本次会话保存密钥」并使用可随时轮换的专用 API Key。</p>
+        <p class="text-[11px] text-[#8B949E]">安全与隐私说明：同步时浏览器直连 Intervals.icu 接口，本地持久化密钥等同于浏览器端明文，建议在公共设备勾选「仅本次会话保存密钥」并使用可随时轮换的专用 API Key。</p>
         <div class="flex flex-wrap gap-2">
-          <button id="btn-test-icu" class="px-4 py-2 rounded-lg bg-garmin-blue hover:bg-sky-600 text-xs font-semibold text-white transition">测试并同步 Intervals 近 6 个月数据</button>
-          <button id="btn-export-backup" class="px-3.5 py-2 rounded-lg bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-medium text-slate-200 transition">导出本地档案 JSON</button>
-          <button id="btn-import-backup" class="px-3.5 py-2 rounded-lg bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-medium text-sky-300 transition">导入备份 JSON</button>
+          <button id="btn-test-icu" class="gc-tap px-3.5 py-2 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white transition">测试并同步 Intervals 近 6 个月数据</button>
+          <button id="btn-export-backup" class="gc-tap px-3 py-2 rounded bg-[#1E252F] hover:bg-[#262E3A] border border-[#262E3A] text-xs font-medium text-[#F3F4F6] transition">导出本地档案 JSON</button>
+          <button id="btn-import-backup" class="gc-tap px-3 py-2 rounded bg-[#1E252F] hover:bg-[#262E3A] border border-[#262E3A] text-xs font-medium text-[#00A8E8] transition">导入备份 JSON</button>
           <input type="file" id="input-import-backup" accept=".json,application/json" class="hidden">
         </div>
       </div>
 
-      <!-- Optional LLM & Garmin CN Gateway -->
-      <div class="card card-top-purple p-5 space-y-4">
-        <h3 class="text-base font-bold text-white">接口预留：LLM 文案润色与佳明代理</h3>
-        <p class="text-[11px] text-amber-300/90">以下为后续版本预留配置槽位（当前纯本地确定性引擎独立运行，暂未发起外部 LLM / 佳明请求）。</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- Card 2: Independent Workout Output, Push Contract & Hardware Preferences -->
+      <div class="lg:col-span-5 card card-top-green p-3 lg:p-4 space-y-3 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-[#F3F4F6]">课表输出与设备偏好（Garmin / NEO 2T）</h3>
+          <span class="gc-label">DSL &amp; PUSH</span>
+        </div>
+        <p class="text-[11px] text-[#8B949E]">以下为全局硬件与推送格式偏好，不改变排课计划本身，修改后对当前课表的 DSL 预览与 Intervals.icu 推送立即生效。</p>
+        <div class="space-y-2.5 pt-1">
+          <label class="flex items-start gap-2.5 p-2.5 rounded bg-[#0B0E11] border border-[#262E3A] hover:border-[#007CC3] cursor-pointer transition">
+            <input type="checkbox" id="set-holiday-note" class="w-4 h-4 mt-0.5 accent-[#007CC3] shrink-0">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-[#F3F4F6]">推送日历契约：假期首日自动写入 0 TSS 占位 NOTE</div>
+              <div class="text-[11px] text-[#8B949E] mt-0.5">检测到云端 HOLIDAY/SICK/INJURED 时自动跳过排课，并在首日写入休整占位说明。</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-2.5 rounded bg-[#0B0E11] border border-[#262E3A] hover:border-[#007CC3] cursor-pointer transition">
+            <input type="checkbox" id="set-single-point-pwr" class="w-4 h-4 mt-0.5 accent-[#00A8E8] shrink-0">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-[#F3F4F6]">DSL 功率目标改用单点百分比</div>
+              <div class="text-[11px] text-[#8B949E] mt-0.5">默认关闭（输出约 10–15W 对称区间，佳明码表/NEO 2T 推荐）；测试台阶与短冲刺始终保持精确单点。</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-2.5 rounded bg-[#0B0E11] border border-[#262E3A] hover:border-[#007CC3] cursor-pointer transition">
+            <input type="checkbox" id="set-auto-cadence" class="w-4 h-4 mt-0.5 accent-[#2ECC71] shrink-0">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-[#F3F4F6]">常规分段自动补全推荐踏频</div>
+              <div class="text-[11px] text-[#8B949E] mt-0.5">默认关闭，严格尊重原课程库 91/136 堂自由踏频设计；开启后为无踏频分段补入 85–95 rpm 提示。</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Card 3: Optional LLM & Garmin CN Gateway -->
+      <div class="lg:col-span-12 card card-top-purple p-3 lg:p-4 space-y-3 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-[#F3F4F6]">接口预留：LLM 文案润色与佳明代理</h3>
+          <span class="gc-label">RESERVED</span>
+        </div>
+        <p class="text-[11px] text-[#F39C12]">以下为后续版本预留配置槽位（当前纯本地确定性引擎独立运行，暂未发起外部 LLM / 佳明请求）。</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">LLM 润色引擎（默认关闭）</label>
+            <label class="block text-[11px] text-[#8B949E] mb-1">LLM 润色引擎（默认关闭）</label>
             <select id="set-llm-provider" class="w-full px-2.5 py-1.5 text-sm">
               <option value="none">关闭（纯本地确定性引擎）</option>
               <option value="deepseek">DeepSeek (OpenAI 兼容)</option>
@@ -968,37 +1066,50 @@ tailwind.config = {
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">LLM API Key（可选）</label>
-            <input type="password" id="set-llm-key" placeholder="sk-... 或 AIza..." class="w-full px-3 py-1.5 text-sm font-mono">
-          </div>
-        </div>
-        <div class="space-y-2.5 pt-2 border-t border-garmin-border">
-          <div class="text-xs font-semibold text-amber-300">中国区佳明 Personal API 备选接入</div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">HTTPS 边缘代理网关地址（如 Cloudflare Worker）</label>
-            <input type="text" id="set-garmin-proxy" placeholder="https://your-worker.workers.dev" class="w-full px-3 py-1.5 text-sm font-mono">
+            <label class="block text-[11px] text-[#8B949E] mb-1">LLM API Key（可选）</label>
+            <input type="password" id="set-llm-key" placeholder="sk-... 或 AIza..." class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Garmin CN Personal API Key (GCDC_...)</label>
-            <input type="password" id="set-garmin-key" placeholder="GCDC_..." class="w-full px-3 py-1.5 text-sm font-mono">
+            <label class="block text-[11px] text-[#8B949E] mb-1">中国区佳明代理网关（Cloudflare Worker）</label>
+            <input type="text" id="set-garmin-proxy" placeholder="https://your-worker.workers.dev" class="w-full px-2.5 py-1.5 text-sm font-mono">
+          </div>
+          <div>
+            <label class="block text-[11px] text-[#8B949E] mb-1">Garmin CN Personal API Key (GCDC_...)</label>
+            <input type="password" id="set-garmin-key" placeholder="GCDC_..." class="w-full px-2.5 py-1.5 text-sm font-mono">
           </div>
         </div>
       </div>
     </div>
   </section>
 </main>
+</div>
 
-<!-- Mobile Bottom Nav -->
-<nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0d131d]/95 backdrop-blur border-t border-garmin-border grid grid-cols-5 py-2 text-[11px]" id="mobile-nav">
-  <button data-tab="workouts" class="mobile-nav-btn active flex flex-col items-center gap-0.5 text-slate-400"><span>📅</span><span>课程</span></button>
-  <button data-tab="planner" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-slate-400"><span>⚙️</span><span>排课</span></button>
-  <button data-tab="history" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-slate-400"><span>📊</span><span>复盘</span></button>
-  <button data-tab="analytics" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-slate-400"><span>📈</span><span>状态</span></button>
-  <button data-tab="settings" class="mobile-nav-btn flex flex-col items-center gap-0.5 text-slate-400"><span>🔧</span><span>设置</span></button>
+<!-- Mobile Fixed Bottom Nav (< 1024px, 56px + safe-area) -->
+<nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 text-[11px]" id="mobile-nav">
+  <button data-tab="workouts" class="mobile-nav-btn active flex flex-col items-center justify-center gap-0.5">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>课程</span>
+  </button>
+  <button data-tab="planner" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+    <span>排课</span>
+  </button>
+  <button data-tab="history" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+    <span>复盘</span>
+  </button>
+  <button data-tab="analytics" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span>状态</span>
+  </button>
+  <button data-tab="settings" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>设置</span>
+  </button>
 </nav>
 
 <!-- Generic In-Page Modal -->
-<div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm">
+<div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-[#0B0E11]/85">
   <div id="modal-center" class="w-full h-full flex items-center justify-center p-4">
   <div class="card max-w-xl w-full p-5 space-y-4 max-h-[85vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b border-garmin-border pb-2.5">
@@ -1020,7 +1131,7 @@ const WORKOUT_CATALOG = __CATALOG_JSON__;
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v17.3';
+const APP_VERSION = 'v17.4';
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
 const DAY_NAMES = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
@@ -2186,10 +2297,11 @@ function buildWeekPlan(wNum, pool, prod, recentIds, contextOpts = {}) {
   } else if (isTcReset) {
     targetWkTss = Math.round(Math.min(targetWkTss, refBuild) * 0.85);
   } else if (!isDeload) {
-    // v17.3 (Q6): Exempt needConsolidate from wkTssMin floor so -10% consolidation is never clamped back
+    // v17.3 (Q6) + v17.4 (N3): Exempt needConsolidate from wkTssMin & apply -10% AFTER capMax ceiling
     if (lim.wkTssEn && !g4Active && !needConsolidate) targetWkTss = Math.max(Math.min(lim.wkTssMin, capMax), Math.min(lim.wkTssMax, targetWkTss));
     else if (lim.wkTssEn) targetWkTss = Math.min(lim.wkTssMax, targetWkTss);
     targetWkTss = Math.min(targetWkTss, capMax);
+    if (needConsolidate) targetWkTss = Math.min(targetWkTss, Math.round(Math.min(lim.wkTssEn ? lim.wkTssMax : capMax, capMax) * 0.90));
   } else {
     // v17.3 (Q2): Wire gentleDeload 0.60 directly into deload target
     targetWkTss = Math.round(refBuild * (cfg.gentleDeload ? 0.60 : (deloadDayDrop ? 0.61 : (goalMode === 'maintain' ? 0.68 : 0.73))));
@@ -2643,12 +2755,13 @@ function generateFullPlan(persist = true) {
   const w1 = weeks[0];
   if (w1 && w1.startDate < todayStr && addDays(w1.startDate, 6) >= todayStr) {
     const totalTrain = w1.days.filter(d => !!d.workoutId).length;
-    let remainTrain = 0;
+    let remainTrain = 0, completedTrain = 0;
     for (const d of w1.days) {
       if (d.date < todayStr) {
         d.past = true;
         if (completedRideDates.has(d.date)) {
           d.skipped = false;
+          if (d.workoutId) completedTrain++;
         } else {
           d.skipped = true;
         }
@@ -2656,10 +2769,11 @@ function generateFullPlan(persist = true) {
         remainTrain++;
       }
     }
+    const activeTrainDays = remainTrain + completedTrain;
     w1.partial = true;
     w1.remainTrainDays = remainTrain;
     w1.totalTrainDays = totalTrain;
-    w1.targetWkTss = totalTrain > 0 ? Math.round((w1.targetWkTss || 200) * (remainTrain / totalTrain)) : 0;
+    w1.targetWkTss = totalTrain > 0 ? Math.round((w1.targetWkTss || 200) * (activeTrainDays / totalTrain)) : 0;
     w1.originalDays = JSON.parse(JSON.stringify(w1.days));
   }
 
@@ -2908,7 +3022,7 @@ function renderPowerSvg(segs, ftp, w = null) {
   const maxP = Math.max(1.15, ...segs.map(s => s[4] === 'r' ? Math.max(s[2], s[3]) : 0.8));
   const W = 720, H = 150, padB = 24, padL = 36, chartW = W - padL - 10, chartH = H - padB - 12;
   let x = padL, bars = '';
-  const colorFor = p => p < 0.56 ? '#64748b' : p < 0.76 ? '#0ea5e9' : p < 0.88 ? '#10b981' : p < 0.96 ? '#f59e0b' : p < 1.06 ? '#f97316' : '#ef4444';
+  const colorFor = p => p < 0.56 ? '#484F58' : p < 0.76 ? '#00A8E8' : p < 0.88 ? '#2ECC71' : p < 0.96 ? '#F39C12' : '#E74C3C';
   const roleZh = { W: '热身', M: '主项', R: '恢复', C: '冷身' };
   const halfPct = Math.min(3, Math.max(1, Math.floor((7.5 / Math.max(100, ftp || 175)) * 100)));
 
@@ -2947,15 +3061,18 @@ function renderPowerSvg(segs, ftp, w = null) {
     x += bw;
   });
   const ftpY = (H - padB - (1.0 / maxP) * chartH).toFixed(1);
-  return `<div class="relative"><svg viewBox="0 0 ${W} ${H}" class="w-full h-36">
-    <line x1="${padL}" y1="${ftpY}" x2="${W-10}" y2="${ftpY}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4,3"/>
-    <text x="${padL-4}" y="${+ftpY+4}" text-anchor="end" font-size="10" fill="#f59e0b" font-family="JetBrains Mono">FTP</text>
+  const midY = (H - padB - (0.65 / maxP) * chartH).toFixed(1);
+  return `<div class="relative touch-none select-none"><svg viewBox="0 0 ${W} ${H}" class="w-full h-36">
+    <line x1="${padL}" y1="${midY}" x2="${W-10}" y2="${midY}" stroke="#21262D" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="${padL}" y1="${ftpY}" x2="${W-10}" y2="${ftpY}" stroke="#F39C12" stroke-width="1" stroke-dasharray="4,3"/>
+    <text x="${padL-4}" y="${+ftpY+4}" text-anchor="end" font-size="10" fill="#F39C12" font-family="JetBrains Mono">FTP</text>
     ${bars}
-    <line x1="${padL}" y1="${H-padB}" x2="${W-10}" y2="${H-padB}" stroke="#334155" stroke-width="1"/>
-    <text x="${padL}" y="${H-6}" font-size="10" fill="#94a3b8" font-family="JetBrains Mono">0m</text>
-    <text x="${W/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="JetBrains Mono">${Math.round(totalSec/120)}m</text>
-    <text x="${W-10}" y="${H-6}" text-anchor="end" font-size="10" fill="#94a3b8" font-family="JetBrains Mono">${Math.round(totalSec/60)}m (${ftp}W 基准)</text>
-  </svg><div id="svg-seg-tooltip" class="hidden pointer-events-none absolute z-20 px-2.5 py-1.5 rounded-lg bg-[#0d131d]/95 border border-sky-400/60 shadow-xl text-[11px] leading-snug text-slate-200 whitespace-nowrap"></div></div>`;
+    <line id="svg-crosshair" x1="0" y1="8" x2="0" y2="${H-padB}" stroke="#F3F4F6" stroke-width="1" stroke-dasharray="2,2" opacity="0"/>
+    <line x1="${padL}" y1="${H-padB}" x2="${W-10}" y2="${H-padB}" stroke="#262E3A" stroke-width="1"/>
+    <text x="${padL}" y="${H-6}" font-size="10" fill="#484F58" font-family="JetBrains Mono">0m</text>
+    <text x="${W/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="#484F58" font-family="JetBrains Mono">${Math.round(totalSec/120)}m</text>
+    <text x="${W-10}" y="${H-6}" text-anchor="end" font-size="10" fill="#484F58" font-family="JetBrains Mono">${Math.round(totalSec/60)}m (${ftp}W)</text>
+  </svg><div id="svg-seg-tooltip" class="hidden pointer-events-none absolute z-20 px-2.5 py-1.5 rounded bg-[#0B0E11] border border-[#262E3A] text-[11px] leading-snug text-[#F3F4F6] whitespace-nowrap font-mono tabular-nums"></div></div>`;
 }
 
 function getWeekSummary(wk, flt) {
@@ -3284,19 +3401,43 @@ function renderWorkoutsTab() {
   const svgBox = document.getElementById('det-svg-container');
   svgBox.innerHTML = renderPowerSvg(segs, ftp, sw);
   const tipEl = svgBox.querySelector('#svg-seg-tooltip');
-  if (tipEl) {
+  const crossEl = svgBox.querySelector('#svg-crosshair');
+  const svgEl = svgBox.querySelector('svg');
+  if (tipEl && svgEl) {
+    const showSegAt = (clientX, clientY, poly) => {
+      if (!poly) return;
+      const rect = svgBox.getBoundingClientRect();
+      tipEl.innerHTML = `<div class="font-bold text-[#F3F4F6]">${poly.dataset.title}</div><div class="text-[#00A8E8]">功率：${poly.dataset.pwr}</div><div class="text-[#F39C12]">踏频：${poly.dataset.cad}</div>`;
+      tipEl.classList.remove('hidden');
+      const left = Math.min(Math.max(6, clientX - rect.left + 10), Math.max(6, rect.width - 210));
+      const top = Math.max(4, clientY - rect.top - 56);
+      tipEl.style.left = left + 'px';
+      tipEl.style.top = top + 'px';
+      if (crossEl && rect.width > 0) {
+        const vx = ((clientX - rect.left) / rect.width) * 720;
+        crossEl.setAttribute('x1', vx.toFixed(1));
+        crossEl.setAttribute('x2', vx.toFixed(1));
+        crossEl.setAttribute('opacity', '0.65');
+      }
+    };
+    const hideTip = () => {
+      tipEl.classList.add('hidden');
+      if (crossEl) crossEl.setAttribute('opacity', '0');
+    };
     svgBox.querySelectorAll('.svg-seg').forEach(poly => {
-      poly.addEventListener('mousemove', e => {
-        const rect = svgBox.getBoundingClientRect();
-        tipEl.innerHTML = `<div class="font-bold text-white">${poly.dataset.title}</div><div class="font-mono text-sky-300">功率：${poly.dataset.pwr}</div><div class="font-mono text-amber-300">踏频：${poly.dataset.cad}</div>`;
-        tipEl.classList.remove('hidden');
-        const left = Math.min(Math.max(8, e.clientX - rect.left + 12), Math.max(8, rect.width - 230));
-        const top = Math.max(4, e.clientY - rect.top - 58);
-        tipEl.style.left = left + 'px';
-        tipEl.style.top = top + 'px';
-      });
-      poly.addEventListener('mouseleave', () => tipEl.classList.add('hidden'));
+      poly.addEventListener('mousemove', e => showSegAt(e.clientX, e.clientY, poly));
+      poly.addEventListener('mouseleave', hideTip);
     });
+    const scrubTouch = e => {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      const poly = el && el.classList && el.classList.contains('svg-seg') ? el : null;
+      if (poly) { e.preventDefault(); showSegAt(t.clientX, t.clientY, poly); }
+    };
+    svgEl.addEventListener('touchstart', scrubTouch, { passive: false });
+    svgEl.addEventListener('touchmove', scrubTouch, { passive: false });
+    svgEl.addEventListener('touchend', hideTip);
   }
   document.getElementById('det-dsl-pre').textContent = dsl;
   const chk = document.getElementById('det-dsl-check');
@@ -3349,6 +3490,12 @@ function renderPlannerTab() {
   const rdRow = document.getElementById('cfg-race-date-row');
   if (rdRow) rdRow.classList.toggle('hidden', !cfg.raceTaper);
   setValSafe('cfg-race-date', cfg.raceDate || '');
+  const rdInp = document.getElementById('cfg-race-date');
+  if (rdInp && cfg.startDate) {
+    const planMon = mondayOfDateStr(cfg.startDate);
+    rdInp.min = planMon;
+    rdInp.max = addDays(planMon, (cfg.weeks || 12) * 7 - 1);
+  }
   setValSafe('cfg-hi-pref', cfg.hiPref || 'auto');
 
   // Render dynamic weekly training days & long days toggles
@@ -4420,8 +4567,9 @@ function buildPlanProposals() {
   // v17.1 + v17.3 (S5): Consecutive 2-day low HRV or <6h sleep (freshness <=2d, max 1 downgrade/wk) -> propose downgrading next upcoming HI to easy Z2
   if (curWk && !curWk.locked && (STATE.wellness || []).length >= 2 && !curWk.days.some(d => d._lowRecDowngraded)) {
     const wRecent2 = STATE.wellness.slice(-2);
-    const latestWDate = String((wRecent2[wRecent2.length - 1] && wRecent2[wRecent2.length - 1].id) || '').slice(0, 10);
-    const isFreshWell = !!(latestWDate && latestWDate >= addDays(todayStr, -2));
+    const lastWObj = wRecent2[wRecent2.length - 1] || {};
+    const latestWDate = String(lastWObj.date || lastWObj.id || '').slice(0, 10);
+    const isFreshWell = !!(/^\d{4}-\d{2}-\d{2}$/.test(latestWDate) && latestWDate >= addDays(todayStr, -2));
     const hrv2 = wRecent2.map(x => x.hrv || x.hrvSDNN || null).filter(v => v != null && v > 10);
     const sleep2 = wRecent2.map(x => x.sleepSecs ? x.sleepSecs / 3600 : null).filter(v => v != null && v > 1);
     const lowHrv2d = !!(isFreshWell && hrv2.length === 2 && prod.avgHrv != null && hrv2.every(v => v < prod.avgHrv * 0.93));
@@ -4787,16 +4935,18 @@ function renderAnalyticsTab() {
   const labels = well.length ? well.map(w => w.id.slice(5)) : ['D-28','D-21','D-14','D-7','今日'];
   const ctlData = well.length ? well.map(w => +(w.ctl||0).toFixed(1)) : [48,50,51,53,55];
   const atlData = well.length ? well.map(w => +(w.atl||0).toFixed(1)) : [45,52,55,58,60];
+  const isMobChart = typeof window !== 'undefined' && window.innerWidth < 640;
+  const gcTooltip = { backgroundColor: '#0B0E11', borderColor: '#262E3A', borderWidth: 1, titleColor: '#F3F4F6', bodyColor: '#F3F4F6', cornerRadius: 4, displayColors: true };
   if (chartReady('chart-pmc')) chartPmc = new Chart(document.getElementById('chart-pmc').getContext('2d'), {
     type: 'line',
     data: {
       labels,
       datasets: [
-        { label: 'CTL 体能', data: ctlData, borderColor: '#007cc3', tension: 0.3, pointRadius: 2 },
-        { label: 'ATL 疲劳', data: atlData, borderColor: '#f59e0b', tension: 0.3, pointRadius: 2 }
+        { label: 'CTL 体能', data: ctlData, borderColor: '#007CC3', borderWidth: 2, tension: 0.25, pointRadius: isMobChart ? 0 : 2 },
+        { label: 'ATL 疲劳', data: atlData, borderColor: '#F39C12', borderWidth: 2, tension: 0.25, pointRadius: isMobChart ? 0 : 2 }
       ]
     },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } }, scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } } } }
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: !isMobChart, labels: { color: '#8B949E', font: { size: 11 } } }, tooltip: gcTooltip }, scales: { x: { grid: { display: false }, ticks: { color: '#484F58', maxTicksLimit: isMobChart ? 3 : 8 } }, y: { border: { display: false }, ticks: { color: '#484F58' }, grid: { color: '#21262D', tickLength: 0 } } } }
   });
 
   // Dual Indoor vs Outdoor PDC Chart with 250s / 470s / 1350s criteria
@@ -4804,15 +4954,15 @@ function renderAnalyticsTab() {
   const pdcSecs = [180, 250, 300, 470, 720, 1200, 1350, 3600];
   const pdcLabels = ['3m', '250s(RAMP)', '5m', '470s(MAP)', '12m', '20m', '1350s(FTP)', '60m'];
   const allVals = STATE.powerCurve90d ? pdcSecs.map(sec => expectedPowerFromCurve(STATE.powerCurve90d, sec)) : [220,210,205,191,180,174,174,168];
-  const datasets = [{ label: '90天综合/户外 PDC (W)', data: allVals, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.25 }];
+  const datasets = [{ label: '90天综合/户外 PDC (W)', data: allVals, borderColor: '#2ECC71', backgroundColor: 'rgba(46,204,113,0.10)', borderWidth: 2, fill: true, tension: 0.25 }];
   if (STATE.powerCurveIndoor90d) {
     const inVals = pdcSecs.map(sec => expectedPowerFromCurve(STATE.powerCurveIndoor90d, sec));
-    datasets.push({ label: '90天室内骑行台 PDC (W)', data: inVals, borderColor: '#a855f7', borderDash: [5, 4], tension: 0.25 });
+    datasets.push({ label: '90天室内骑行台 PDC (W)', data: inVals, borderColor: '#00A8E8', borderWidth: 2, borderDash: [5, 4], tension: 0.25 });
   }
   if (chartReady('chart-pdc')) chartPdc = new Chart(document.getElementById('chart-pdc').getContext('2d'), {
     type: 'line',
     data: { labels: pdcLabels, datasets },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } }, scales: { x: { ticks: { color: '#94a3b8', font: { size: 10 } } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } } } }
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: !isMobChart, labels: { color: '#8B949E', font: { size: 11 } } }, tooltip: gcTooltip }, scales: { x: { grid: { display: false }, ticks: { color: '#484F58', font: { size: 10 }, maxTicksLimit: isMobChart ? 4 : 8 } }, y: { border: { display: false }, ticks: { color: '#484F58' }, grid: { color: '#21262D', tickLength: 0 } } } }
   });
 }
 
@@ -5627,7 +5777,9 @@ document.getElementById('btn-sunday-refresh').addEventListener('click', () => {
   const decVals = wkActs.map(a => a.decoupling).filter(v => typeof v === 'number' && Math.abs(v) < 30);
   const avgDecoupling = decVals.length ? +(decVals.reduce((s, v) => s + v, 0) / decVals.length).toFixed(1) : null;
   const sunDay = curWk.days[6];
-  const prevSundayHard = !!(sunDay && sunDay.role === 'HI' && sunDay.workoutId && !sunDay.skipped);
+  const sunDate = sunDay ? sunDay.date : wkEnd;
+  const sunActHard = wkActs.some(a => (a.start_date_local || '').slice(0, 10) === sunDate && (Number(a.icu_intensity || 0) >= 85 || Number(a.icu_training_load || 0) >= 70));
+  const prevSundayHard = !!(sunActHard || (sunDay && sunDay.role === 'HI' && sunDay.workoutId && !sunDay.skipped));
 
   const recentIds = new Set(curWk.days.map(d => d.workoutId).filter(Boolean));
   const pool = getFilteredPool(flt);
@@ -5688,6 +5840,8 @@ document.getElementById('btn-sunday-refresh').addEventListener('click', () => {
   ]);
 });
 document.getElementById('btn-sync-top').addEventListener('click', syncIntervalsData);
+const mobSyncBtn = document.getElementById('btn-sync-mobile');
+if (mobSyncBtn) mobSyncBtn.addEventListener('click', syncIntervalsData);
 document.getElementById('btn-test-icu').addEventListener('click', syncIntervalsData);
 document.getElementById('btn-fetch-streams').addEventListener('click', fetchSelectedStreams);
 document.getElementById('hist-type-filter').addEventListener('change', renderHistoryTab);
