@@ -245,6 +245,13 @@ tailwind.config = {
   }
   #modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(11,14,17,0.86); }
   #modal-center { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0.75rem; }
+  .ana-subtab-btn { padding: 0.45rem 0.85rem; border-radius: 6px; border: 1px solid var(--gc-border); background: #151A21; color: #94a3b8; font-size: 0.78rem; font-weight: 600; transition: all 0.15s; text-align: center; }
+  .ana-subtab-btn:hover { color: #F3F4F6; border-color: #3b4656; }
+  .ana-subtab-btn.active { background: #007CC3; color: #ffffff; border-color: #007CC3; }
+  .ana-seg-btn { padding: 0.25rem 0.6rem; border-radius: 5px; border: 1px solid var(--gc-border); background: #0d131d; color: #94a3b8; font-size: 0.72rem; font-weight: 600; transition: all 0.15s; }
+  .ana-seg-btn:hover { color: #F3F4F6; }
+  .ana-seg-btn.active { background: #007CC3; color: #ffffff; border-color: #007CC3; }
+  .ana-bf-grid { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: center; gap: 0.45rem; }
   @media (max-width: 639px) {
     .card { min-width: 0; max-width: 100%; overflow-x: hidden; }
     #plan-active-wrapper, #tab-workouts, #tab-planner, #tab-fueling, #tab-history, #tab-analytics, #tab-settings, #tab-coach { max-width: 100%; min-width: 0; }
@@ -260,7 +267,7 @@ tailwind.config = {
     <div class="min-w-0">
       <div class="flex items-center gap-1.5">
         <span class="text-sm font-bold text-[#F3F4F6] tracking-tight truncate">CAD Planning</span>
-        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v18.2</span>
+        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v19.0</span>
       </div>
       <div class="text-[11px] text-[#8B949E] font-mono truncate mt-0.5" id="hdr-subline">FTP — · 课程池加载中</div>
     </div>
@@ -314,7 +321,7 @@ tailwind.config = {
   <div class="flex items-center gap-2 min-w-0">
     <div class="w-7 h-7 rounded bg-[#007CC3] flex items-center justify-center text-white font-bold text-[11px] shrink-0">CAD</div>
     <span class="text-sm font-bold text-[#F3F4F6] truncate">CAD Planning</span>
-    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v18.2</span>
+    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v19.0</span>
   </div>
   <div class="flex items-center gap-1.5 shrink-0">
     <button type="button" id="btn-coach-mobile" data-tab="coach" class="hidden min-h-[36px] px-2.5 py-1 rounded bg-[#151A21] border border-[#007CC3] text-[#00A8E8] text-xs font-semibold shrink-0">AI教练</button>
@@ -821,116 +828,332 @@ tailwind.config = {
     </div>
   </section>
 
-  <!-- TAB 4: ANALYTICS & 5x6 STATE MACHINE & FTP BASIS & PDC CALCULATOR -->
+  <!-- TAB 4: ANALYTICS (v19.0 4-SUBTAB ARCHITECTURE) -->
   <section id="tab-analytics" class="hidden space-y-5">
-    <!-- Row 1: 5x6 Readiness x Growth + 28d Load Focus + Structured FTP Basis (250/470/1350s) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <div class="card card-top-green p-4 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-1.5">
-          <span class="text-xs font-semibold text-slate-400">二维训练状态机</span>
-          <div class="flex items-center gap-1.5">
-            <span id="ana-readiness-badge" class="pill bg-emerald-500/15 text-emerald-400">中性平稳</span>
-            <span id="ana-growth-badge" class="pill bg-sky-500/15 text-sky-300">体能维持</span>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-          <div><div class="text-[11px] text-slate-400">CTL 体能</div><div id="ana-ctl" class="text-lg font-mono font-bold text-sky-400">--</div></div>
-          <div><div class="text-[11px] text-slate-400">ATL 疲劳</div><div id="ana-atl" class="text-lg font-mono font-bold text-amber-400">--</div></div>
-          <div><div class="text-[11px] text-slate-400" title="EWMA 急性/慢性负荷比 (ATL ÷ CTL)">ACWR(EWMA)</div><div id="ana-acwr" class="text-lg font-mono font-bold text-emerald-400">--</div></div>
-          <div><div class="text-[11px] text-slate-400">准备度</div><div id="ana-ready" class="text-lg font-mono font-bold text-purple-400">--</div></div>
-        </div>
-        <div id="ana-wellness-line" class="text-[11px] font-mono text-slate-400">睡眠 -- · HRV -- · 静息心率 --</div>
-        <p id="ana-prod-desc" class="text-xs text-slate-300 leading-relaxed">同步 Intervals 后自动核算 5×6 二维状态矩阵，解耦单日保护与周负荷方向。</p>
-        <div id="ana-guardrails-bar" class="flex flex-wrap gap-1.5 pt-1"></div>
-      </div>
-
-      <div class="card card-top-blue p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-400">28 天训练负荷重点</span>
-          <span class="text-[11px] font-mono text-slate-400">目标 55/32/13%</span>
-        </div>
-        <div class="space-y-2 pt-1" id="ana-load-focus-bars">
-          <div>
-            <div class="flex justify-between text-xs mb-1"><span class="text-sky-300">低有氧 (Z1–Z2)</span><span id="lf-low-pct" class="font-mono">--%</span></div>
-            <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div id="lf-low-bar" class="h-full bg-sky-500" style="width:55%"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between text-xs mb-1"><span class="text-amber-300">高有氧 (Z3–Z4)</span><span id="lf-high-pct" class="font-mono">--%</span></div>
-            <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div id="lf-high-bar" class="h-full bg-amber-500" style="width:32%"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between text-xs mb-1"><span class="text-rose-300">无氧 / VO2 (Z5–Z7)</span><span id="lf-ana-pct" class="font-mono">--%</span></div>
-            <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div id="lf-ana-bar" class="h-full bg-rose-500" style="width:13%"></div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card card-top-purple p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-400">结构化 FTP 基准模型</span>
-          <button id="btn-open-ftp-modal" class="text-xs font-semibold text-purple-300 hover:text-purple-200 underline">管理与采纳</button>
-        </div>
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <div><div class="text-[11px] text-slate-400">当前采纳</div><div id="ftp-cur-val" class="text-xl font-mono font-bold text-white">--W</div></div>
-          <div><div class="text-[11px] text-slate-400">1350s 判据</div><div id="ftp-env-val" class="text-xl font-mono font-bold text-purple-400">--W</div></div>
-          <div><div class="text-[11px] text-slate-400">470s / 250s</div><div id="ftp-act-val" class="text-sm font-mono font-bold text-slate-300 mt-1">--/--</div></div>
-        </div>
-        <div id="ftp-basis-meta" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
-        <p id="ftp-advice-note" class="text-xs text-slate-400">采用 250s(RAMP) / 470s(MAP) / 1350s(FTP) 实证判据刻度；备选口径由你手动确认后生效。</p>
-      </div>
+    <!-- Secondary Sub-Navigation -->
+    <div id="analytics-subnav" class="grid grid-cols-2 sm:inline-flex gap-1.5">
+      <button type="button" data-ana-subtab="overview" class="ana-subtab-btn active">体能与负荷</button>
+      <button type="button" data-ana-subtab="power" class="ana-subtab-btn">功率档案</button>
+      <button type="button" data-ana-subtab="hr" class="ana-subtab-btn">心率与效率</button>
+      <button type="button" data-ana-subtab="metabolic" class="ana-subtab-btn">代谢与耐久（实验）</button>
     </div>
 
-    <!-- Row 2: Expected Power Calculator (PDC Interpolation) + Normalized W/kg Rider Profile -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-5 card card-top-blue p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-sm font-bold text-white">任意时长预期功率计算器</span>
-          <span class="text-[11px] font-mono text-slate-400">PDC 分段插值 + 外推</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button data-ep-min="5" class="ep-preset px-2 py-1 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300">5m</button>
-          <button data-ep-min="20" class="ep-preset px-2 py-1 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300">20m</button>
-          <button data-ep-min="22.5" class="ep-preset px-2 py-1 rounded bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-xs font-mono text-purple-200">1350s</button>
-          <button data-ep-min="45" class="ep-preset px-2 py-1 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300">45m</button>
-          <button data-ep-min="60" class="ep-preset px-2 py-1 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300">1h</button>
-          <button data-ep-min="120" class="ep-preset px-2 py-1 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300">2h</button>
-          <button data-ep-min="180" class="ep-preset px-2 py-1 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300">3h</button>
-        </div>
-        <div class="flex items-center gap-2">
-          <label class="text-xs text-slate-400 shrink-0">目标时长 (分钟)</label>
-          <input type="number" id="ep-minutes-input" value="22.5" min="0.1" max="240" step="0.5" class="w-24 px-2.5 py-1 text-sm font-mono">
-          <span id="ep-result-watts" class="ml-auto text-xl font-mono font-bold text-sky-400">-- W</span>
-        </div>
-        <div id="ep-result-meta" class="text-xs font-mono text-slate-400 bg-[#0d131d] border border-garmin-border rounded-lg px-3 py-2">
-          同步 Intervals.icu 90 天功率曲线后可实时估算任意爬坡或赛段目标功率。
-        </div>
-      </div>
-
-      <div class="lg:col-span-7 card card-top-amber p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-bold text-white">归一化 W/kg 分级与骑手画像</span>
-            <span id="wkg-tier-badge" class="pill bg-amber-500/20 text-amber-300 border border-amber-500/35">待同步</span>
+    <!-- SUBTAB 1: OVERVIEW (FITNESS, LOAD & ZONE BUTTERFLY) -->
+    <div id="ana-panel-overview" class="space-y-5">
+      <!-- Row 1: 5x6 Readiness x Growth + 28d Load Focus + Structured FTP Basis (250/470/1350s) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="card card-top-green p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-xs font-semibold text-slate-400">二维训练状态机</span>
+            <div class="flex items-center gap-1.5">
+              <span id="ana-readiness-badge" class="pill bg-emerald-500/15 text-emerald-400">中性平稳</span>
+              <span id="ana-growth-badge" class="pill bg-sky-500/15 text-sky-300">体能维持</span>
+            </div>
           </div>
-          <span id="wkg-type-badge" class="text-xs font-mono text-sky-300">体重 -- kg</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <div><div class="text-[11px] text-slate-400">CTL 体能</div><div id="ana-ctl" class="text-lg font-mono font-bold text-sky-400">--</div></div>
+            <div><div class="text-[11px] text-slate-400">ATL 疲劳</div><div id="ana-atl" class="text-lg font-mono font-bold text-amber-400">--</div></div>
+            <div><div class="text-[11px] text-slate-400" title="EWMA 急性/慢性负荷比 (ATL ÷ CTL)">ACWR(EWMA)</div><div id="ana-acwr" class="text-lg font-mono font-bold text-emerald-400">--</div></div>
+            <div><div class="text-[11px] text-slate-400">准备度</div><div id="ana-ready" class="text-lg font-mono font-bold text-purple-400">--</div></div>
+          </div>
+          <div id="ana-wellness-line" class="text-[11px] font-mono text-slate-400">睡眠 -- · HRV -- · 静息心率 --</div>
+          <p id="ana-prod-desc" class="text-xs text-slate-300 leading-relaxed">同步 Intervals 后自动核算 5×6 二维状态矩阵，解耦单日保护与周负荷方向。</p>
+          <div id="ana-guardrails-bar" class="flex flex-wrap gap-1.5 pt-1"></div>
         </div>
-        <div id="wkg-bars-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-        <p id="wkg-summary-note" class="text-xs text-slate-400">基于 5 秒 PMAX / 1 分钟无氧 / 5 分钟 MAP / 1350s FTP 推算体重归一化功重比（独立公开标准）。</p>
-      </div>
-    </div>
 
-    <!-- Row 3: PMC & Indoor vs Outdoor Dual PDC Charts -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="card card-top-blue p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400">28 天训练负荷重点</span>
+            <span class="text-[11px] font-mono text-slate-400">目标 55/32/13%</span>
+          </div>
+          <div class="space-y-2 pt-1" id="ana-load-focus-bars">
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="text-sky-300">低有氧 (Z1–Z2)</span><span id="lf-low-pct" class="font-mono">--%</span></div>
+              <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div id="lf-low-bar" class="h-full bg-sky-500" style="width:55%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="text-amber-300">高有氧 (Z3–Z4)</span><span id="lf-high-pct" class="font-mono">--%</span></div>
+              <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div id="lf-high-bar" class="h-full bg-amber-500" style="width:32%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="text-rose-300">无氧 / VO2 (Z5–Z7)</span><span id="lf-ana-pct" class="font-mono">--%</span></div>
+              <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div id="lf-ana-bar" class="h-full bg-rose-500" style="width:13%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-top-purple p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-400">结构化 FTP 基准模型</span>
+            <button id="btn-open-ftp-modal" class="text-xs font-semibold text-purple-300 hover:text-purple-200 underline">管理与采纳</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div><div class="text-[11px] text-slate-400">当前采纳</div><div id="ftp-cur-val" class="text-xl font-mono font-bold text-white">--W</div></div>
+            <div><div class="text-[11px] text-slate-400">1350s 判据</div><div id="ftp-env-val" class="text-xl font-mono font-bold text-purple-400">--W</div></div>
+            <div><div class="text-[11px] text-slate-400">470s / 250s</div><div id="ftp-act-val" class="text-sm font-mono font-bold text-slate-300 mt-1">--/--</div></div>
+          </div>
+          <div id="ftp-basis-meta" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+          <p id="ftp-advice-note" class="text-xs text-slate-400">采用 250s(RAMP) / 470s(MAP) / 1350s(FTP) 实证判据刻度；备选口径由你手动确认后生效。</p>
+        </div>
+      </div>
+
+      <!-- PMC Chart -->
       <div class="card p-4">
         <div class="text-sm font-bold text-white mb-3">PMC 体能与疲劳趋势</div>
         <div class="relative h-64"><canvas id="chart-pmc"></canvas></div>
       </div>
+
+      <!-- Power 7-Zone vs HR 5-Zone Symmetric Butterfly + RPE 8-Level Table -->
+      <div id="ana-butterfly-card" class="card card-top-blue p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold text-white">功率 7 区 vs 心率 5 区对称蝶形分布</div>
+            <div id="ana-butterfly-meta" class="text-[11px] font-mono text-slate-400 mt-0.5">汇总有效骑行区间时长，对比外部输出与内部心血管响应</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-bf-win="28" class="ana-seg-btn active">4W (28天)</button>
+            <button type="button" data-bf-win="84" class="ana-seg-btn">12W (84天)</button>
+          </div>
+        </div>
+        <div id="ana-butterfly-body" class="space-y-2"></div>
+        <details class="bg-[#0d131d] border border-garmin-border rounded-lg p-3">
+          <summary class="cursor-pointer text-xs font-semibold text-sky-300 select-none">展开 RPE 8 档强度对照表（Z1–Z7 + SST × RPE / %FTP / %LTHR / 典型时长）</summary>
+          <div class="overflow-x-auto mt-2.5">
+            <table class="w-full text-xs text-left border-collapse min-w-[460px]">
+              <thead>
+                <tr class="border-b border-garmin-border text-[11px] text-slate-400">
+                  <th class="py-1.5 pr-2 font-semibold">强度区间</th>
+                  <th class="py-1.5 px-2 font-semibold font-mono">RPE</th>
+                  <th class="py-1.5 px-2 font-semibold font-mono">%FTP</th>
+                  <th class="py-1.5 px-2 font-semibold font-mono">%LTHR</th>
+                  <th class="py-1.5 pl-2 font-semibold">典型持续时长</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-garmin-border/50 text-slate-300 font-mono">
+                <tr><td class="py-1.5 pr-2 font-sans text-slate-300">Z1 积极恢复</td><td class="py-1.5 px-2">1–2</td><td class="py-1.5 px-2">&lt;55%</td><td class="py-1.5 px-2">&lt;68%</td><td class="py-1.5 pl-2 font-sans">不限 / 30–60m</td></tr>
+                <tr><td class="py-1.5 pr-2 font-sans text-sky-300">Z2 有氧耐力</td><td class="py-1.5 px-2">3–4</td><td class="py-1.5 px-2">56–75%</td><td class="py-1.5 px-2">69–83%</td><td class="py-1.5 pl-2 font-sans">1.5–6h+</td></tr>
+                <tr><td class="py-1.5 pr-2 font-sans text-emerald-300">Z3 节奏有氧</td><td class="py-1.5 px-2">5</td><td class="py-1.5 px-2">76–87%</td><td class="py-1.5 px-2">84–94%</td><td class="py-1.5 pl-2 font-sans">45m–2.5h</td></tr>
+                <tr><td class="py-1.5 pr-2 font-sans text-amber-300">SST 甜区训练</td><td class="py-1.5 px-2">6</td><td class="py-1.5 px-2">88–94%</td><td class="py-1.5 px-2">91–97%</td><td class="py-1.5 pl-2 font-sans">20–90m</td></tr>
+                <tr><td class="py-1.5 pr-2 font-sans text-orange-300">Z4 乳酸阈值</td><td class="py-1.5 px-2">7</td><td class="py-1.5 px-2">95–105%</td><td class="py-1.5 px-2">95–105%</td><td class="py-1.5 pl-2 font-sans">15–60m</td></tr>
+                <tr><td class="py-1.5 pr-2 font-sans text-rose-300">Z5 最大摄氧</td><td class="py-1.5 px-2">8</td><td class="py-1.5 px-2">106–120%</td><td class="py-1.5 px-2">&gt;105%</td><td class="py-1.5 pl-2 font-sans">3–8m 间歇</td></tr>
+                <tr><td class="py-1.5 pr-2 font-sans text-red-400">Z6 无氧容量</td><td class="py-1.5 px-2">9</td><td class="py-1.5 px-2">121–150%</td><td class="py-1.5 px-2">心率滞后</td><td class="py-1.5 pl-2 font-sans">30s–2m</td></tr>
+                <tr><td class="py-1.5 pr-2 font-sans text-purple-300">Z7 神经冲刺</td><td class="py-1.5 px-2">10</td><td class="py-1.5 px-2">&gt;150%</td><td class="py-1.5 px-2">不适用</td><td class="py-1.5 pl-2 font-sans">5–15s</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- SUBTAB 2: POWER PROFILE (PDC, CALCULATOR, W/KG & 12-DURATION PEAK TABLE) -->
+    <div id="ana-panel-power" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 card card-top-blue p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-bold text-white">任意时长预期功率计算器</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono text-slate-400 hidden sm:inline">PDC 分段插值</span>
+              <button type="button" id="ep-unit-toggle" class="ana-seg-btn font-mono" title="切换 Watts / W/kg 显示">单位: W</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-ep-min="5" class="ep-preset px-2 py-1 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300">5m</button>
+            <button data-ep-min="20" class="ep-preset px-2 py-1 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300">20m</button>
+            <button data-ep-min="22.5" class="ep-preset px-2 py-1 rounded bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-xs font-mono text-purple-200">1350s</button>
+            <button data-ep-min="45" class="ep-preset px-2 py-1 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300">45m</button>
+            <button data-ep-min="60" class="ep-preset px-2 py-1 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300">1h</button>
+            <button data-ep-min="120" class="ep-preset px-2 py-1 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300">2h</button>
+            <button data-ep-min="180" class="ep-preset px-2 py-1 rounded bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-mono text-slate-300">3h</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs text-slate-400 shrink-0">目标时长 (分钟)</label>
+            <input type="number" id="ep-minutes-input" value="22.5" min="0.1" max="240" step="0.5" class="w-24 px-2.5 py-1 text-sm font-mono">
+            <span id="ep-result-watts" class="ml-auto text-xl font-mono font-bold text-sky-400">-- W</span>
+          </div>
+          <div id="ep-result-meta" class="text-xs font-mono text-slate-400 bg-[#0d131d] border border-garmin-border rounded-lg px-3 py-2">
+            同步 Intervals.icu 90 天功率曲线后可实时估算任意爬坡或赛段目标功率。
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 card card-top-amber p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-white">归一化 W/kg 分级与骑手画像</span>
+              <span id="wkg-tier-badge" class="pill bg-amber-500/20 text-amber-300 border border-amber-500/35">待同步</span>
+            </div>
+            <span id="wkg-type-badge" class="text-xs font-mono text-sky-300">体重 -- kg</span>
+          </div>
+          <div id="wkg-bars-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          <p id="wkg-summary-note" class="text-xs text-slate-400">基于 5 秒 PMAX / 1 分钟无氧 / 5 分钟 MAP / 1350s FTP 推算体重归一化功重比（独立公开标准）。</p>
+        </div>
+      </div>
+
       <div class="card p-4">
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="text-sm font-bold text-white">近 90 天功率曲线与室内外对比</div>
           <span class="text-[11px] font-mono text-slate-400">含 250s / 470s / 1350s 判据</span>
         </div>
         <div class="relative h-64"><canvas id="chart-pdc"></canvas></div>
+      </div>
+
+      <!-- 12-Duration Peak Power Table -->
+      <div id="ana-peak-table-card" class="card card-top-green p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm font-bold text-white">近 90 天关键时长峰值功率表</div>
+          <span id="ana-peak-note" class="text-[11px] font-mono text-slate-400">12 档关键时长 · 综合/室内对比</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse min-w-[360px]">
+            <thead>
+              <tr class="border-b border-garmin-border text-[11px] text-slate-400">
+                <th class="py-1.5 pr-2 font-semibold">时长</th>
+                <th class="py-1.5 px-2 font-semibold">全部峰值 (W / W/kg)</th>
+                <th class="py-1.5 px-2 font-semibold">室内峰值</th>
+                <th class="py-1.5 pl-2 font-semibold text-right">%FTP</th>
+              </tr>
+            </thead>
+            <tbody id="ana-peak-tbody" class="divide-y divide-garmin-border/50 font-mono text-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBTAB 3: HR & EFFICIENCY (EF TREND + 8 TID REFERENCE + HRDC PREVIEW) -->
+    <div id="ana-panel-hr" class="hidden space-y-5">
+      <!-- EF Trend Card -->
+      <div id="ef-trend-card" class="card card-top-blue p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold text-white">有氧效率趋势 · EF Trend</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">基于标准化功率 NP ÷ 平均心率（按日加权聚合 + 单次异常日初筛 + 时长加权最小二乘回归）</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-ef-win="42" class="ana-seg-btn">42天</button>
+              <button type="button" data-ef-win="84" class="ana-seg-btn active">84天</button>
+            </div>
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-ef-scope="all" class="ana-seg-btn active">全部</button>
+              <button type="button" data-ef-scope="outdoor" class="ana-seg-btn">室外</button>
+              <button type="button" data-ef-scope="indoor" class="ana-seg-btn">室内</button>
+            </div>
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-ef-steady="1" class="ana-seg-btn active">稳态有氧(推荐)</button>
+              <button type="button" data-ef-steady="0" class="ana-seg-btn">全部骑行</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-2.5">
+            <div class="text-[11px] text-slate-400">纳入 / 有效天数</div>
+            <div id="ef-kpi-days" class="text-base font-mono font-bold text-white mt-0.5">--</div>
+            <div id="ef-kpi-span" class="text-[10px] font-mono text-slate-500 mt-0.5">跨度 --</div>
+          </div>
+          <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-2.5">
+            <div class="text-[11px] text-slate-400">加权 EF 基线</div>
+            <div id="ef-kpi-base" class="text-base font-mono font-bold text-sky-400 mt-0.5">--</div>
+            <div class="text-[10px] font-mono text-slate-500 mt-0.5">W / bpm</div>
+          </div>
+          <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-2.5">
+            <div class="text-[11px] text-slate-400">EF 斜率 (/周)</div>
+            <div id="ef-kpi-slope" class="text-base font-mono font-bold text-emerald-400 mt-0.5">--</div>
+            <div id="ef-kpi-slope-sub" class="text-[10px] font-mono text-slate-500 mt-0.5">窗口变化 --</div>
+          </div>
+          <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-2.5">
+            <div class="text-[11px] text-slate-400">拟合优度 R²</div>
+            <div id="ef-kpi-r2" class="text-base font-mono font-bold text-purple-400 mt-0.5">--</div>
+            <div id="ef-kpi-r2-sub" class="text-[10px] font-mono text-slate-500 mt-0.5">R² ≥ 0.10 显箭头</div>
+          </div>
+        </div>
+
+        <div id="ef-trend-status" class="text-xs text-slate-300 bg-[#0d131d] border border-garmin-border rounded-lg px-3 py-2"></div>
+
+        <div class="relative h-64"><canvas id="chart-ef-trend"></canvas></div>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          注：EF（NP ÷ 平均心率）受气温、散热、疲劳、咖啡因与海拔等环境变量影响，本趋势仅为观察性训练效率指标，不构成绝对能力提升或医疗诊断结论。
+        </p>
+      </div>
+
+      <!-- 8 Training Intensity Distributions (TID) Reference + HRDC v19.1 Preview -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="text-sm font-bold text-white">8 种经典训练强度分布（TID）参照表</div>
+            <span class="text-[11px] font-mono text-slate-400">三区模型 Z1–Z2 / Z3–Z4 / Z5+</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse min-w-[440px]">
+              <thead>
+                <tr class="border-b border-garmin-border text-[11px] text-slate-400">
+                  <th class="py-1.5 pr-2 font-semibold">代码</th>
+                  <th class="py-1.5 px-2 font-semibold">形态名称</th>
+                  <th class="py-1.5 px-2 font-semibold font-mono">三区特征</th>
+                  <th class="py-1.5 pl-2 font-semibold">适用周期与定位</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-garmin-border/50 text-slate-300">
+                <tr><td class="py-1.5 pr-2 font-mono text-sky-300 font-bold">HVLI</td><td class="py-1.5 px-2">高量低强度</td><td class="py-1.5 px-2 font-mono">≥85% / ≤10% / ≤5%</td><td class="py-1.5 pl-2 text-slate-400">冬训基础期、毛细血管与线粒体扩容</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono text-rose-300 font-bold">HIT</td><td class="py-1.5 px-2">高强度主导</td><td class="py-1.5 px-2 font-mono">&lt;60% / &lt;15% / &gt;25%</td><td class="py-1.5 pl-2 text-slate-400">短期冲刺/VO2max 刺激（不宜超过 3 周）</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono text-emerald-300 font-bold">PRMD</td><td class="py-1.5 px-2">金字塔型</td><td class="py-1.5 px-2 font-mono">70–80% / 15–25% / 5–10%</td><td class="py-1.5 pl-2 text-slate-400">最稳健的业余/长距离耐力进阶结构</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono text-amber-300 font-bold">R.PRMD</td><td class="py-1.5 px-2">倒金字塔型</td><td class="py-1.5 px-2 font-mono">&lt;50% / 20–30% / &gt;25%</td><td class="py-1.5 pl-2 text-slate-400">极低时间预算下的短周期专项冲刺</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono text-orange-300 font-bold">THRD</td><td class="py-1.5 px-2">阈值主导型</td><td class="py-1.5 px-2 font-mono">50–60% / 35–45% / &lt;10%</td><td class="py-1.5 pl-2 text-slate-400">计时赛 / 长坡 SST 与乳酸清除专项</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono text-sky-400 font-bold">POL</td><td class="py-1.5 px-2">极化型</td><td class="py-1.5 px-2 font-mono">~80% / &lt;5% / 15–20%</td><td class="py-1.5 pl-2 text-slate-400">高体能水平赛前建峰，高低日反差鲜明</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono text-purple-300 font-bold">R.POL</td><td class="py-1.5 px-2">反极化型</td><td class="py-1.5 px-2 font-mono">&lt;50% / 35–45% / 15–20%</td><td class="py-1.5 pl-2 text-slate-400">多日绕圈赛/高密度模拟赛阶段</td></tr>
+                <tr><td class="py-1.5 pr-2 font-mono text-slate-300 font-bold">EVEN</td><td class="py-1.5 px-2">均衡型</td><td class="py-1.5 px-2 font-mono">~33% / ~33% / ~33%</td><td class="py-1.5 pl-2 text-slate-400">通常提示缺乏高低日分化，易累积灰区疲劳</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 card card-top-purple p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-white">HR Duration Curve</span>
+            <span class="pill bg-purple-500/20 text-purple-300 border border-purple-500/35 font-mono">v19.1 即将上线</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            心率持续时长包络曲线（HRDC）将在 v19.1 上线，支持从 Intervals.icu 拉取 90 天心率曲线，与 PDC 功率曲线联合对比不同时间尺度下的心血管储备与高强心率天花板。
+          </p>
+          <ul class="text-[11px] text-slate-400 space-y-1 list-disc list-inside">
+            <li>1m / 5m / 20m / 60m / 2h 峰值心率包络</li>
+            <li>室内外心率漂移对比（结合散热与补水）</li>
+            <li>自动校验 LTHR 与最大心率基准偏差</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBTAB 4: METABOLIC & DURABILITY (v19.2 EXPERIMENTAL PREVIEW) -->
+    <div id="ana-panel-metabolic" class="hidden space-y-5">
+      <div class="card card-top-purple p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-base font-bold text-white">代谢与耐久模拟实验室</div>
+            <div class="text-xs text-slate-400 mt-0.5">纯本地零后端生理建模路线图，全部算法将在浏览器端离线运行</div>
+          </div>
+          <span class="pill bg-purple-500/20 text-purple-300 border border-purple-500/35 font-mono">v19.2 实验预告</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-3.5 space-y-1.5">
+            <div class="text-xs font-bold text-sky-300 font-mono">1. lactater 实测血乳酸拟合</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              支持手工录入阶梯测试功率与指尖血乳酸（mmol/L），自动拟合多项式曲线并输出 LT1（有氧阈值）、LT2（OBLA 4.0 / Dmax / ModDmax）区间锚点。
+            </p>
+          </div>
+          <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-3.5 space-y-1.5">
+            <div class="text-xs font-bold text-emerald-300 font-mono">2. Mader (2003) 理论代谢模拟</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              基于 VO2max 与 VLamax 双参数方程模拟不同功率下的脂肪氧化（FatMax）、碳水消耗速率与最大乳酸稳态（MLSS），辅助识别爬坡型与冲刺型代谢短板。
+            </p>
+          </div>
+          <div class="bg-[#0d131d] border border-garmin-border rounded-lg p-3.5 space-y-1.5">
+            <div class="text-xs font-bold text-amber-300 font-mono">3. Romijn / Rapoport 双室糖原 Durability</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              结合肌糖原与肝糖原双室储量模型与补给计算器的外源碳水吸收率，推演 3–6 小时后半程「撞墙」风险与 kJ 疲劳后的有效功率衰减曲线。
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1543,7 +1766,7 @@ const WORKOUT_CATALOG = [{"id":"ANA_1MIN","f":"base","n":"ANAEROBIC 8X1 MINUTE",
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v18.2';
+const APP_VERSION = 'v19.0';
 const isRideType = t => /Ride$/i.test(String(t || ''));
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
@@ -4333,7 +4556,11 @@ function renderPlannerTab() {
 }
 
 // ==================== 9. RENDERING: TAB 3 (HISTORY) & TAB 4 (ANALYTICS) ====================
-let chartPmc = null, chartPdc = null, chartRevP = null, chartRevM = null;
+let chartPmc = null, chartPdc = null, chartEfTrend = null, chartRevP = null, chartRevM = null;
+let activeAnalyticsSubtab = 'overview';
+let analyticsButterflyDays = 28;
+let epDisplayUnit = 'watts';
+let efTrendOpts = { windowDays: 84, scope: 'all', steadyOnly: true };
 
 const PDC_STD_SECS = [1,5,15,30,60,120,180,240,250,300,360,420,470,480,540,600,720,900,1200,1350,1500,1800,2400,3600,7200,14400];
 
@@ -5469,6 +5696,11 @@ function updateExpectedPowerUi() {
   const inp = document.getElementById('ep-minutes-input');
   const outW = document.getElementById('ep-result-watts');
   const outM = document.getElementById('ep-result-meta');
+  const unitBtn = document.getElementById('ep-unit-toggle');
+  if (unitBtn) {
+    unitBtn.textContent = epDisplayUnit === 'wkg' ? '单位: W/kg' : '单位: W';
+    unitBtn.classList.toggle('active', epDisplayUnit === 'wkg');
+  }
   if (!inp || !outW) return;
   const mins = Math.max(0.1, Number(inp.value) || 22.5);
   const secs = Math.round(mins * 60);
@@ -5476,12 +5708,529 @@ function updateExpectedPowerUi() {
   const wt = Math.max(35, Number(STATE.settings.weight) || 68);
   const ep = STATE.powerCurve90d ? expectedPowerFromCurve(STATE.powerCurve90d, secs) : null;
   if (ep != null) {
-    outW.textContent = `${ep} W`;
-    outM.textContent = `${mins} 分钟 (${secs}s) 预期持续功率 ${ep}W · 占当前 FTP ${Math.round(ep * 100 / ftp)}% · 功重比 ${(ep / wt).toFixed(2)} W/kg${secs > 3600 ? '（超1h指数外推）' : ''}`;
+    const wkgStr = (ep / wt).toFixed(2);
+    outW.textContent = epDisplayUnit === 'wkg' ? `${wkgStr} W/kg` : `${ep} W`;
+    outM.textContent = `${mins} 分钟 (${secs}s) 预期持续功率 ${ep}W · 占当前 FTP ${Math.round(ep * 100 / ftp)}% · 功重比 ${wkgStr} W/kg${secs > 3600 ? '（超1h指数外推）' : ''}`;
   } else {
-    outW.textContent = '-- W';
+    outW.textContent = epDisplayUnit === 'wkg' ? '-- W/kg' : '-- W';
     outM.textContent = '同步 Intervals.icu 90 天功率曲线后可实时插值任意时长预期功率。';
   }
+}
+
+// ==================== 9.5 ANALYTICS PURE MODELS (v19.0 P0 & P1) ====================
+function addDaysToIso(dateStr, deltaDays) {
+  const [y, m, d] = String(dateStr || '2026-01-01').slice(0, 10).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + Math.round(deltaDays || 0)));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+}
+
+function computeZoneButterflyModel(activities, opts = {}) {
+  const list = Array.isArray(activities) ? activities : [];
+  const windowDays = (Number.isFinite(Number(opts.windowDays)) && Number(opts.windowDays) > 0)
+    ? Math.round(Number(opts.windowDays)) : 28;
+  const isoRe = /^\d{4}-\d{2}-\d{2}$/;
+  let endDateStr = (typeof opts.endDateStr === 'string' && isoRe.test(opts.endDateStr.slice(0, 10)))
+    ? opts.endDateStr.slice(0, 10) : '';
+  if (!endDateStr) {
+    let maxD = '';
+    for (const a of list) {
+      if (!a || (a.type !== 'Ride' && a.type !== 'VirtualRide')) continue;
+      const d = String(a.start_date_local || '').slice(0, 10);
+      if (isoRe.test(d) && d > maxD) maxD = d;
+    }
+    endDateStr = maxD || localDateStr(new Date());
+  }
+
+  const pwrSecs = [0, 0, 0, 0, 0, 0, 0];
+  const hrSecs = [0, 0, 0, 0, 0];
+  let sampleCount = 0, pwrSampleCount = 0, hrSampleCount = 0;
+
+  for (const a of list) {
+    if (!a || (a.type !== 'Ride' && a.type !== 'VirtualRide')) continue;
+    const dStr = String(a.start_date_local || '').slice(0, 10);
+    if (!isoRe.test(dStr)) continue;
+    const age = dateDiffDays(endDateStr, dStr);
+    if (age < 0 || age > windowDays) continue;
+    sampleCount++;
+
+    const pzt = a.icu_zone_times;
+    if (Array.isArray(pzt) && pzt.length) {
+      let actPwr = 0;
+      for (let i = 0; i < Math.min(7, pzt.length); i++) {
+        const v = typeof pzt[i] === 'number' ? pzt[i] : Number(pzt[i]?.secs || 0);
+        if (Number.isFinite(v) && v > 0) { pwrSecs[i] += v; actPwr += v; }
+      }
+      if (actPwr > 0) pwrSampleCount++;
+    }
+
+    const hzt = a.icu_hr_zone_times;
+    if (Array.isArray(hzt) && hzt.length) {
+      let actHr = 0;
+      for (let i = 0; i < hzt.length; i++) {
+        const v = typeof hzt[i] === 'number' ? hzt[i] : Number(hzt[i]?.secs || 0);
+        if (Number.isFinite(v) && v > 0) {
+          const idx = Math.min(4, i);
+          hrSecs[idx] += v;
+          actHr += v;
+        }
+      }
+      if (actHr > 0) hrSampleCount++;
+    }
+  }
+
+  const totalPwrSec = pwrSecs.reduce((s, v) => s + v, 0);
+  const totalHrSec = hrSecs.reduce((s, v) => s + v, 0);
+  const pwrPcts = totalPwrSec > 0 ? pwrSecs.map(s => +(s * 100 / totalPwrSec).toFixed(1)) : [0, 0, 0, 0, 0, 0, 0];
+  const hrPcts = totalHrSec > 0 ? hrSecs.map(s => +(s * 100 / totalHrSec).toFixed(1)) : [0, 0, 0, 0, 0];
+
+  return {
+    version: 'zone_butterfly_v1',
+    status: (totalPwrSec > 0 || totalHrSec > 0) ? 'ready' : 'empty',
+    windowDays,
+    asOf: endDateStr,
+    sampleCount,
+    pwrSampleCount,
+    hrSampleCount,
+    pwrSecs,
+    hrSecs,
+    pwrPcts,
+    hrPcts,
+    totalPwrSec,
+    totalHrSec
+  };
+}
+
+function computeEfTrendModel(activities, opts = {}) {
+  const list = Array.isArray(activities) ? activities : [];
+  const windowDays = (Number.isFinite(Number(opts.windowDays)) && Number(opts.windowDays) > 0)
+    ? Math.round(Number(opts.windowDays)) : 84;
+  const scope = (opts.scope === 'outdoor' || opts.scope === 'indoor') ? opts.scope : 'all';
+  const steadyOnly = opts.steadyOnly !== undefined ? !!opts.steadyOnly : true;
+  const ftp = (Number.isFinite(Number(opts.ftp)) && Number(opts.ftp) > 0) ? Number(opts.ftp) : 180;
+  const isoRe = /^\d{4}-\d{2}-\d{2}$/;
+
+  let endDateStr = (typeof opts.endDateStr === 'string' && isoRe.test(opts.endDateStr.slice(0, 10)))
+    ? opts.endDateStr.slice(0, 10) : '';
+  if (!endDateStr) {
+    let maxD = '';
+    for (const a of list) {
+      if (!a || (a.type !== 'Ride' && a.type !== 'VirtualRide')) continue;
+      const d = String(a.start_date_local || '').slice(0, 10);
+      if (isoRe.test(d) && d > maxD) maxD = d;
+    }
+    endDateStr = maxD || localDateStr(new Date());
+  }
+
+  const reasons = {};
+  const bumpReason = k => { reasons[k] = (reasons[k] || 0) + 1; };
+  const byDate = {};
+  let sampleCount = 0;
+
+  for (const a of list) {
+    if (!a || (a.type !== 'Ride' && a.type !== 'VirtualRide')) continue;
+    const dStr = String(a.start_date_local || '').slice(0, 10);
+    if (!isoRe.test(dStr)) continue;
+    const age = dateDiffDays(endDateStr, dStr);
+    if (age < 0 || age > windowDays) continue;
+    if (scope === 'outdoor' && a.type !== 'Ride') continue;
+    if (scope === 'indoor' && a.type !== 'VirtualRide') continue;
+
+    const mov = Number(a.moving_time);
+    if (!Number.isFinite(mov) || mov < 1800) { bumpReason('short_duration'); continue; }
+
+    const hr = Number(a.average_heartrate);
+    if (!Number.isFinite(hr) || hr < 40 || hr > 225) { bumpReason('missing_hr'); continue; }
+
+    const np = Number(a.icu_weighted_avg_watts);
+    if (!Number.isFinite(np) || np <= 0) { bumpReason('missing_np'); continue; }
+
+    if (steadyOnly) {
+      let ifVal = null;
+      const rawInt = Number(a.icu_intensity);
+      if (Number.isFinite(rawInt) && rawInt > 0) {
+        ifVal = rawInt > 3 ? rawInt / 100 : rawInt;
+      } else if (ftp > 0) {
+        ifVal = np / ftp;
+      }
+      if (ifVal != null && (ifVal < 0.55 || ifVal > 0.82)) { bumpReason('outside_steady_if'); continue; }
+
+      const rawAvgP = a.icu_average_watts != null ? Number(a.icu_average_watts) : Number(a.average_watts);
+      if (Number.isFinite(rawAvgP) && rawAvgP > 0) {
+        const vi = np / rawAvgP;
+        if (vi > 1.08) { bumpReason('high_vi'); continue; }
+      }
+    }
+
+    sampleCount++;
+    const w = mov / 3600;
+    const ef = np / hr;
+    if (!byDate[dStr]) byDate[dStr] = { wSum: 0, efWSum: 0, npWSum: 0, hrWSum: 0, count: 0 };
+    byDate[dStr].wSum += w;
+    byDate[dStr].efWSum += w * ef;
+    byDate[dStr].npWSum += w * np;
+    byDate[dStr].hrWSum += w * hr;
+    byDate[dStr].count += 1;
+  }
+
+  const dates = Object.keys(byDate).sort();
+  const firstValidDate = dates.length ? dates[0] : null;
+  const rawPoints = dates.map(d => {
+    const b = byDate[d];
+    return {
+      date: d,
+      x: dateDiffDays(d, firstValidDate),
+      ef: b.efWSum / b.wSum,
+      weightHours: b.wSum,
+      np: b.npWSum / b.wSum,
+      avgHr: b.hrWSum / b.wSum,
+      excluded: false,
+      sourceCount: b.count
+    };
+  });
+
+  // Single-pass (non-iterative) outlier day screening: [0.85 * EF_bar, 1.15 * EF_bar]
+  let includedCount = 0, excludedCount = 0;
+  if (rawPoints.length > 0) {
+    const totW = rawPoints.reduce((s, p) => s + p.weightHours, 0);
+    const efBar = totW > 0 ? rawPoints.reduce((s, p) => s + p.weightHours * p.ef, 0) / totW : 0;
+    const lo = 0.85 * efBar, hi = 1.15 * efBar;
+    for (const p of rawPoints) {
+      if (p.ef < lo || p.ef > hi) {
+        p.excluded = true;
+        excludedCount++;
+      } else {
+        p.excluded = false;
+        includedCount++;
+      }
+    }
+    if (excludedCount > 0) reasons.outlier_day = excludedCount;
+  }
+
+  const minDays = windowDays <= 45 ? 8 : 12;
+  const minSpan = windowDays <= 45 ? 28 : 42;
+  const included = rawPoints.filter(p => !p.excluded);
+  const spanDays = included.length >= 2 ? (included[included.length - 1].x - included[0].x) : 0;
+  const status = (included.length >= minDays && spanDays >= minSpan) ? 'ready' : 'insufficient';
+
+  let intercept = null, slopePerDay = null, slopePerWeek = null, deltaSpan = null, deltaWindow = null, weightedEf = null, r2 = null;
+  if (status === 'ready') {
+    const W = included.reduce((s, p) => s + p.weightHours, 0);
+    const xBar = included.reduce((s, p) => s + p.weightHours * p.x, 0) / W;
+    const yBar = included.reduce((s, p) => s + p.weightHours * p.ef, 0) / W;
+    let sxx = 0, sxy = 0, syy = 0;
+    for (const p of included) {
+      const dx = p.x - xBar, dy = p.ef - yBar;
+      sxx += p.weightHours * dx * dx;
+      sxy += p.weightHours * dx * dy;
+      syy += p.weightHours * dy * dy;
+    }
+    const rawSlope = sxx > 1e-12 ? (sxy / sxx) : 0;
+    const rawIntercept = yBar - rawSlope * xBar;
+    let rawR2 = null;
+    if (sxx > 1e-12 && syy > 1e-12) {
+      let ssRes = 0;
+      for (const p of included) {
+        const err = p.ef - (rawIntercept + rawSlope * p.x);
+        ssRes += p.weightHours * err * err;
+      }
+      const calcR2 = 1 - ssRes / syy;
+      if (Number.isFinite(calcR2)) rawR2 = Math.max(0, Math.min(1, calcR2));
+    }
+    const safeRound = (v, d) => (Number.isFinite(v) ? +v.toFixed(d) : null);
+    intercept = safeRound(rawIntercept, 5);
+    slopePerDay = safeRound(rawSlope, 6);
+    slopePerWeek = safeRound(rawSlope * 7, 5);
+    deltaSpan = safeRound(rawSlope * spanDays, 4);
+    deltaWindow = safeRound(rawSlope * windowDays, 4);
+    weightedEf = safeRound(yBar, 4);
+    r2 = safeRound(rawR2, 4);
+  }
+
+  return {
+    version: 'ef_trend_v1',
+    status,
+    windowDays,
+    scope,
+    steadyOnly,
+    asOf: endDateStr,
+    sampleCount,
+    validDayCount: rawPoints.length,
+    includedCount,
+    excludedCount,
+    reasons,
+    thresholds: { minDays, minSpan },
+    metrics: {
+      intercept,
+      slopePerDay,
+      slopePerWeek,
+      deltaSpan,
+      deltaWindow,
+      weightedEf,
+      r2,
+      spanDays
+    },
+    points: rawPoints.map(p => ({
+      date: p.date,
+      x: p.x,
+      ef: +p.ef.toFixed(4),
+      weightHours: +p.weightHours.toFixed(2),
+      np: Math.round(p.np),
+      avgHr: Math.round(p.avgHr),
+      excluded: p.excluded,
+      sourceCount: p.sourceCount
+    }))
+  };
+}
+
+function renderZoneButterflyCard() {
+  const body = document.getElementById('ana-butterfly-body');
+  const meta = document.getElementById('ana-butterfly-meta');
+  if (!body) return;
+  document.querySelectorAll('#ana-butterfly-card [data-bf-win]').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.bfWin) === analyticsButterflyDays);
+  });
+  const m = computeZoneButterflyModel(STATE.activities, { windowDays: analyticsButterflyDays });
+  if (meta) {
+    meta.textContent = m.status === 'ready'
+      ? `近 ${m.windowDays} 天（截至 ${m.asOf}）· ${m.sampleCount} 场骑行 · 功率 ${(m.totalPwrSec / 3600).toFixed(1)}h / 心率 ${(m.totalHrSec / 3600).toFixed(1)}h`
+      : `近 ${m.windowDays} 天暂无有效功率/心率区间时长数据`;
+  }
+  if (m.status !== 'ready') {
+    body.innerHTML = `<div class="bg-[#0d131d] border border-garmin-border rounded-lg px-3 py-5 text-center text-xs text-slate-400">近 ${m.windowDays} 天暂无骑行功率/心率区间分布数据；同步 Intervals.icu 活动记录后将自动绘制对称蝶形图。</div>`;
+    return;
+  }
+  const pwrCols = ['bg-slate-400', 'bg-sky-500', 'bg-emerald-500', 'bg-amber-500', 'bg-orange-500', 'bg-rose-500', 'bg-purple-500'];
+  const hrCols = ['bg-slate-400', 'bg-sky-400', 'bg-emerald-400', 'bg-amber-400', 'bg-rose-500'];
+  const maxPct = Math.max(10, ...m.pwrPcts, ...m.hrPcts);
+  const fmtH = sec => sec >= 3600 ? `${(sec / 3600).toFixed(1)}h` : `${Math.round(sec / 60)}m`;
+
+  const headerRow = `
+    <div class="ana-bf-grid text-[11px] font-semibold text-slate-400 pb-1 border-b border-garmin-border/60">
+      <div class="text-right text-sky-300">功率 7 区 (% / 时长)</div>
+      <div class="text-center">区间</div>
+      <div class="text-left text-rose-300">心率 5 区 (% / 时长)</div>
+    </div>`;
+  const rows = [0, 1, 2, 3, 4, 5, 6].map(i => {
+    const pPct = m.pwrPcts[i] || 0;
+    const pW = Math.min(100, Math.round(pPct * 100 / maxPct));
+    const hasHr = i < 5 && m.totalHrSec > 0;
+    const hPct = hasHr ? (m.hrPcts[i] || 0) : 0;
+    const hW = hasHr ? Math.min(100, Math.round(hPct * 100 / maxPct)) : 0;
+    return `
+      <div class="ana-bf-grid text-[11px] font-mono">
+        <div class="flex items-center justify-end gap-1.5 min-w-0">
+          <span class="text-slate-400 shrink-0">${pPct.toFixed(1)}%<span class="hidden sm:inline text-slate-500"> (${fmtH(m.pwrSecs[i])})</span></span>
+          <div class="w-full max-w-[140px] sm:max-w-[220px] h-3 bg-slate-800/90 rounded-sm overflow-hidden flex justify-end">
+            <div class="h-full ${pwrCols[i]}" style="width:${pW}%"></div>
+          </div>
+        </div>
+        <div class="text-center font-bold text-slate-200 bg-[#0d131d] border border-garmin-border/70 rounded py-0.5">Z${i + 1}</div>
+        <div class="flex items-center justify-start gap-1.5 min-w-0">
+          ${hasHr
+            ? `<div class="w-full max-w-[140px] sm:max-w-[220px] h-3 bg-slate-800/90 rounded-sm overflow-hidden"><div class="h-full ${hrCols[i]}" style="width:${hW}%"></div></div><span class="text-slate-400 shrink-0">${hPct.toFixed(1)}%<span class="hidden sm:inline text-slate-500"> (${fmtH(m.hrSecs[i])})</span></span>`
+            : `<span class="text-slate-600">—</span>`}
+        </div>
+      </div>`;
+  }).join('');
+  body.innerHTML = headerRow + rows;
+}
+
+function renderPeakPowerTable() {
+  const tbody = document.getElementById('ana-peak-tbody');
+  const note = document.getElementById('ana-peak-note');
+  if (!tbody) return;
+  const ftp = Math.max(50, Number(STATE.settings.ftp) || 180);
+  const wt = Math.max(35, Number(STATE.settings.weight) || 68);
+  const durations = [
+    { label: '15s', sec: 15 }, { label: '30s', sec: 30 }, { label: '1m', sec: 60 },
+    { label: '3m', sec: 180 }, { label: '5m', sec: 300 }, { label: '10m', sec: 600 },
+    { label: '20m', sec: 1200 }, { label: '30m', sec: 1800 }, { label: '45m', sec: 2700 },
+    { label: '1h', sec: 3600 }, { label: '2h', sec: 7200 }, { label: '3h', sec: 10800 }
+  ];
+  const hasAll = !!(STATE.powerCurve90d && STATE.powerCurve90d.secs && STATE.powerCurve90d.secs.length);
+  const hasIn = !!(STATE.powerCurveIndoor90d && STATE.powerCurveIndoor90d.secs && STATE.powerCurveIndoor90d.secs.length);
+  if (note) {
+    note.textContent = hasAll
+      ? `FTP ${ftp}W · 体重 ${wt}kg · ${hasIn ? '含室内骑行台对比' : '暂无室内独立曲线'}`
+      : '同步 Intervals.icu 90 天功率曲线后自动填充 12 档峰值记录';
+  }
+  tbody.innerHTML = durations.map(d => {
+    const allW = hasAll ? expectedPowerFromCurve(STATE.powerCurve90d, d.sec) : null;
+    const inW = hasIn ? expectedPowerFromCurve(STATE.powerCurveIndoor90d, d.sec) : null;
+    const allStr = allW != null ? `${allW}W <span class="text-slate-400">(${(allW / wt).toFixed(2)})</span>` : '<span class="text-slate-500">--</span>';
+    const inStr = inW != null ? `${inW}W <span class="text-slate-400">(${(inW / wt).toFixed(2)})</span>` : '<span class="text-slate-500">--</span>';
+    const pctStr = allW != null ? `${Math.round(allW * 100 / ftp)}%` : '--';
+    return `<tr>
+      <td class="py-1.5 pr-2 font-semibold text-sky-300">${d.label}</td>
+      <td class="py-1.5 px-2">${allStr}</td>
+      <td class="py-1.5 px-2 text-slate-300">${inStr}</td>
+      <td class="py-1.5 pl-2 text-right text-slate-300">${pctStr}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderEfTrendCard(allowChart = false) {
+  const card = document.getElementById('ef-trend-card');
+  if (!card) return;
+  card.querySelectorAll('[data-ef-win]').forEach(b => b.classList.toggle('active', Number(b.dataset.efWin) === efTrendOpts.windowDays));
+  card.querySelectorAll('[data-ef-scope]').forEach(b => b.classList.toggle('active', b.dataset.efScope === efTrendOpts.scope));
+  card.querySelectorAll('[data-ef-steady]').forEach(b => b.classList.toggle('active', (b.dataset.efSteady === '1') === efTrendOpts.steadyOnly));
+
+  const res = computeEfTrendModel(STATE.activities, {
+    windowDays: efTrendOpts.windowDays,
+    scope: efTrendOpts.scope,
+    steadyOnly: efTrendOpts.steadyOnly,
+    ftp: STATE.settings.ftp || 180
+  });
+
+  const elDays = document.getElementById('ef-kpi-days');
+  const elSpan = document.getElementById('ef-kpi-span');
+  const elBase = document.getElementById('ef-kpi-base');
+  const elSlope = document.getElementById('ef-kpi-slope');
+  const elSlopeSub = document.getElementById('ef-kpi-slope-sub');
+  const elR2 = document.getElementById('ef-kpi-r2');
+  const elR2Sub = document.getElementById('ef-kpi-r2-sub');
+  const elStatus = document.getElementById('ef-trend-status');
+
+  if (res.status === 'ready') {
+    if (elDays) elDays.textContent = `${res.includedCount} / ${res.validDayCount} 天`;
+    if (elSpan) elSpan.textContent = `跨度 ${res.metrics.spanDays} 天${res.excludedCount ? ` · 剔除异常 ${res.excludedCount} 天` : ''}`;
+    if (elBase) elBase.textContent = res.metrics.weightedEf != null ? res.metrics.weightedEf.toFixed(2) : '--';
+    const spw = res.metrics.slopePerWeek;
+    const r2Val = res.metrics.r2;
+    const showArrow = r2Val != null && r2Val >= 0.10 && spw != null && Math.abs(spw) > 1e-4;
+    const arrow = showArrow ? (spw > 0 ? ' ↑' : ' ↓') : '';
+    if (elSlope) {
+      elSlope.textContent = spw != null ? `${spw >= 0 ? '+' : ''}${spw.toFixed(3)}${arrow}` : '--';
+      elSlope.className = `text-base font-mono font-bold mt-0.5 ${!showArrow ? 'text-slate-200' : spw > 0 ? 'text-emerald-400' : 'text-amber-400'}`;
+    }
+    if (elSlopeSub) {
+      elSlopeSub.textContent = res.metrics.deltaSpan != null
+        ? `跨度变化 ${res.metrics.deltaSpan >= 0 ? '+' : ''}${res.metrics.deltaSpan.toFixed(3)}`
+        : '窗口变化 --';
+    }
+    if (elR2) elR2.textContent = r2Val != null ? r2Val.toFixed(2) : '--';
+    if (elR2Sub) elR2Sub.textContent = (r2Val != null && r2Val >= 0.10) ? '具备线性参考趋势' : 'R² < 0.10（离散度偏高，隐藏箭头）';
+    if (elStatus) {
+      elStatus.innerHTML = `<span class="text-emerald-300 font-semibold">模型就绪</span> · 窗口 ${res.windowDays} 天（截至 ${res.asOf}），共纳入 <strong>${res.sampleCount}</strong> 场有效骑行（${res.includedCount} 个有效日${res.excludedCount ? `，${res.excludedCount} 个异常日已空心灰点标出` : ''}）。`;
+    }
+  } else {
+    if (elDays) elDays.textContent = '--';
+    if (elSpan) elSpan.textContent = `当前 ${res.includedCount}/${res.thresholds.minDays} 天 · 跨度 ${res.metrics.spanDays}/${res.thresholds.minSpan} 天`;
+    if (elBase) elBase.textContent = '--';
+    if (elSlope) { elSlope.textContent = '--'; elSlope.className = 'text-base font-mono font-bold text-slate-400 mt-0.5'; }
+    if (elSlopeSub) elSlopeSub.textContent = '样本不足，不输出斜率';
+    if (elR2) elR2.textContent = '--';
+    if (elR2Sub) elR2Sub.textContent = 'R² ≥ 0.10 显箭头';
+    const needDays = Math.max(0, res.thresholds.minDays - res.includedCount);
+    const needSpan = Math.max(0, res.thresholds.minSpan - res.metrics.spanDays);
+    const missParts = [];
+    if (needDays > 0) missParts.push(`还差 ${needDays} 个有效日`);
+    if (needSpan > 0) missParts.push(`时间跨度还差 ${needSpan} 天`);
+    if (elStatus) {
+      elStatus.innerHTML = `<span class="text-amber-300 font-semibold">样本不足</span> · 需至少 ${res.thresholds.minDays} 个有效日且跨度 ≥ ${res.thresholds.minSpan} 天（当前 ${res.includedCount} 日 / 跨度 ${res.metrics.spanDays} 天，${missParts.join('，') || '请同步更多带心率与功率的稳态骑行'}）。`;
+    }
+  }
+
+  if (!allowChart) return;
+  if (chartEfTrend) { chartEfTrend.destroy(); chartEfTrend = null; }
+  if (!chartReady('chart-ef-trend')) return;
+
+  const isMobChart = typeof window !== 'undefined' && window.innerWidth < 640;
+  const gcTooltip = { backgroundColor: '#0B0E11', borderColor: '#262E3A', borderWidth: 1, titleColor: '#F3F4F6', bodyColor: '#F3F4F6', cornerRadius: 4, displayColors: true };
+  const incPts = res.points.filter(p => !p.excluded).map(p => ({ x: p.x, y: p.ef, date: p.date, np: p.np, hr: p.avgHr, h: p.weightHours }));
+  const excPts = res.points.filter(p => p.excluded).map(p => ({ x: p.x, y: p.ef, date: p.date, np: p.np, hr: p.avgHr, h: p.weightHours }));
+  const firstDate = res.points.length ? res.points[0].date : res.asOf;
+
+  const datasets = [
+    {
+      label: '纳入有效日 EF',
+      data: incPts,
+      backgroundColor: '#007CC3',
+      borderColor: '#38bdf8',
+      borderWidth: 1.5,
+      pointRadius: isMobChart ? 3.5 : 4.5,
+      pointHoverRadius: 6
+    }
+  ];
+  if (excPts.length) {
+    datasets.push({
+      label: '异常日（已剔除回归）',
+      data: excPts,
+      backgroundColor: 'rgba(11,14,17,0.2)',
+      borderColor: '#64748b',
+      borderWidth: 1.8,
+      pointRadius: isMobChart ? 3.5 : 4.5,
+      pointHoverRadius: 6
+    });
+  }
+  if (res.status === 'ready' && incPts.length >= 2 && res.metrics.intercept != null && res.metrics.slopePerDay != null) {
+    const x0 = incPts[0].x, x1 = incPts[incPts.length - 1].x;
+    datasets.push({
+      type: 'line',
+      label: '加权趋势线',
+      data: [
+        { x: x0, y: +(res.metrics.intercept + res.metrics.slopePerDay * x0).toFixed(4) },
+        { x: x1, y: +(res.metrics.intercept + res.metrics.slopePerDay * x1).toFixed(4) }
+      ],
+      borderColor: '#10b981',
+      borderWidth: 2,
+      borderDash: [6, 4],
+      pointRadius: 0,
+      fill: false
+    });
+  }
+
+  chartEfTrend = new Chart(document.getElementById('chart-ef-trend').getContext('2d'), {
+    type: 'scatter',
+    data: { datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: !isMobChart, labels: { color: '#8B949E', font: { size: 11 } } },
+        tooltip: {
+          ...gcTooltip,
+          callbacks: {
+            label: ctx => {
+              const raw = ctx.raw || {};
+              if (raw.date) return `${raw.date} · EF ${Number(raw.y).toFixed(2)} (NP ${raw.np}W / HR ${raw.hr}bpm · ${raw.h}h)`;
+              return `${ctx.dataset.label}: ${Number(raw.y).toFixed(2)}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          type: 'linear',
+          grid: { display: false },
+          ticks: {
+            color: '#484F58',
+            maxTicksLimit: isMobChart ? 4 : 8,
+            callback: val => addDaysToIso(firstDate, val).slice(5)
+          }
+        },
+        y: {
+          border: { display: false },
+          ticks: { color: '#484F58' },
+          grid: { color: '#21262D', tickLength: 0 }
+        }
+      }
+    }
+  });
+}
+
+function switchAnalyticsSubtab(subtab) {
+  const valid = ['overview', 'power', 'hr', 'metabolic'];
+  activeAnalyticsSubtab = valid.includes(subtab) ? subtab : 'overview';
+  valid.forEach(k => {
+    const p = document.getElementById(`ana-panel-${k}`);
+    if (p) p.classList.toggle('hidden', k !== activeAnalyticsSubtab);
+  });
+  document.querySelectorAll('#analytics-subnav [data-ana-subtab]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.anaSubtab === activeAnalyticsSubtab);
+  });
+  renderAnalyticsTab();
 }
 
 function renderAnalyticsTab() {
@@ -5551,43 +6300,54 @@ function renderAnalyticsTab() {
       </div>`).join('');
   }
 
-  // Lazy chart render: skip creating hidden 0x0 Chart instances when Analytics tab is hidden
-  if (document.getElementById('tab-analytics').classList.contains('hidden')) return;
-  // PMC Chart
-  if (chartPmc) chartPmc.destroy();
-  const well = STATE.wellness.slice(-30);
-  const labels = well.length ? well.map(w => w.id.slice(5)) : ['D-28','D-21','D-14','D-7','今日'];
-  const ctlData = well.length ? well.map(w => +(w.ctl||0).toFixed(1)) : [48,50,51,53,55];
-  const atlData = well.length ? well.map(w => +(w.atl||0).toFixed(1)) : [45,52,55,58,60];
+  // Render non-canvas v19.0 cards (Butterfly, Peak Table, EF KPI/status)
+  renderZoneButterflyCard();
+  renderPeakPowerTable();
+  const isAnaVisible = !document.getElementById('tab-analytics').classList.contains('hidden');
+  renderEfTrendCard(isAnaVisible && activeAnalyticsSubtab === 'hr');
+
+  // Lazy chart render: skip creating hidden 0x0 Chart instances when Analytics tab or subtab is hidden
+  if (!isAnaVisible) return;
   const isMobChart = typeof window !== 'undefined' && window.innerWidth < 640;
   const gcTooltip = { backgroundColor: '#0B0E11', borderColor: '#262E3A', borderWidth: 1, titleColor: '#F3F4F6', bodyColor: '#F3F4F6', cornerRadius: 4, displayColors: true };
-  if (chartReady('chart-pmc')) chartPmc = new Chart(document.getElementById('chart-pmc').getContext('2d'), {
-    type: 'line',
-    data: {
-      labels,
-      datasets: [
-        { label: 'CTL 体能', data: ctlData, borderColor: '#007CC3', borderWidth: 2, tension: 0.25, pointRadius: isMobChart ? 0 : 2 },
-        { label: 'ATL 疲劳', data: atlData, borderColor: '#F39C12', borderWidth: 2, tension: 0.25, pointRadius: isMobChart ? 0 : 2 }
-      ]
-    },
-    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: !isMobChart, labels: { color: '#8B949E', font: { size: 11 } } }, tooltip: gcTooltip }, scales: { x: { grid: { display: false }, ticks: { color: '#484F58', maxTicksLimit: isMobChart ? 3 : 8 } }, y: { border: { display: false }, ticks: { color: '#484F58' }, grid: { color: '#21262D', tickLength: 0 } } } }
-  });
 
-  // Dual Indoor vs Outdoor PDC Chart with 250s / 470s / 1350s criteria
-  if (chartPdc) chartPdc.destroy();
-  const pdcSecs = [180, 250, 300, 470, 720, 1200, 1350, 3600];
-  const pdcLabels = ['3m', '250s(RAMP)', '5m', '470s(MAP)', '12m', '20m', '1350s(FTP)', '60m'];
-  const allVals = STATE.powerCurve90d ? pdcSecs.map(sec => expectedPowerFromCurve(STATE.powerCurve90d, sec)) : [220,210,205,191,180,174,174,168];
-  const datasets = [{ label: '90天综合/户外 PDC (W)', data: allVals, borderColor: '#2ECC71', backgroundColor: 'rgba(46,204,113,0.10)', borderWidth: 2, fill: true, tension: 0.25 }];
-  if (STATE.powerCurveIndoor90d) {
-    const inVals = pdcSecs.map(sec => expectedPowerFromCurve(STATE.powerCurveIndoor90d, sec));
-    datasets.push({ label: '90天室内骑行台 PDC (W)', data: inVals, borderColor: '#00A8E8', borderWidth: 2, borderDash: [5, 4], tension: 0.25 });
+  if (activeAnalyticsSubtab === 'overview') {
+    // PMC Chart
+    if (chartPmc) chartPmc.destroy();
+    const well = STATE.wellness.slice(-30);
+    const labels = well.length ? well.map(w => w.id.slice(5)) : ['D-28','D-21','D-14','D-7','今日'];
+    const ctlData = well.length ? well.map(w => +(w.ctl||0).toFixed(1)) : [48,50,51,53,55];
+    const atlData = well.length ? well.map(w => +(w.atl||0).toFixed(1)) : [45,52,55,58,60];
+    if (chartReady('chart-pmc')) chartPmc = new Chart(document.getElementById('chart-pmc').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'CTL 体能', data: ctlData, borderColor: '#007CC3', borderWidth: 2, tension: 0.25, pointRadius: isMobChart ? 0 : 2 },
+          { label: 'ATL 疲劳', data: atlData, borderColor: '#F39C12', borderWidth: 2, tension: 0.25, pointRadius: isMobChart ? 0 : 2 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: !isMobChart, labels: { color: '#8B949E', font: { size: 11 } } }, tooltip: gcTooltip }, scales: { x: { grid: { display: false }, ticks: { color: '#484F58', maxTicksLimit: isMobChart ? 3 : 8 } }, y: { border: { display: false }, ticks: { color: '#484F58' }, grid: { color: '#21262D', tickLength: 0 } } } }
+    });
   }
-  if (chartReady('chart-pdc')) chartPdc = new Chart(document.getElementById('chart-pdc').getContext('2d'), {
-    type: 'line',
-    data: { labels: pdcLabels, datasets },
-    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: !isMobChart, labels: { color: '#8B949E', font: { size: 11 } } }, tooltip: gcTooltip }, scales: { x: { grid: { display: false }, ticks: { color: '#484F58', font: { size: 10 }, maxTicksLimit: isMobChart ? 4 : 8 } }, y: { border: { display: false }, ticks: { color: '#484F58' }, grid: { color: '#21262D', tickLength: 0 } } } }
-  });
+
+  if (activeAnalyticsSubtab === 'power') {
+    // Dual Indoor vs Outdoor PDC Chart with 250s / 470s / 1350s criteria
+    if (chartPdc) chartPdc.destroy();
+    const pdcSecs = [180, 250, 300, 470, 720, 1200, 1350, 3600];
+    const pdcLabels = ['3m', '250s(RAMP)', '5m', '470s(MAP)', '12m', '20m', '1350s(FTP)', '60m'];
+    const allVals = STATE.powerCurve90d ? pdcSecs.map(sec => expectedPowerFromCurve(STATE.powerCurve90d, sec)) : [220,210,205,191,180,174,174,168];
+    const datasets = [{ label: '90天综合/户外 PDC (W)', data: allVals, borderColor: '#2ECC71', backgroundColor: 'rgba(46,204,113,0.10)', borderWidth: 2, fill: true, tension: 0.25 }];
+    if (STATE.powerCurveIndoor90d) {
+      const inVals = pdcSecs.map(sec => expectedPowerFromCurve(STATE.powerCurveIndoor90d, sec));
+      datasets.push({ label: '90天室内骑行台 PDC (W)', data: inVals, borderColor: '#00A8E8', borderWidth: 2, borderDash: [5, 4], tension: 0.25 });
+    }
+    if (chartReady('chart-pdc')) chartPdc = new Chart(document.getElementById('chart-pdc').getContext('2d'), {
+      type: 'line',
+      data: { labels: pdcLabels, datasets },
+      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: !isMobChart, labels: { color: '#8B949E', font: { size: 11 } } }, tooltip: gcTooltip }, scales: { x: { grid: { display: false }, ticks: { color: '#484F58', font: { size: 10 }, maxTicksLimit: isMobChart ? 4 : 8 } }, y: { border: { display: false }, ticks: { color: '#484F58' }, grid: { color: '#21262D', tickLength: 0 } } } }
+    });
+  }
 }
 
 // ==================== 10. INTERVALS.ICU LIVE API SYNC, SAFE PUSH & TRACKING ====================
@@ -9404,7 +10164,7 @@ if (btnImpBk && inpImpBk) {
   });
 }
 
-// Expected Power Calculator bindings
+// Expected Power Calculator & v19.0 Analytics Sub-Tab Bindings
 document.querySelectorAll('.ep-preset').forEach(btn => {
   btn.addEventListener('click', () => {
     const inp = document.getElementById('ep-minutes-input');
@@ -9413,6 +10173,43 @@ document.querySelectorAll('.ep-preset').forEach(btn => {
 });
 const epInp = document.getElementById('ep-minutes-input');
 if (epInp) epInp.addEventListener('input', updateExpectedPowerUi);
+const epUnitBtn = document.getElementById('ep-unit-toggle');
+if (epUnitBtn) {
+  epUnitBtn.addEventListener('click', () => {
+    epDisplayUnit = epDisplayUnit === 'watts' ? 'wkg' : 'watts';
+    updateExpectedPowerUi();
+  });
+}
+document.querySelectorAll('#analytics-subnav [data-ana-subtab]').forEach(btn => {
+  btn.addEventListener('click', () => switchAnalyticsSubtab(btn.dataset.anaSubtab));
+});
+document.querySelectorAll('#ana-butterfly-card [data-bf-win]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    analyticsButterflyDays = Number(btn.dataset.bfWin) || 28;
+    renderZoneButterflyCard();
+  });
+});
+document.querySelectorAll('#ef-trend-card [data-ef-win]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    efTrendOpts.windowDays = Number(btn.dataset.efWin) || 84;
+    const isVis = !document.getElementById('tab-analytics').classList.contains('hidden') && activeAnalyticsSubtab === 'hr';
+    renderEfTrendCard(isVis);
+  });
+});
+document.querySelectorAll('#ef-trend-card [data-ef-scope]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    efTrendOpts.scope = btn.dataset.efScope || 'all';
+    const isVis = !document.getElementById('tab-analytics').classList.contains('hidden') && activeAnalyticsSubtab === 'hr';
+    renderEfTrendCard(isVis);
+  });
+});
+document.querySelectorAll('#ef-trend-card [data-ef-steady]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    efTrendOpts.steadyOnly = btn.dataset.efSteady === '1';
+    const isVis = !document.getElementById('tab-analytics').classList.contains('hidden') && activeAnalyticsSubtab === 'hr';
+    renderEfTrendCard(isVis);
+  });
+});
 
 // .zwo Custom Workout Import bindings
 const btnZwo = document.getElementById('btn-import-zwo');
