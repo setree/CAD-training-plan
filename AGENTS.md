@@ -70,3 +70,12 @@ node tests/regression.mjs      # 运行自检 + 30组排课矩阵 + 射箭A-TSS�
 
 - 切勿在源码、测试脚本或 Git 提交中硬编码任何 Intervals.icu `athleteId` 或 `API_KEY`。
 - 如需离线调试真实数据，请将导出的 JSON 放在 `.gitignore` 忽略的路径（如 `fixtures/private/`）下。
+
+## 六、多 Agent 协作分工（5+1 架构，位于 `.agents/`）
+
+项目已按 **总控（Coordinator）+ 5 专职 Agent** 拆分，详见 `.agents/README.md`：
+- `cad-dev`（`.agents/agents/cad-dev.md`）：程序开发工程师（**唯一**业务源码写者，负责 `src/build_cad_app.py` 与构建）
+- `cad-qa`（`.agents/agents/cad-qa.md`）：程序测试与安全审计（仅写 `tests/` 与运行回归/安全扫描，不改业务源码）
+- `cycling-coach`（`.agents/agents/cycling-coach.md`）：运动教练（只读评审：周期化、负荷护栏、射箭 A-TSS、医学红旗）
+- `sports-nutritionist`（`.agents/agents/sports-nutritionist.md`）：运动营养师（只读评审：补给计算器、碳水/水钠/渗透压/早餐）
+- `rider-tester`（`.agents/agents/rider-tester.md`）：试用者 & UX 体验官（只读评审：新手空白态与进阶骑友双视角体验）
