@@ -1,6 +1,6 @@
-# CAD Planning (v18.0) — Antigravity 架构交接书与开发规则
+# CAD Planning (v18.1) — Antigravity 架构交接书与开发规则
 
-本项目是 **CAD Planning（当前版本 v18.0）**：单文件、零后端、纯前端的骑行 + 射箭自适应训练规划系统，直连 Intervals.icu API，基于佳明数据体系与智能骑行台，支持室内外骑行与反曲/复合弓射箭跨项负荷管理。
+本项目是 **CAD Planning（当前版本 v18.1）**：单文件、零后端、纯前端的骑行 + 射箭自适应训练规划系统，直连 Intervals.icu API，基于佳明数据体系与智能骑行台，支持室内外骑行、补给计算器与反曲/复合弓射箭跨项负荷管理。
 
 ## 一、五条开发铁律（修改前必读）
 
@@ -58,6 +58,7 @@ node tests/regression.mjs      # 运行自检 + 30组排课矩阵 + 射箭A-TSS�
 ## 四、关键函数索引（位于 `src/build_cad_app.py`）
 
 - `calcArcheryLoad(o)`：射箭 A-TSS 四分量计算
+- `calcFuelingPlan(cfg, weightKg, ftp)`：v18.1 纯本地确定性补给计算引擎（室内/室外/比赛三模式、二维碳水矩阵、SGLT1 双源护栏、水壶渗透压、高盐出汗盐丸配平、赛前/途中早餐与上管补给贴纸）
 - `computeProductiveState()`：CTL/ATL/TSB + 射箭负荷融合
 - `generateFullPlan()`：长期周期计划生成主入口
 - `continuePlanFromRemote(...)`：基于云端课表的延续排课引擎

@@ -281,7 +281,7 @@ tailwind.config = {
   .mobile-nav-btn.active svg { color: var(--gc-blue); }
   /* Touch Targets on Mobile (<1024px) */
   @media (max-width: 1023px) {
-    .gc-tap, #week-tabs button, #body-flag-group button, #tab-settings input, #tab-settings select, #tab-planner input[type="date"], #tab-planner select { min-height: 44px; }
+    .gc-tap, #week-tabs button, #body-flag-group button, #tab-settings input, #tab-settings select, #tab-planner input[type="date"], #tab-planner select, #tab-fueling input, #tab-fueling select { min-height: 44px; }
   }
   .scrollbar-thin::-webkit-scrollbar { height: 5px; width: 5px; }
   .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--gc-border); border-radius: 3px; }
@@ -315,6 +315,7 @@ tailwind.config = {
   .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .gap-1 { gap: 0.25rem; }
   .gap-1\.5 { gap: 0.375rem; }
   .gap-2 { gap: 0.5rem; }
@@ -438,7 +439,7 @@ tailwind.config = {
   #modal-center { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0.75rem; }
   @media (max-width: 639px) {
     .card { max-width: 100%; overflow-x: clip; }
-    #plan-active-wrapper, #tab-workouts, #tab-planner, #tab-history, #tab-analytics, #tab-settings, #tab-coach { max-width: 100%; min-width: 0; }
+    #plan-active-wrapper, #tab-workouts, #tab-planner, #tab-fueling, #tab-history, #tab-analytics, #tab-settings, #tab-coach { max-width: 100%; min-width: 0; }
   }
 </style>
 </head>
@@ -451,7 +452,7 @@ tailwind.config = {
     <div class="min-w-0">
       <div class="flex items-center gap-1.5">
         <span class="text-sm font-bold text-[#F3F4F6] tracking-tight truncate">CAD Planning</span>
-        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v18.0</span>
+        <span id="hdr-version-badge" class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono">v18.1</span>
       </div>
       <div class="text-[11px] text-[#8B949E] font-mono truncate mt-0.5" id="hdr-subline">FTP — · 课程池加载中</div>
     </div>
@@ -465,6 +466,10 @@ tailwind.config = {
     <button data-tab="planner" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition">
       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
       <span>排课工具</span>
+    </button>
+    <button data-tab="fueling" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition">
+      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+      <span>补给计算</span>
     </button>
     <button data-tab="history" class="tab-btn w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-left transition">
       <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
@@ -501,7 +506,7 @@ tailwind.config = {
   <div class="flex items-center gap-2 min-w-0">
     <div class="w-7 h-7 rounded bg-[#007CC3] flex items-center justify-center text-white font-bold text-[11px] shrink-0">CAD</div>
     <span class="text-sm font-bold text-[#F3F4F6] truncate">CAD Planning</span>
-    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v18.0</span>
+    <span class="pill bg-[#151A21] text-[#8B949E] border border-[#262E3A] font-mono shrink-0">v18.1</span>
   </div>
   <div class="flex items-center gap-1.5 shrink-0">
     <button type="button" id="btn-coach-mobile" data-tab="coach" class="hidden min-h-[36px] px-2.5 py-1 rounded bg-[#151A21] border border-[#007CC3] text-[#00A8E8] text-xs font-semibold shrink-0">AI教练</button>
@@ -636,6 +641,7 @@ tailwind.config = {
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-ai-day-brief" class="hidden px-3 py-1.5 rounded bg-[#1E252F] hover:bg-[#262E3A] border border-[#007CC3] text-xs font-semibold text-[#00A8E8] transition">AI 教练解读</button>
+          <button id="btn-goto-fueling" class="px-3 py-1.5 rounded-lg bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-medium text-emerald-300 transition">补给计算</button>
           <button id="btn-swap-day-open" class="px-3 py-1.5 rounded-lg bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-medium text-slate-200 transition">从合规课池换课</button>
           <button id="btn-copy-dsl" class="px-3 py-1.5 rounded-lg bg-garmin-card2 hover:bg-slate-700 border border-garmin-border text-xs font-medium text-sky-300 transition">复制 Intervals DSL</button>
           <button id="btn-push-day" class="px-3 py-1.5 rounded-lg bg-garmin-blue hover:bg-sky-600 text-xs font-semibold text-white transition">推送单日课表</button>
@@ -1320,11 +1326,346 @@ tailwind.config = {
       </div>
     </div>
   </section>
+
+  <!-- TAB: FUELING CALCULATOR (v18.1 Pure-Local Deterministic Sports Nutrition Engine) -->
+  <section id="tab-fueling" class="hidden space-y-3">
+    <!-- Top Mode Bar -->
+    <div class="card card-top-green p-3 lg:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-base font-bold text-[#F3F4F6]">骑行补给计算器</h2>
+          <span class="pill bg-[#0B0E11] text-[#2ECC71] border border-[#262E3A] font-mono">纯本地离线引擎</span>
+          <span id="fuel-athlete-pill" class="pill bg-[#0B0E11] text-[#8B949E] border border-[#262E3A] font-mono">68kg · FTP 180W</span>
+        </div>
+        <p class="text-[11px] text-[#8B949E] mt-1">基于运动营养学二维碳水矩阵（时长 × 强度 Z2–Z5+）、双源吸收上限 (SGLT1)、水壶渗透压、汗钠缺口与赛前/途中早餐联动计算携带量与精确进食时间轴。</p>
+      </div>
+      <div class="inline-flex rounded bg-[#0B0E11] border border-[#262E3A] p-0.5 shrink-0" id="fuel-mode-group">
+        <button type="button" data-fuel-mode="indoor" class="gc-tap px-3 py-1.5 rounded text-xs font-semibold transition">室内骑行</button>
+        <button type="button" data-fuel-mode="outdoor" class="gc-tap px-3 py-1.5 rounded text-xs font-semibold transition">室外长途</button>
+        <button type="button" data-fuel-mode="race" class="gc-tap px-3 py-1.5 rounded text-xs font-semibold transition">比赛模式</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Left Column: Scenario Inputs + Custom Inventory (5 cols) -->
+      <div class="lg:col-span-5 space-y-3 min-w-0">
+        <!-- Card A: Ride & Environment Parameters -->
+        <div class="card card-top-blue p-3 lg:p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-[#262E3A] pb-2">
+            <h3 class="text-sm font-bold text-[#F3F4F6]">场景与环境参数</h3>
+            <span class="gc-label" id="fuel-mode-tag">OUTDOOR</span>
+          </div>
+
+          <!-- Indoor Inputs -->
+          <div id="fuel-panel-indoor" class="hidden space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">骑行时长 (分钟)</label>
+                <input type="number" id="fuel-in-dur" min="20" max="360" step="5" class="w-full px-2.5 py-1.5 text-sm font-mono">
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">训练强度 (Z2 起算)</label>
+                <select id="fuel-in-zone" class="w-full px-2.5 py-1.5 text-sm">
+                  <option value="Z2">Z2 有氧耐力 (56–75%)</option>
+                  <option value="Z3">Z3 节奏 / 甜区 (76–90%)</option>
+                  <option value="Z4">Z4 阈值 / 乳酸阈 (91–105%)</option>
+                  <option value="Z5+">Z5+ VO2max / 无氧 (&gt;105%)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">室内散热 / 风扇环境</label>
+                <select id="fuel-in-heat" class="w-full px-2.5 py-1.5 text-sm">
+                  <option value="cool_fan">强风扇 + 空调 (凉爽)</option>
+                  <option value="normal">普通室内风扇 (中等出汗)</option>
+                  <option value="hot_humid">闷热 / 高湿 (大量出汗)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">距离上一顿正餐/早餐</label>
+                <select id="fuel-in-mealgap" class="w-full px-2.5 py-1.5 text-sm">
+                  <option value="<1.5h">&lt; 1.5 小时 (刚吃饱)</option>
+                  <option value="1.5-3h">1.5 – 3 小时 (常规状态)</option>
+                  <option value=">3h_fasted">&gt; 3 小时 / 晨起空腹</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">预计开骑时间 (小时·24h)</label>
+                <input type="number" id="fuel-in-hour" min="0" max="23" class="w-full px-2.5 py-1.5 text-sm font-mono">
+              </div>
+              <div class="flex items-end pb-1">
+                <label class="flex items-center gap-2 text-xs text-[#F3F4F6] cursor-pointer">
+                  <input type="checkbox" id="fuel-in-caff" class="w-4 h-4 accent-[#007CC3]">
+                  <span>室内启用咖啡因胶 (默认关)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Outdoor / Race Shared Inputs -->
+          <div id="fuel-panel-outdoor-race" class="space-y-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">距离 (km)</label>
+                <input type="number" id="fuel-out-dist" min="10" max="400" step="5" class="w-full px-2.5 py-1.5 text-sm font-mono">
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">总爬升 (m)</label>
+                <input type="number" id="fuel-out-elev" min="0" max="6000" step="50" class="w-full px-2.5 py-1.5 text-sm font-mono">
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">预期均速 (km/h)</label>
+                <input type="number" id="fuel-out-speed" min="12" max="50" step="0.5" class="w-full px-2.5 py-1.5 text-sm font-mono">
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">目标强度 (Z2 起算)</label>
+                <select id="fuel-out-zone" class="w-full px-2.5 py-1.5 text-sm">
+                  <option value="Z2">Z2 有氧耐力</option>
+                  <option value="Z3">Z3 节奏 / 团练拉扯</option>
+                  <option value="Z4">Z4 阈值 / 比赛主力</option>
+                  <option value="Z5+">Z5+ 高强绕圈 / 冲刺赛</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">气温 / 湿度</label>
+                <select id="fuel-out-temp" class="w-full px-2.5 py-1.5 text-sm">
+                  <option value="cool">凉爽 (&lt; 15°C)</option>
+                  <option value="moderate">温和 (15–25°C)</option>
+                  <option value="hot">炎热 / 高湿 (&gt; 25°C)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">个人出汗量</label>
+                <select id="fuel-out-sweat" class="w-full px-2.5 py-1.5 text-sm">
+                  <option value="low">偏少</option>
+                  <option value="med">中等</option>
+                  <option value="high">大量出汗</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">水壶单瓶容量 (ml)</label>
+                <select id="fuel-bottle-ml" class="w-full px-2.5 py-1.5 text-sm font-mono">
+                  <option value="500">500 ml</option>
+                  <option value="600">600 ml</option>
+                  <option value="750">750 ml</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">途中补水点/补给站</label>
+                <select id="fuel-refill-stops" class="w-full px-2.5 py-1.5 text-sm font-mono">
+                  <option value="0">0 次 (全程自备)</option>
+                  <option value="1">1 次补水</option>
+                  <option value="2">2 次补水</option>
+                  <option value="3">3 次补水</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">手动覆盖时长 (min·空自动)</label>
+                <input type="number" id="fuel-dur-override" min="0" max="720" placeholder="自动估算" class="w-full px-2.5 py-1.5 text-sm font-mono">
+              </div>
+            </div>
+          </div>
+
+          <!-- Shared Sweat/Spare Checkboxes -->
+          <div class="flex flex-wrap items-center gap-4 pt-1 border-t border-[#262E3A]">
+            <label class="flex items-center gap-2 text-xs text-[#F3F4F6] cursor-pointer">
+              <input type="checkbox" id="fuel-salty-sweat" class="w-4 h-4 accent-[#F39C12]">
+              <span>高盐出汗体质 (骑行服泛白盐渍 · +300mg/L钠)</span>
+            </label>
+            <label id="fuel-spare-wrap" class="flex items-center gap-2 text-xs text-[#F3F4F6] cursor-pointer">
+              <input type="checkbox" id="fuel-spare-gel" class="w-4 h-4 accent-[#2ECC71]">
+              <span>额外带 +1 支防爆胎/备用胶</span>
+            </label>
+          </div>
+
+          <!-- Outdoor-Only: Mid-Ride Breakfast Stop -->
+          <div id="fuel-mid-bf-box" class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5 space-y-2">
+            <label class="flex items-center gap-2 text-xs font-semibold text-[#F3F4F6] cursor-pointer">
+              <input type="checkbox" id="fuel-mid-bf-en" class="w-4 h-4 accent-[#007CC3]">
+              <span>骑行途中插入早餐 / 咖啡休整站</span>
+            </label>
+            <div id="fuel-mid-bf-fields" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">停靠时间点 (第几分钟)</label>
+                <input type="number" id="fuel-mid-bf-min" min="30" max="360" step="10" class="w-full px-2 py-1 text-xs font-mono">
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">早餐消化类型</label>
+                <select id="fuel-mid-bf-type" class="w-full px-2 py-1 text-xs">
+                  <option value="light_carb">轻碳水 (吐司/香蕉/粥·停胶25m)</option>
+                  <option value="heavy_protein_fat">重油/高蛋白 (面/煎蛋·停胶45m)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8B949E] mb-1">预计早餐碳水 (g)</label>
+                <select id="fuel-mid-bf-carb" class="w-full px-2 py-1 text-xs font-mono">
+                  <option value="40">轻食 ~40g</option>
+                  <option value="70">标准早餐 ~70g</option>
+                  <option value="100">丰盛主食 ~100g</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Race-Only: Pre-Race Breakfast Confirmation -->
+          <div id="fuel-race-bf-box" class="hidden bg-[#0B0E11] border border-[#F39C12]/50 rounded p-2.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#F39C12]">赛前早餐内容与数量确认</span>
+              <div class="flex items-center gap-1.5 text-[11px]">
+                <span class="text-[#8B949E]">发枪前</span>
+                <select id="fuel-race-pre-hrs" class="px-2 py-0.5 text-xs font-mono">
+                  <option value="1">1 小时 (1.0 g/kg)</option>
+                  <option value="2">2 小时 (1.75 g/kg)</option>
+                  <option value="3">3 小时 (2.5 g/kg)</option>
+                </select>
+              </div>
+            </div>
+            <div id="fuel-race-bf-progress" class="space-y-1"></div>
+            <div id="fuel-race-bf-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+            <div class="text-[11px] text-[#F39C12] bg-[#151A21] border border-[#262E3A] rounded px-2 py-1.5">防反应性低血糖提示：发枪前 30–60 分钟避免高 GI 纯糖；如需起跑胶，请安排在发枪前 10–15 分钟内服用。</div>
+          </div>
+        </div>
+
+        <!-- Card B: 3-Category x 5-Slot Custom Supplement Inventory -->
+        <div class="card card-top-purple p-3 lg:p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-[#262E3A] pb-2">
+            <div>
+              <h3 class="text-sm font-bold text-[#F3F4F6]">自定义补给品营养成分（3 大类 · 5 槽位）</h3>
+              <p class="text-[11px] text-[#8B949E]">选择常见品类自动填入参考值，亦可直接修改为你手头品牌的包装数值（自动保存）</p>
+            </div>
+          </div>
+
+          <!-- Slot 1: Main Gel -->
+          <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[#00A8E8]">1. 主力能量胶</span>
+              <select id="fuel-gel-main-preset" class="px-2 py-1 text-xs">
+                <option value="normal">普通能量胶 (单糖 · 22g/50mg)</option>
+                <option value="dual">双效能量胶 (1:0.8 · 40g/60mg)</option>
+                <option value="electrolyte">电解质能量胶 (22g/200mg)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[11px]">
+              <div><label class="text-[#8B949E]">碳水 (g/支)</label><input type="number" id="fuel-gel-main-carb" min="5" max="80" class="w-full px-2 py-1 mt-0.5 text-xs font-mono"></div>
+              <div><label class="text-[#8B949E]">钠 (mg/支)</label><input type="number" id="fuel-gel-main-na" min="0" max="500" class="w-full px-2 py-1 mt-0.5 text-xs font-mono"></div>
+              <div class="flex items-end pb-1"><label class="flex items-center gap-1.5 text-xs text-[#F3F4F6] cursor-pointer"><input type="checkbox" id="fuel-gel-main-dual" class="w-4 h-4 accent-[#00A8E8]"><span>1:0.8 双源</span></label></div>
+            </div>
+          </div>
+
+          <!-- Slot 2: Caffeine Gel -->
+          <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 text-xs font-semibold text-[#F39C12] cursor-pointer">
+                <input type="checkbox" id="fuel-gel-caff-en" class="w-4 h-4 accent-[#F39C12]">
+                <span>2. 后程咖啡因胶（室外/比赛）</span>
+              </label>
+              <select id="fuel-gel-caff-preset" class="px-2 py-1 text-xs">
+                <option value="caff">咖啡因胶 (25g/50mg/75mg)</option>
+                <option value="dual_caff">双效咖啡因胶 (40g/60mg/100mg)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[11px]">
+              <div><label class="text-[#8B949E]">碳水 (g/支)</label><input type="number" id="fuel-gel-caff-carb" min="5" max="80" class="w-full px-2 py-1 mt-0.5 text-xs font-mono"></div>
+              <div><label class="text-[#8B949E]">钠 (mg/支)</label><input type="number" id="fuel-gel-caff-na" min="0" max="500" class="w-full px-2 py-1 mt-0.5 text-xs font-mono"></div>
+              <div><label class="text-[#8B949E]">咖啡因 (mg)</label><input type="number" id="fuel-gel-caff-mg" min="0" max="200" class="w-full px-2 py-1 mt-0.5 text-xs font-mono"></div>
+            </div>
+          </div>
+
+          <!-- Slot 3: Bottle Drink Mix -->
+          <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[#2ECC71]">3. 水壶电解质 / 冲剂（每壶）</span>
+              <select id="fuel-drink-preset" class="px-2 py-1 text-xs">
+                <option value="elec_powder">电解质粉 (0g碳水/500mg钠)</option>
+                <option value="carb_drink">等渗碳水粉 (35g碳水/500mg钠)</option>
+                <option value="effervescent">电解质泡腾片 (2g碳水/350mg钠)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div><label class="text-[#8B949E]">碳水 (g/壶)</label><input type="number" id="fuel-drink-carb" min="0" max="120" class="w-full px-2 py-1 mt-0.5 text-xs font-mono"></div>
+              <div><label class="text-[#8B949E]">钠 (mg/壶)</label><input type="number" id="fuel-drink-na" min="0" max="1500" class="w-full px-2 py-1 mt-0.5 text-xs font-mono"></div>
+            </div>
+          </div>
+
+          <!-- Slot 4: Salt Capsule -->
+          <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 text-xs font-semibold text-[#F3F4F6] cursor-pointer">
+                <input type="checkbox" id="fuel-salt-en" class="w-4 h-4 accent-[#007CC3]">
+                <span>4. 盐丸（仅当钠缺口不足时自动补足）</span>
+              </label>
+              <select id="fuel-salt-preset" class="px-2 py-1 text-xs">
+                <option value="salt_std">标准盐丸 (250mg钠)</option>
+                <option value="salt_hi">高钠盐丸 (350mg钠)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div><label class="text-[#8B949E]">钠 (mg/粒)</label><input type="number" id="fuel-salt-na" min="50" max="600" class="w-full px-2 py-1 mt-0.5 text-xs font-mono"></div>
+              <div class="flex items-end text-[11px] text-[#8B949E] pb-1">自动扣除水壶+胶+固态含钠</div>
+            </div>
+          </div>
+
+          <!-- Slot 5: Solid Food -->
+          <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 text-xs font-semibold text-[#F3F4F6] cursor-pointer">
+                <input type="checkbox" id="fuel-solid-en" class="w-4 h-4 accent-[#2ECC71]">
+                <span>5. 固态补给（Z4 ≤20% · Z5+ 自动 0%）</span>
+              </label>
+              <select id="fuel-solid-preset" class="px-2 py-1 text-xs">
+                <option value="oat_bar">燕麦棒/能量棒 (35g/120mg)</option>
+                <option value="chews">能量糖 (24g/70mg)</option>
+                <option value="banana">香蕉 1根 (25g/1mg)</option>
+                <option value="cracker">苏打/能量饼干 (30g/180mg)</option>
+                <option value="rice_cake">自制米饼/饭团 (32g/150mg)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div><label class="text-[#8B949E]">碳水 (g/份)</label><input type="number" id="fuel-solid-carb" min="5" max="80" class="w-full px-2 py-1 mt-0.5 text-xs font-mono"></div>
+              <div><label class="text-[#8B949E]">钠 (mg/份)</label><input type="number" id="fuel-solid-na" min="0" max="500" class="w-full px-2 py-1 mt-0.5 text-xs font-mono"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: KPIs, Guardrails, Packing List, Timeline, Post-Ride Recovery (7 cols) -->
+      <div class="lg:col-span-7 space-y-3 min-w-0">
+        <!-- KPI Summary Strip -->
+        <div id="fuel-kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+        <!-- Nutritionist Guardrails / Warnings -->
+        <div id="fuel-warnings-box" class="hidden space-y-1.5"></div>
+
+        <!-- Packing List + Top-Tube Sticker Copy -->
+        <div class="card card-top-blue p-3 lg:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#262E3A] pb-2">
+            <div>
+              <h3 class="text-sm font-bold text-[#F3F4F6]">出发携带清单</h3>
+              <p id="fuel-packing-sub" class="text-[11px] text-[#8B949E] mt-0.5"></p>
+            </div>
+            <button type="button" id="btn-copy-fuel-sticker" class="gc-tap px-3 py-1.5 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white transition">复制「上管补给贴纸」</button>
+          </div>
+          <div id="fuel-packing-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Step-by-Step Feeding Timeline -->
+        <div class="card card-top-green p-3 lg:p-4 space-y-2.5">
+          <div class="flex items-center justify-between border-b border-[#262E3A] pb-2">
+            <h3 class="text-sm font-bold text-[#F3F4F6]">精确食用与补水时间轴</h3>
+            <span class="gc-label" id="fuel-timeline-badge">TIMELINE</span>
+          </div>
+          <div id="fuel-timeline-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Post-Ride 30-Min Recovery Card -->
+        <div id="fuel-recovery-card" class="card p-3 lg:p-4 border-[#2ECC71]/40 space-y-1.5"></div>
+      </div>
+    </div>
+  </section>
 </main>
 </div>
 
 <!-- Mobile Fixed Bottom Nav (< 1024px, 56px + safe-area) -->
-<nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-5 text-[11px]" id="mobile-nav">
+<nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 grid grid-cols-6 text-[11px]" id="mobile-nav">
   <button data-tab="workouts" class="mobile-nav-btn active flex flex-col items-center justify-center gap-0.5">
     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
     <span>课程</span>
@@ -1332,6 +1673,10 @@ tailwind.config = {
   <button data-tab="planner" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5">
     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
     <span>排课</span>
+  </button>
+  <button data-tab="fueling" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+    <span>补给</span>
   </button>
   <button data-tab="history" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5">
     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
@@ -1370,7 +1715,7 @@ const WORKOUT_CATALOG = __CATALOG_JSON__;
 const CATALOG_BY_ID = Object.fromEntries(WORKOUT_CATALOG.map(w => [w.id, w]));
 
 // ==================== 2. PERSISTENT STATE (AUTO-SAVE) ====================
-const APP_VERSION = 'v18.0';
+const APP_VERSION = 'v18.1';
 const isRideType = t => /Ride$/i.test(String(t || ''));
 const STORAGE_KEY = 'CAD_PLANNING_V21_STATE';
 const SESSION_SECRET_KEY = 'CAD_PLANNING_SESSION_SECRETS';
@@ -1535,7 +1880,96 @@ function defaultState() {
     remotePlannedEvents: [],
     refFtpStats: null,
     selectedActivityId: null,
-    coachChat: []
+    coachChat: [],
+    fuelingConfig: defaultFuelingConfig()
+  };
+}
+
+const FUEL_PRESETS = {
+  gelMain: {
+    normal: { label: '普通能量胶 (单糖)', carb: 22, sodium: 50, dual: false },
+    dual: { label: '双效能量胶 (1:0.8)', carb: 40, sodium: 60, dual: true },
+    electrolyte: { label: '电解质能量胶', carb: 22, sodium: 200, dual: false }
+  },
+  gelCaff: {
+    caff: { label: '咖啡因能量胶', carb: 25, sodium: 50, caff: 75, dual: false },
+    dual_caff: { label: '双效咖啡因胶', carb: 40, sodium: 60, caff: 100, dual: true }
+  },
+  drink: {
+    elec_powder: { label: '电解质粉', carb: 0, sodium: 500 },
+    carb_drink: { label: '等渗碳水电解质粉', carb: 35, sodium: 500 },
+    effervescent: { label: '电解质泡腾片', carb: 2, sodium: 350 }
+  },
+  saltCap: {
+    salt_std: { label: '标准盐丸', sodium: 250 },
+    salt_hi: { label: '高钠盐丸', sodium: 350 }
+  },
+  solid: {
+    oat_bar: { label: '燕麦棒/能量棒', carb: 35, sodium: 120 },
+    chews: { label: '能量糖', carb: 24, sodium: 70 },
+    banana: { label: '香蕉 (1根)', carb: 25, sodium: 1 },
+    cracker: { label: '苏打/能量饼干', carb: 30, sodium: 180 },
+    rice_cake: { label: '自制米饼/饭团', carb: 32, sodium: 150 }
+  }
+};
+
+const RACE_BREAKFAST_ITEMS = [
+  { id: 'rice', name: '白米饭 / 稠粥 (1碗)', carb: 40, protein: 3, fat: 0.5 },
+  { id: 'toast', name: '白吐司 / 面包 (1片)', carb: 15, protein: 2.5, fat: 1 },
+  { id: 'bagel', name: '馒头 / 贝果 (1个)', carb: 45, protein: 7, fat: 1.5 },
+  { id: 'oats', name: '即食燕麦 (50g干重)', carb: 33, protein: 6, fat: 3.5 },
+  { id: 'banana', name: '熟香蕉 (1根)', carb: 25, protein: 1, fat: 0.3 },
+  { id: 'honey', name: '蜂蜜 / 果酱 (1勺)', carb: 15, protein: 0, fat: 0 },
+  { id: 'drink', name: '运动饮料 / 果汁 (350ml)', carb: 25, protein: 0, fat: 0 },
+  { id: 'egg', name: '水煮蛋 (1个·低脂蛋白)', carb: 0, protein: 6, fat: 5 }
+];
+
+function defaultFuelingConfig() {
+  return {
+    mode: 'outdoor', // 'indoor' | 'outdoor' | 'race'
+    indoorDurMin: 75,
+    indoorZone: 'Z3',
+    indoorHeat: 'normal', // 'cool_fan' | 'normal' | 'hot_humid'
+    mealGap: '1.5-3h', // '<1.5h' | '1.5-3h' | '>3h_fasted'
+    indoorStartHour: 19,
+    indoorCaffEnabled: false,
+    distanceKm: 90,
+    elevationM: 800,
+    avgSpeedKmh: 28,
+    durationOverrideMin: 0,
+    zone: 'Z3', // 'Z2' | 'Z3' | 'Z4' | 'Z5+'
+    temp: 'moderate', // 'cool' | 'moderate' | 'hot'
+    sweatRate: 'med', // 'low' | 'med' | 'high'
+    saltySweat: false,
+    bottleMl: 600,
+    refillStops: 1,
+    carrySpareGel: true,
+    midBreakfast: false,
+    midBreakfastMin: 90,
+    midBreakfastType: 'light_carb', // 'light_carb' | 'heavy_protein_fat'
+    midBreakfastCarb: 70,
+    racePreHours: 2, // 1 | 2 | 3
+    raceBreakfast: { rice: 1, toast: 2, bagel: 0, oats: 0, banana: 1, honey: 1, drink: 1, egg: 1 },
+    gelMain: { preset: 'dual', carb: 40, sodium: 60, dual: true },
+    gelCaff: { enabled: true, preset: 'caff', carb: 25, sodium: 50, caff: 75, dual: false },
+    drink: { preset: 'elec_powder', carb: 0, sodium: 500 },
+    saltCap: { enabled: true, preset: 'salt_std', sodium: 250 },
+    solid: { enabled: true, preset: 'oat_bar', carb: 35, sodium: 120 }
+  };
+}
+
+function mergeFuelingConfig(raw) {
+  const def = defaultFuelingConfig();
+  if (!raw || typeof raw !== 'object') return def;
+  return {
+    ...def,
+    ...raw,
+    raceBreakfast: { ...def.raceBreakfast, ...(raw.raceBreakfast || {}) },
+    gelMain: { ...def.gelMain, ...(raw.gelMain || {}) },
+    gelCaff: { ...def.gelCaff, ...(raw.gelCaff || {}) },
+    drink: { ...def.drink, ...(raw.drink || {}) },
+    saltCap: { ...def.saltCap, ...(raw.saltCap || {}) },
+    solid: { ...def.solid, ...(raw.solid || {}) }
   };
 }
 
@@ -1607,7 +2041,8 @@ function loadState() {
           ...(parsed.planConfig || {}),
           filters: { ...defaultState().planConfig.filters, ...((parsed.planConfig || {}).filters || {}) },
           limits: { ...defaultState().planConfig.limits, ...((parsed.planConfig || {}).limits || {}) }
-        }
+        },
+        fuelingConfig: mergeFuelingConfig(parsed.fuelingConfig)
       };
     }
     if (STATE.weeklyCrossByWeek) { Object.values(STATE.weeklyCrossByWeek).forEach(arr => { if (Array.isArray(arr)) arr.forEach(migrateArcheryItem); }); backfillCrossDates(STATE.plan); }
@@ -6346,11 +6781,23 @@ function extractJsonFromLlm(rawText) {
   const fenced = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const candidate = fenced ? fenced[1].trim() : s;
   const firstObj = candidate.indexOf('{'), firstArr = candidate.indexOf('[');
-  let start = -1, endChar = '}';
-  if (firstObj >= 0 && (firstArr < 0 || firstObj < firstArr)) { start = firstObj; endChar = '}'; }
-  else if (firstArr >= 0) { start = firstArr; endChar = ']'; }
+  let start = -1, openCh = '{', closeCh = '}';
+  if (firstObj >= 0 && (firstArr < 0 || firstObj < firstArr)) { start = firstObj; openCh = '{'; closeCh = '}'; }
+  else if (firstArr >= 0) { start = firstArr; openCh = '['; closeCh = ']'; }
   if (start < 0) throw new Error('AI 未返回有效 JSON 结构，请重试');
-  const end = candidate.lastIndexOf(endChar);
+  let depth = 0, inStr = false, escNext = false, end = -1;
+  for (let i = start; i < candidate.length; i++) {
+    const ch = candidate[i];
+    if (escNext) { escNext = false; continue; }
+    if (ch === '\\' && inStr) { escNext = true; continue; }
+    if (ch === '"') { inStr = !inStr; continue; }
+    if (inStr) continue;
+    if (ch === openCh) depth++;
+    else if (ch === closeCh) {
+      depth--;
+      if (depth === 0) { end = i; break; }
+    }
+  }
   if (end <= start) throw new Error('AI 返回的 JSON 不完整，请重试');
   try {
     return JSON.parse(candidate.slice(start, end + 1));
@@ -6359,18 +6806,19 @@ function extractJsonFromLlm(rawText) {
   }
 }
 
-// v18.0 Module 1: Deterministic dry-run validator for Natural-Language Plan Edit intents
+// v18.0 + v18.0.1 Module 1: Deterministic dry-run validator with audit gate & compliant-pool swap guard
 function dryRunPlanEditIntent(intent, plan = STATE.plan, cfg = STATE.planConfig) {
   if (!plan || !Array.isArray(plan.weeks) || !plan.weeks.length) {
-    return { ok: false, applied: [], rejected: ['尚未生成训练计划'], beforeAudit: null, afterAudit: null, previewPlan: null, affectedWeekNums: [] };
+    return { ok: false, auditDegraded: false, applied: [], rejected: ['尚未生成训练计划'], warnings: [], beforeAudit: null, afterAudit: null, previewPlan: null, affectedWeekNums: [] };
   }
   const actions = Array.isArray(intent) ? intent : (Array.isArray(intent && intent.actions) ? intent.actions : []);
   if (!actions.length) {
-    return { ok: false, applied: [], rejected: ['未解析出可执行的操作'], beforeAudit: auditPlanInvariants(plan, cfg), afterAudit: null, previewPlan: null, affectedWeekNums: [] };
+    return { ok: false, auditDegraded: false, applied: [], rejected: ['未解析出可执行的操作'], warnings: [], beforeAudit: auditPlanInvariants(plan, cfg), afterAudit: null, previewPlan: null, affectedWeekNums: [] };
   }
   const beforeAudit = auditPlanInvariants(plan, cfg);
   const clone = JSON.parse(JSON.stringify(plan));
-  const flt = cfg.filters;
+  const flt = cfg.filters, lim = cfg.limits || {};
+  const compliantPoolIds = new Set(getFilteredPool(flt).map(x => x.id));
   const findByDate = dt => {
     for (const wk of clone.weeks) {
       const d = (wk.days || []).find(x => x.date === dt);
@@ -6386,7 +6834,8 @@ function dryRunPlanEditIntent(intent, plan = STATE.plan, cfg = STATE.planConfig)
     return `${w.n} (${m.durationMin}m/${m.tss}TSS)`;
   };
 
-  const applied = [], rejected = [], affected = new Set();
+  const applied = [], rejected = [], warnings = [], affected = new Set();
+  if (actions.length > 8) warnings.push(`指令共 ${actions.length} 条，仅处理前 8 条`);
   for (const act of actions.slice(0, 8)) {
     if (!act || typeof act !== 'object') continue;
     const op = String(act.op || '').toLowerCase();
@@ -6407,6 +6856,7 @@ function dryRunPlanEditIntent(intent, plan = STATE.plan, cfg = STATE.planConfig)
       if (!hit) { rejected.push(`日期不在计划内：${act.date}`); continue; }
       if (hit.wk.locked) { rejected.push(`云端锁定周不可跳课（${hit.d.date}）`); continue; }
       if (hit.d.past) { rejected.push(`已过去日期不可跳课（${hit.d.date}）`); continue; }
+      if (hit.d.role === 'HI' || hit.d.role === 'LONG') warnings.push(`${hit.d.date} 将跳过关键 ${hit.d.role === 'HI' ? '高强' : '长骑'} 课，可能削弱本周训练质量`);
       const before = dayBrief(hit.d);
       hit.d.skipped = true;
       affected.add(hit.wk.weekNum);
@@ -6434,6 +6884,12 @@ function dryRunPlanEditIntent(intent, plan = STATE.plan, cfg = STATE.planConfig)
       if (!hit) { rejected.push(`日期不在计划内：${act.date}`); continue; }
       if (hit.wk.locked || hit.d.past) { rejected.push(`锁定或过去日期不可换课（${hit.d.date}）`); continue; }
       if (!w) { rejected.push(`课程库中不存在 ID「${cleanUntrustedText(wid, 30)}」，已拦截`); continue; }
+      if (!compliantPoolIds.has(w.id)) { rejected.push(`课程「${w.id}」不在当前合规课程池内（测试课或被过滤开关排除），已拦截`); continue; }
+      const wm = calcMetricsFromSegments(getEffectiveSegments(w, flt, {}));
+      const isLongSlot = hit.d.role === 'LONG';
+      if (!isLongSlot && lim.wdDurEn && wm.durationMin > lim.wdDurMax + 8) { rejected.push(`课程「${w.id}」(${wm.durationMin}m) 超出工作日时长上限 ${lim.wdDurMax}m，已拦截`); continue; }
+      if (!isLongSlot && lim.wdTssEn && wm.tss > lim.wdTssMax + 10) { rejected.push(`课程「${w.id}」(${wm.tss} TSS) 超出工作日 TSS 上限 ${lim.wdTssMax}，已拦截`); continue; }
+      if (isLongSlot && lim.satDurEn && wm.durationMin > lim.satDurMax + 15) { rejected.push(`课程「${w.id}」(${wm.durationMin}m) 超出长骑时长上限 ${lim.satDurMax}m，已拦截`); continue; }
       const before = dayBrief(hit.d);
       hit.d.workoutId = w.id; hit.d.skipped = false; hit.d.mod = { stretchBand: 5, repDelta: 0, z2DeltaMin: 0 };
       hit.d.role = (w.realDm || w.dm) >= 105 ? 'LONG' : (w.int === 'HIGH' ? 'HI' : (w.p === 'RECOVERY' ? 'REC' : 'LOW'));
@@ -6444,20 +6900,39 @@ function dryRunPlanEditIntent(intent, plan = STATE.plan, cfg = STATE.planConfig)
     }
   }
   const afterAudit = auditPlanInvariants(clone, cfg);
-  return { ok: applied.length > 0, applied, rejected, beforeAudit, afterAudit, previewPlan: clone, affectedWeekNums: [...affected] };
+  const auditDegraded = afterAudit.passed < beforeAudit.passed;
+  if (auditDegraded) {
+    const newFails = afterAudit.items.filter(x => !x.ok).map(x => `${x.name}(${x.detail})`).join('；');
+    rejected.push(`审计变差（${beforeAudit.passed}/${beforeAudit.total} → ${afterAudit.passed}/${afterAudit.total}：${newFails}），已禁止直接应用`);
+  }
+  return { ok: applied.length > 0 && !auditDegraded, auditDegraded, applied, rejected, warnings, beforeAudit, afterAudit, previewPlan: clone, affectedWeekNums: [...affected] };
 }
 
-// v18.0 Module 2: Deterministic pool filter & ranker for AI Intent Workout Search (zero hallucinated IDs)
-function filterWorkoutsByIntent(criteria = {}, pool = getFilteredPool(STATE.planConfig.filters), dayIdx = 0, wk = null) {
+// v18.0 + v18.0.1 Module 2: Deterministic pool filter & ranker enforcing daily duration/TSS caps & HI-drop warning
+function filterWorkoutsByIntent(criteria = {}, pool = getFilteredPool(STATE.planConfig.filters), dayIdx = 0, wk = null, lim = STATE.planConfig.limits) {
   const minM = criteria.minMin != null && !isNaN(Number(criteria.minMin)) ? Math.max(20, Number(criteria.minMin)) : 20;
   const maxM = criteria.maxMin != null && !isNaN(Number(criteria.maxMin)) ? Math.min(300, Number(criteria.maxMin)) : 240;
   const wantInt = criteria.intensity ? String(criteria.intensity).toUpperCase() : null;
   const wantP = Array.isArray(criteria.purposes) ? new Set(criteria.purposes.map(x => String(x).toUpperCase())) : null;
   const wantFreeCad = !!criteria.preferFreeCadence;
   const avoidVo2 = !!criteria.avoidVo2;
+  const curDay = (wk && wk.days) ? wk.days[dayIdx] : null;
+  const isLongSlot = !!(curDay && curDay.role === 'LONG');
+  const isHiSlot = !!(curDay && curDay.role === 'HI');
   const adjHi = !!(wk && wk.days && [dayIdx - 1, dayIdx + 1].some(i => wk.days[i] && wk.days[i].role === 'HI' && wk.days[i].workoutId && !wk.days[i].skipped));
 
-  const scored = pool.map(w => {
+  const effPool = pool.filter(w => {
+    const dm = w.realDm || w.dm || 60;
+    const tss = w.realTss || w.tss || 50;
+    if (!lim) return true;
+    if (!isLongSlot && lim.wdDurEn && dm > lim.wdDurMax + 5) return false;
+    if (!isLongSlot && lim.wdTssEn && tss > lim.wdTssMax + 5) return false;
+    if (isLongSlot && lim.satDurEn && dm > lim.satDurMax + 10) return false;
+    return true;
+  });
+  const srcPool = effPool.length ? effPool : pool;
+
+  const scored = srcPool.map(w => {
     const dm = w.realDm || w.dm || 60;
     let sc = 50;
     if (dm >= minM && dm <= maxM) sc += 30;
@@ -6467,15 +6942,16 @@ function filterWorkoutsByIntent(criteria = {}, pool = getFilteredPool(STATE.plan
     if (wantFreeCad) sc += ((!w.cad || !w.cad.length) ? 12 : -5);
     if (avoidVo2 && (w.p === 'VO2MAX' || w.p === 'APP_VO2' || w.mp >= 110)) sc -= 35;
     if (adjHi && w.int === 'HIGH') sc -= 20;
-    return { w, sc, spacingWarn: adjHi && w.int === 'HIGH' };
+    const qualityDropWarn = !!(isHiSlot && w.int === 'LOW');
+    return { w, sc, spacingWarn: adjHi && w.int === 'HIGH', qualityDropWarn };
   }).sort((a, b) => b.sc - a.sc);
   return scored.slice(0, 5);
 }
 
-// v18.0 Module 3: Deterministic sanitizer & medical red-flag router for AI Onboarding Draft
+// v18.0 + v18.0.1 Module 3: Deterministic sanitizer & expanded medical red-flag hard-blocker
 function sanitizeOnboardingDraft(raw = {}, userText = '') {
   const cur = STATE.planConfig;
-  const medRe = /发烧|发热|胸痛|胸闷|心悸|术后|手术|骨折|韧带撕裂|急性.*红肿|眩晕/i;
+  const medRe = /发烧|发热|胸痛|胸闷|心悸|晕厥|眩晕|术后|手术|骨折|韧带撕裂|急性.*红肿|颈下|高血压|心脏病|怀孕|外伤|咳嗽/i;
   const medicalWarning = !!(raw.medicalRedFlag || medRe.test(String(userText || '')));
   const patch = {};
   if (raw.weeks != null && !isNaN(Number(raw.weeks))) {
@@ -6636,10 +7112,688 @@ function renderCoachTab() {
   }
 }
 
+// ==================== 10.5 FUELING CALCULATOR ENGINE (v18.1 PURE-LOCAL DETERMINISTIC) ====================
+function calcFuelingPlan(rawCfg, weightKg = 68, ftp = 180) {
+  const cfg = mergeFuelingConfig(rawCfg);
+  const wKg = Math.max(40, Math.min(130, +weightKg || 68));
+  const fW = Math.max(80, Math.min(500, +ftp || 180));
+  const mode = ['indoor', 'outdoor', 'race'].includes(cfg.mode) ? cfg.mode : 'outdoor';
+  const isIndoor = mode === 'indoor';
+  const isOutdoor = mode === 'outdoor';
+  const isRace = mode === 'race';
+  const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  // 1. Duration & Distance & Zone
+  const distKm = isIndoor ? 0 : clampN(+cfg.distanceKm || 90, 5, 500);
+  const elevM = isIndoor ? 0 : clampN(+cfg.elevationM || 0, 0, 10000);
+  const avgSpeed = isIndoor ? 0 : clampN(+cfg.avgSpeedKmh || 28, 10, 55);
+  const autoDurMin = isIndoor
+    ? clampN(Math.round(+cfg.indoorDurMin || 75), 20, 360)
+    : clampN(Math.round(((distKm / avgSpeed) + (elevM / 1000) * 0.28) * 60), 30, 720);
+  const durationMin = (!isIndoor && +cfg.durationOverrideMin >= 20)
+    ? clampN(Math.round(+cfg.durationOverrideMin), 20, 720)
+    : autoDurMin;
+  const hours = durationMin / 60;
+  const zone = ['Z2', 'Z3', 'Z4', 'Z5+'].includes(isIndoor ? cfg.indoorZone : cfg.zone)
+    ? (isIndoor ? cfg.indoorZone : cfg.zone) : 'Z3';
+
+  // Estimated mechanical energy (kJ)
+  const zoneIfMap = { Z2: 0.68, Z3: 0.83, Z4: 0.94, 'Z5+': 1.02 };
+  const estKj = Math.round(fW * (zoneIfMap[zone] || 0.78) * durationMin * 60 / 1000);
+
+  // 2. 2D Carb Matrix (Jeukendrup 2014: duration x intensity)
+  let carbPerHr = 0;
+  if (durationMin < 45) {
+    carbPerHr = 0;
+  } else if (durationMin <= 75) {
+    carbPerHr = { Z2: 15, Z3: 25, Z4: 30, 'Z5+': 30 }[zone];
+  } else if (durationMin <= 150) {
+    carbPerHr = { Z2: 45, Z3: 60, Z4: 65, 'Z5+': 65 }[zone];
+  } else {
+    carbPerHr = { Z2: 55, Z3: 70, Z4: 85, 'Z5+': 90 }[zone];
+  }
+
+  // Indoor meal-gap adjustments
+  let preRideCarbG = 0;
+  let firstIntakeMin = 25;
+  if (isIndoor) {
+    if (cfg.mealGap === '>3h_fasted') {
+      preRideCarbG = 25;
+      firstIntakeMin = 15;
+      if (durationMin < 45 && zone !== 'Z2') carbPerHr = 20;
+      else if (durationMin <= 75 && zone === 'Z2') carbPerHr = 20;
+    } else if (cfg.mealGap === '<1.5h' && durationMin <= 60 && zone === 'Z2') {
+      carbPerHr = 0;
+    }
+  }
+
+  // 3. Hydration & Sodium (capped at 1000 ml/h EAH guardrail)
+  let rawFluidPerHr = 650;
+  let sodiumMgPerL = 750;
+  let isHotEnv = false;
+  if (isIndoor) {
+    rawFluidPerHr = { cool_fan: 650, normal: 800, hot_humid: 950 }[cfg.indoorHeat] || 800;
+    sodiumMgPerL = { cool_fan: 550, normal: 750, hot_humid: 950 }[cfg.indoorHeat] || 750;
+    isHotEnv = cfg.indoorHeat === 'hot_humid';
+  } else {
+    const tempBase = { cool: 500, moderate: 650, hot: 850 }[cfg.temp] || 650;
+    const sweatDelta = { low: -100, med: 0, high: 150 }[cfg.sweatRate] || 0;
+    rawFluidPerHr = tempBase + sweatDelta;
+    sodiumMgPerL = { cool: 550, moderate: 750, hot: 950 }[cfg.temp] || 750;
+    isHotEnv = cfg.temp === 'hot';
+  }
+  if (cfg.saltySweat) sodiumMgPerL += 300;
+  const eahCapTriggered = rawFluidPerHr > 1000;
+  const fluidPerHr = clampN(rawFluidPerHr, 400, 1000);
+  const sodiumPerHr = Math.round((fluidPerHr / 1000) * sodiumMgPerL);
+
+  const bottleMl = clampN(+cfg.bottleMl || 600, 350, 1000);
+  const refillStops = isIndoor ? 0 : clampN(Math.round(+cfg.refillStops || 0), 0, 3);
+  let totalFluidMl = Math.round(fluidPerHr * hours);
+
+  // 4. Outdoor Mid-Ride Breakfast Stop Deduction
+  const midBfActive = isOutdoor && !!cfg.midBreakfast && durationMin > 60;
+  const midBfMin = midBfActive ? clampN(Math.round(+cfg.midBreakfastMin || 90), 30, durationMin - 25) : 0;
+  const midBfPauseMin = midBfActive ? (cfg.midBreakfastType === 'heavy_protein_fat' ? 45 : 25) : 0;
+  const midBfCarbG = midBfActive ? clampN(Math.round(+cfg.midBreakfastCarb || 70), 20, 140) : 0;
+  const midBfFluidDeduct = (midBfActive && totalFluidMl > 600) ? 300 : 0;
+
+  const carriedFluidMl = Math.max(bottleMl, totalFluidMl - midBfFluidDeduct);
+  const bottlesTotal = Math.max(1, Math.ceil(carriedFluidMl / bottleMl));
+  const bottlesPerLeg = isIndoor ? bottlesTotal : Math.max(1, Math.ceil(bottlesTotal / (refillStops + 1)));
+  const totalSodiumTarget = Math.round(sodiumPerHr * hours);
+
+  // 5. Bottle Concentration (% Osmolality)
+  const drinkCarb = Math.max(0, +cfg.drink.carb || 0);
+  const drinkNa = Math.max(0, +cfg.drink.sodium || 0);
+  const bottleConcPct = +((drinkCarb / bottleMl) * 100).toFixed(1);
+
+  // 6. Carb Allocation across Drink / Caffeine Gel / Solid / Main Gel
+  const totalCarbTarget = Math.round(carbPerHr * hours);
+  const rideCarbNeeded = Math.max(0, totalCarbTarget - midBfCarbG);
+  const drinkCarbTotal = Math.round(drinkCarb * bottlesTotal);
+  const remCarbAfterDrink = Math.max(0, rideCarbNeeded - drinkCarbTotal);
+
+  const gelMainCarb = Math.max(5, +cfg.gelMain.carb || 22);
+  const gelMainNa = Math.max(0, +cfg.gelMain.sodium || 0);
+  const gelCaffActive = (isIndoor ? !!cfg.indoorCaffEnabled : !!cfg.gelCaff.enabled) && durationMin >= 60 && remCarbAfterDrink >= 15;
+  const gelCaffCarb = Math.max(5, +cfg.gelCaff.carb || 25);
+  const gelCaffNa = Math.max(0, +cfg.gelCaff.sodium || 0);
+  const gelCaffMg = Math.max(0, +cfg.gelCaff.caff || 75);
+  const maxSafeCaffMg = Math.round(wKg * 5);
+
+  let caffGelCount = 0;
+  if (gelCaffActive) {
+    caffGelCount = (durationMin >= 210 && gelCaffMg * 2 <= maxSafeCaffMg && remCarbAfterDrink >= gelCaffCarb * 2.5) ? 2 : 1;
+  }
+  const caffTotalMg = caffGelCount * gelCaffMg;
+
+  // Solid share cap by intensity (Z5+: 0%, Z4: <=20%, Z3: <=35%, Z2: <=45%)
+  const solidCarb = Math.max(5, +cfg.solid.carb || 30);
+  const solidNa = Math.max(0, +cfg.solid.sodium || 0);
+  let solidShareCap = 0;
+  if (zone === 'Z5+') solidShareCap = 0;
+  else if (zone === 'Z4') solidShareCap = durationMin >= 120 ? 0.20 : 0;
+  else if (zone === 'Z3') solidShareCap = (!isIndoor && durationMin >= 90) ? 0.35 : 0;
+  else solidShareCap = durationMin >= 75 ? 0.45 : 0;
+
+  let solidCount = 0;
+  const remForSolidGel = Math.max(0, remCarbAfterDrink - caffGelCount * gelCaffCarb);
+  if (cfg.solid.enabled && solidShareCap > 0 && remForSolidGel >= solidCarb * 0.7) {
+    const maxSolidCarb = remCarbAfterDrink * solidShareCap;
+    solidCount = Math.floor(maxSolidCarb / solidCarb);
+    if (solidCount === 0 && maxSolidCarb >= solidCarb * 0.72) solidCount = 1;
+    while (solidCount > 0 && solidCount * solidCarb > remForSolidGel + 10) solidCount--;
+  }
+
+  const gelCarbRem = Math.max(0, remForSolidGel - solidCount * solidCarb);
+  const mainGelCount = (gelCarbRem >= 10) ? Math.max(1, Math.round(gelCarbRem / gelMainCarb)) : 0;
+  const spareGelCount = (!isIndoor && cfg.carrySpareGel && durationMin >= 75) ? 1 : 0;
+
+  // 7. Sodium & Salt Capsule Auto-Calculation
+  const sodiumFromFuel = bottlesTotal * drinkNa + mainGelCount * gelMainNa + caffGelCount * gelCaffNa + solidCount * solidNa;
+  const sodiumGap = Math.max(0, totalSodiumTarget - sodiumFromFuel);
+  const saltNa = Math.max(50, +cfg.saltCap.sodium || 250);
+  const saltCapCount = (cfg.saltCap.enabled && sodiumGap >= saltNa * 0.5) ? Math.round(sodiumGap / saltNa) : 0;
+  const totalSodiumPlanned = sodiumFromFuel + saltCapCount * saltNa;
+  const totalCarbPlanned = drinkCarbTotal + mainGelCount * gelMainCarb + caffGelCount * gelCaffCarb + solidCount * solidCarb + midBfCarbG;
+
+  // 8. Race Pre-Race Breakfast Evaluation
+  const preHours = [1, 2, 3].includes(+cfg.racePreHours) ? +cfg.racePreHours : 2;
+  const preFactor = { 1: 1.0, 2: 1.75, 3: 2.5 }[preHours];
+  const raceBfTargetG = Math.round(wKg * preFactor);
+  let raceBfCarbG = 0, raceBfProtG = 0, raceBfFatG = 0;
+  const raceBfPicked = [];
+  for (const item of RACE_BREAKFAST_ITEMS) {
+    const qty = Math.max(0, Math.round(+(cfg.raceBreakfast[item.id] || 0)));
+    if (qty > 0) {
+      raceBfCarbG += item.carb * qty;
+      raceBfProtG += item.protein * qty;
+      raceBfFatG += item.fat * qty;
+      raceBfPicked.push(`${item.name.split(' ')[0]}×${qty}`);
+    }
+  }
+  const raceBfPct = raceBfTargetG > 0 ? Math.round((raceBfCarbG / raceBfTargetG) * 100) : 0;
+
+  // 9. Nutritionist Guardrails & Warnings
+  const warnings = [];
+  if (carbPerHr > 60 && !cfg.gelMain.dual && drinkCarb < 15) {
+    warnings.push({ level: 'err', code: 'SGLT1_LIMIT', text: `目标碳水 ${carbPerHr} g/h 超过单糖 SGLT1 吸收上限 (60 g/h)，当前主力胶为单糖配方，极易引起肠胃胀气或渗透性腹泻。建议更换为 1:0.8 双效能量胶，或在水壶中加入等渗碳水粉。` });
+  }
+  if (bottleConcPct > 8.0) {
+    warnings.push({ level: 'err', code: 'HIGH_OSMOLALITY', text: `水壶碳水浓度达 ${bottleConcPct}%（超过 8% 高渗警戒线），会显著延缓胃排空并加剧脱水。建议减少单壶碳水克数（理想 4–6%）或换用更大容量水壶。` });
+  } else if (isHotEnv && bottleConcPct > 6.0) {
+    warnings.push({ level: 'warn', code: 'HOT_CONCENTRATION', text: `高温环境下水壶碳水浓度 ${bottleConcPct}% 偏高（炎热天气建议 ≤ 6%），饮用时请注意额外补清水。` });
+  }
+  if (eahCapTriggered) {
+    warnings.push({ level: 'warn', code: 'EAH_CAP', text: `理论出汗需水量超过 1000 ml/h，已按运动医学安全上限封顶至 1000 ml/h（避免过量饮水引发低钠血症 EAH），请配合外部泼水降温与足量补钠。` });
+  }
+  if (isIndoor && cfg.indoorCaffEnabled && (+cfg.indoorStartHour || 0) >= 15) {
+    warnings.push({ level: 'warn', code: 'EVENING_CAFF', text: `室内开骑时间为 ${cfg.indoorStartHour}:00（15:00 以后），咖啡因半衰期约 5–6 小时，可能严重损害今晚深睡与 HRV 恢复。` });
+  }
+  if (caffTotalMg > maxSafeCaffMg) {
+    warnings.push({ level: 'err', code: 'CAFF_LIMIT', text: `计划咖啡因总量 ${caffTotalMg} mg 超过体重安全上限（${wKg}kg × 5mg = ${maxSafeCaffMg}mg），建议减少咖啡因胶支数。` });
+  }
+  if (isRace) {
+    warnings.push({ level: 'info', code: 'REACTIVE_HYPO', text: `防反应性低血糖：发枪前 30–60 分钟禁止摄入高 GI 纯糖；如需起跑胶，请安排在发枪前 10–15 分钟内服用。` });
+    if (raceBfFatG > 20) {
+      warnings.push({ level: 'warn', code: 'RACE_BF_FAT', text: `赛前早餐脂肪约 ${raceBfFatG.toFixed(1)}g 偏高，发枪前可能延缓胃排空，建议精简高脂食物。` });
+    }
+  }
+  if (isIndoor && cfg.mealGap === '>3h_fasted') {
+    warnings.push({ level: 'info', code: 'FASTED_PRERIDE', text: `距上顿正餐超过 3 小时（空腹/低肝糖原状态）：已自动安排开骑前 15–20 分钟预补 ${preRideCarbG}g 快碳，并将首次骑行补给提前至第 15 分钟。` });
+  }
+  if (midBfActive) {
+    warnings.push({ level: 'info', code: 'MID_BF_PAUSE', text: `途中早餐已从携带清单中自动扣除 ${midBfCarbG}g 碳水；早餐后 ${midBfPauseMin} 分钟内暂停能量胶提示，重新出发后请先 Z1–Z2 缓骑 15 分钟助消化。` });
+  }
+  if (zone === 'Z5+' && cfg.solid.enabled && durationMin >= 75) {
+    warnings.push({ level: 'info', code: 'Z5_NO_SOLID', text: `Z5+ 极高强度下咀嚼固态食物易呛咳且胃部血流极低，已自动将固态补给占比归零（全液体/能量胶）。` });
+  }
+  if (cfg.saltySweat) {
+    warnings.push({ level: 'info', code: 'SALTY_SWEAT', text: `已启用高盐出汗体质（+300 mg/L 钠，目标 ${sodiumMgPerL} mg/L），盐丸已按水壶+补给品含钠后的真实缺口自动配平。` });
+  }
+
+  // 10. Step-by-Step Feeding Timeline
+  const timeline = [];
+  const fmtT = m => {
+    if (m < 0) return `T${m}m`;
+    const hh = Math.floor(m / 60), mm = m % 60;
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  };
+  const kmAt = m => (isIndoor || m <= 0) ? '' : `${Math.round((m / durationMin) * distKm)} km`;
+
+  if (isRace) {
+    timeline.push({ min: -preHours * 60, timeStr: `T-${preHours}h`, km: '赛前', tag: '早餐', title: `赛前早餐确认（${raceBfCarbG}g / 目标 ${raceBfTargetG}g 碳水）`, detail: raceBfPicked.length ? raceBfPicked.join(' + ') : '请在左侧勾选并确认赛前早餐', carb: 0, sodium: 0, isPre: true });
+    timeline.push({ min: -10, timeStr: 'T-10m', km: '起跑线', tag: '起跑', title: '发枪前 10–15 分钟：小口饮水 150ml（可选起跑胶）', detail: '避开赛前 30–60 分钟高 GI 窗口，防反应性低血糖', carb: 0, sodium: 0, isPre: true });
+  } else if (preRideCarbG > 0) {
+    timeline.push({ min: -15, timeStr: 'T-15m', km: '开骑前', tag: '预补', title: `空腹预补快碳 ${preRideCarbG}g（半根香蕉 / 1支普通胶 / 运动饮料）`, detail: '快速拉起血糖与肝糖原，防止中段掉功率', carb: preRideCarbG, sodium: 50, isPre: true });
+  }
+
+  if (midBfActive) {
+    timeline.push({ min: midBfMin, timeStr: fmtT(midBfMin), km: kmAt(midBfMin), tag: '早餐站', title: `途中早餐休整（约 ${midBfCarbG}g 碳水）`, detail: `餐后 ${midBfPauseMin} 分钟内不吃胶；重新出发前 15 分钟保持 Z1–Z2 缓骑`, carb: midBfCarbG, sodium: 300 });
+  }
+
+  const adjustForBf = m => {
+    if (!midBfActive) return m;
+    if (m >= midBfMin - 10 && m < midBfMin + midBfPauseMin) {
+      return Math.min(durationMin - 15, midBfMin + midBfPauseMin);
+    }
+    return m;
+  };
+
+  const gelLabel = (FUEL_PRESETS.gelMain[cfg.gelMain.preset] || { label: '主力能量胶' }).label;
+  const caffLabel = (FUEL_PRESETS.gelCaff[cfg.gelCaff.preset] || { label: '咖啡因胶' }).label;
+  const solidLabel = (FUEL_PRESETS.solid[cfg.solid.preset] || { label: '固态补给' }).label;
+  const drinkLabel = (FUEL_PRESETS.drink[cfg.drink.preset] || { label: '水壶电解质' }).label;
+
+  const fuelEvents = [];
+  const totalSolidAndMain = solidCount + mainGelCount;
+  if (totalSolidAndMain > 0) {
+    const startT = firstIntakeMin;
+    const endT = Math.max(startT + 15, durationMin - 20);
+    const step = totalSolidAndMain > 1 ? (endT - startT) / (totalSolidAndMain - 1) : 0;
+    for (let i = 0; i < totalSolidAndMain; i++) {
+      let t = Math.round(startT + i * step);
+      t = adjustForBf(clampN(t, 15, durationMin - 15));
+      if (i < solidCount) {
+        fuelEvents.push({ min: t, tag: '固态', title: `${solidLabel} ×1`, detail: `含 ${solidCarb}g 碳水 · ${solidNa}mg 钠（低强度段分小口咀嚼并配水）`, carb: solidCarb, sodium: solidNa });
+      } else {
+        fuelEvents.push({ min: t, tag: '能量胶', title: `${gelLabel} ×1`, detail: `含 ${gelMainCarb}g 碳水 · ${gelMainNa}mg 钠${cfg.gelMain.dual ? ' · 1:0.8双源' : ''}（配 100–150ml 清水/淡电解质水）`, carb: gelMainCarb, sodium: gelMainNa });
+      }
+    }
+  }
+
+  if (caffGelCount > 0) {
+    const maxCaffMin = Math.max(20, durationMin - 25);
+    const tLast = clampN(durationMin - 50, Math.round(durationMin * 0.45), maxCaffMin);
+    const caffTimes = caffGelCount === 2
+      ? [clampN(Math.round(durationMin * 0.45), 30, Math.max(30, tLast - 45)), tLast]
+      : [tLast];
+    caffTimes.forEach(ct => {
+      const safeT = Math.min(maxCaffMin, adjustForBf(ct));
+      fuelEvents.push({ min: safeT, tag: '咖啡因', title: `${caffLabel} ×1（${gelCaffMg}mg 咖啡因）`, detail: `含 ${gelCaffCarb}g 碳水 · ${gelCaffNa}mg 钠（提前 45–60 分钟生效，避开最后 25 分钟）`, carb: gelCaffCarb, sodium: gelCaffNa, isCaff: true });
+    });
+  }
+
+  if (saltCapCount > 0) {
+    const saltStep = durationMin / (saltCapCount + 1);
+    for (let i = 1; i <= saltCapCount; i++) {
+      const st = clampN(Math.round(i * saltStep), 25, durationMin - 15);
+      fuelEvents.push({ min: st, tag: '盐丸', title: `盐丸 ×1（+${saltNa}mg 钠）`, detail: `补足汗钠缺口，配 150ml 水吞服`, carb: 0, sodium: saltNa });
+    }
+  }
+
+  if (refillStops > 0) {
+    const refStep = durationMin / (refillStops + 1);
+    for (let i = 1; i <= refillStops; i++) {
+      const rt = Math.round(i * refStep);
+      fuelEvents.push({ min: rt, tag: '补水点', title: `第 ${i} 次补水 / 冲调电解质（${bottleMl}ml）`, detail: `按每小时 ${fluidPerHr}ml 节奏饮用（每 15–20 分钟 2–3 大口）`, carb: 0, sodium: 0 });
+    }
+  }
+
+  fuelEvents.forEach(ev => {
+    timeline.push({ ...ev, timeStr: fmtT(ev.min), km: kmAt(ev.min) });
+  });
+
+  if (fuelEvents.length === 0) {
+    timeline.push({ min: 20, timeStr: '00:20', km: kmAt(20), tag: '补水', title: `纯补水 + 电解质（${drinkLabel}）`, detail: `本场无需额外吃胶，保持每 15–20 分钟小口饮水（约 ${fluidPerHr}ml/h）`, carb: drinkCarb, sodium: drinkNa });
+  }
+
+  timeline.sort((a, b) => a.min - b.min);
+  let cumCarb = 0, cumNa = 0;
+  timeline.forEach(item => {
+    if (!item.isPre) {
+      cumCarb += item.carb || 0;
+      cumNa += item.sodium || 0;
+      item.cumCarb = cumCarb;
+      item.cumSodium = cumNa;
+    }
+  });
+
+  // 11. Post-Ride 30-Min Recovery
+  const isHeavyRide = durationMin >= 120 || zone === 'Z4' || zone === 'Z5+';
+  const recovery = isHeavyRide
+    ? {
+        level: '高优先级糖原回补',
+        carbG: Math.round(wKg * 1.1),
+        proteinG: 25,
+        fluidMl: Math.round((totalFluidMl * 1.25) / 100) * 100,
+        note: `骑后 30 分钟黄金窗口：尽快摄入约 ${Math.round(wKg * 1.1)}g 快碳（1.0–1.2 g/kg）+ 25–30g 优质蛋白，并在未来 2–3 小时内分次补充约 ${Math.round((totalFluidMl * 1.25) / 100) * 100}ml 含钠液体。`
+      }
+    : {
+        level: '常规恢复补给',
+        carbG: Math.round(wKg * 0.6),
+        proteinG: 20,
+        fluidMl: Math.round((totalFluidMl * 1.1) / 100) * 100,
+        note: `常规耐力/短时训练：正常衔接下一顿均衡正餐即可（约 ${Math.round(wKg * 0.6)}g 碳水 + 20g 蛋白），及时补足出汗水分。`
+      };
+
+  // 12. Top-Tube Sticker Plain Text
+  const modeName = { indoor: '室内', outdoor: '室外', race: '比赛' }[mode];
+  const stickerLines = [
+    `[CAD 上管补给贴纸 · ${modeName} ${fmtT(durationMin)}${distKm ? ` / ${distKm}km` : ''} / ${zone}]`,
+    `目标: ${carbPerHr}g/h碳水 · ${fluidPerHr}ml/h水 · ${sodiumPerHr}mg/h钠`,
+    `携带: 主力胶×${mainGelCount}${spareGelCount ? `(+1备)` : ''}${caffGelCount ? ` 咖啡因胶×${caffGelCount}` : ''}${solidCount ? ` 固态×${solidCount}` : ''}${saltCapCount ? ` 盐丸×${saltCapCount}` : ''} 水壶×${bottlesPerLeg}(共${bottlesTotal}壶)`,
+    '--- 时间轴 ---',
+    ...timeline.filter(x => !x.isPre || x.min >= -20).map(x => `${x.timeStr}${x.km ? `(${x.km})` : ''} ${x.title}`)
+  ];
+
+  return {
+    mode, zone, durationMin, autoDurMin, distKm, elevM, avgSpeed, estKj,
+    carbPerHr, totalCarbTarget, totalCarbPlanned, preRideCarbG,
+    fluidPerHr, totalFluidMl, carriedFluidMl, bottleMl, bottlesTotal, bottlesPerLeg, refillStops, bottleConcPct,
+    sodiumMgPerL, sodiumPerHr, totalSodiumTarget, totalSodiumPlanned,
+    caffTotalMg, maxSafeCaffMg,
+    packing: {
+      mainGel: { count: mainGelCount, spare: spareGelCount, label: gelLabel, carb: gelMainCarb, sodium: gelMainNa },
+      caffGel: { count: caffGelCount, label: caffLabel, carb: gelCaffCarb, sodium: gelCaffNa, caff: gelCaffMg },
+      drink: { bottlesTotal, bottlesPerLeg, bottleMl, label: drinkLabel, carb: drinkCarb, sodium: drinkNa, concPct: bottleConcPct },
+      saltCap: { count: saltCapCount, sodium: saltNa },
+      solid: { count: solidCount, label: solidLabel, carb: solidCarb, sodium: solidNa }
+    },
+    midBreakfast: { active: midBfActive, min: midBfMin, pauseMin: midBfPauseMin, carbG: midBfCarbG },
+    raceBreakfast: { preHours, targetG: raceBfTargetG, actualG: raceBfCarbG, pct: raceBfPct, proteinG: +raceBfProtG.toFixed(1), fatG: +raceBfFatG.toFixed(1) },
+    warnings,
+    timeline,
+    recovery,
+    stickerText: stickerLines.join('\n')
+  };
+}
+
+let _lastFuelingPlan = null;
+function syncFuelingInputsFromState() {
+  const cfg = mergeFuelingConfig(STATE.fuelingConfig);
+  STATE.fuelingConfig = cfg;
+  const isIndoor = cfg.mode === 'indoor';
+  const isOutdoor = cfg.mode === 'outdoor';
+  const isRace = cfg.mode === 'race';
+  document.querySelectorAll('#fuel-mode-group [data-fuel-mode]').forEach(btn => {
+    const on = btn.dataset.fuelMode === cfg.mode;
+    btn.className = on
+      ? 'gc-tap px-3 py-1.5 rounded text-xs font-semibold bg-[#007CC3] text-white transition'
+      : 'gc-tap px-3 py-1.5 rounded text-xs font-semibold text-[#8B949E] hover:text-[#F3F4F6] transition';
+  });
+  const tagEl = document.getElementById('fuel-mode-tag');
+  if (tagEl) tagEl.textContent = cfg.mode.toUpperCase();
+  const pIn = document.getElementById('fuel-panel-indoor');
+  const pOut = document.getElementById('fuel-panel-outdoor-race');
+  const bfMid = document.getElementById('fuel-mid-bf-box');
+  const bfMidFields = document.getElementById('fuel-mid-bf-fields');
+  const bfRace = document.getElementById('fuel-race-bf-box');
+  const spWrap = document.getElementById('fuel-spare-wrap');
+  if (pIn) pIn.classList.toggle('hidden', !isIndoor);
+  if (pOut) pOut.classList.toggle('hidden', isIndoor);
+  if (bfMid) bfMid.classList.toggle('hidden', !isOutdoor);
+  if (bfMidFields) bfMidFields.classList.toggle('hidden', !cfg.midBreakfast);
+  if (bfRace) bfRace.classList.toggle('hidden', !isRace);
+  if (spWrap) spWrap.classList.toggle('hidden', isIndoor);
+
+  setValSafe('fuel-in-dur', cfg.indoorDurMin);
+  setValSafe('fuel-in-zone', cfg.indoorZone);
+  setValSafe('fuel-in-heat', cfg.indoorHeat);
+  setValSafe('fuel-in-mealgap', cfg.mealGap);
+  setValSafe('fuel-in-hour', cfg.indoorStartHour);
+  const inCaff = document.getElementById('fuel-in-caff'); if (inCaff) inCaff.checked = !!cfg.indoorCaffEnabled;
+
+  setValSafe('fuel-out-dist', cfg.distanceKm);
+  setValSafe('fuel-out-elev', cfg.elevationM);
+  setValSafe('fuel-out-speed', cfg.avgSpeedKmh);
+  setValSafe('fuel-out-zone', cfg.zone);
+  setValSafe('fuel-out-temp', cfg.temp);
+  setValSafe('fuel-out-sweat', cfg.sweatRate);
+  setValSafe('fuel-bottle-ml', cfg.bottleMl);
+  setValSafe('fuel-refill-stops', cfg.refillStops);
+  setValSafe('fuel-dur-override', cfg.durationOverrideMin || '');
+  const saltyEl = document.getElementById('fuel-salty-sweat'); if (saltyEl) saltyEl.checked = !!cfg.saltySweat;
+  const spareEl = document.getElementById('fuel-spare-gel'); if (spareEl) spareEl.checked = !!cfg.carrySpareGel;
+
+  const midEn = document.getElementById('fuel-mid-bf-en'); if (midEn) midEn.checked = !!cfg.midBreakfast;
+  setValSafe('fuel-mid-bf-min', cfg.midBreakfastMin);
+  setValSafe('fuel-mid-bf-type', cfg.midBreakfastType);
+  setValSafe('fuel-mid-bf-carb', cfg.midBreakfastCarb);
+  setValSafe('fuel-race-pre-hrs', cfg.racePreHours);
+
+  setValSafe('fuel-gel-main-preset', cfg.gelMain.preset);
+  setValSafe('fuel-gel-main-carb', cfg.gelMain.carb);
+  setValSafe('fuel-gel-main-na', cfg.gelMain.sodium);
+  const gmDual = document.getElementById('fuel-gel-main-dual'); if (gmDual) gmDual.checked = !!cfg.gelMain.dual;
+
+  const gcEn = document.getElementById('fuel-gel-caff-en'); if (gcEn) gcEn.checked = !!cfg.gelCaff.enabled;
+  setValSafe('fuel-gel-caff-preset', cfg.gelCaff.preset);
+  setValSafe('fuel-gel-caff-carb', cfg.gelCaff.carb);
+  setValSafe('fuel-gel-caff-na', cfg.gelCaff.sodium);
+  setValSafe('fuel-gel-caff-mg', cfg.gelCaff.caff);
+
+  setValSafe('fuel-drink-preset', cfg.drink.preset);
+  setValSafe('fuel-drink-carb', cfg.drink.carb);
+  setValSafe('fuel-drink-na', cfg.drink.sodium);
+
+  const scEn = document.getElementById('fuel-salt-en'); if (scEn) scEn.checked = !!cfg.saltCap.enabled;
+  setValSafe('fuel-salt-preset', cfg.saltCap.preset);
+  setValSafe('fuel-salt-na', cfg.saltCap.sodium);
+
+  const solEn = document.getElementById('fuel-solid-en'); if (solEn) solEn.checked = !!cfg.solid.enabled;
+  setValSafe('fuel-solid-preset', cfg.solid.preset);
+  setValSafe('fuel-solid-carb', cfg.solid.carb);
+  setValSafe('fuel-solid-na', cfg.solid.sodium);
+}
+
+function renderFuelingTab() {
+  const sec = document.getElementById('tab-fueling');
+  if (!sec) return;
+  syncFuelingInputsFromState();
+  const wKg = +(STATE.settings && STATE.settings.weight) || 68;
+  const ftp = +(STATE.settings && STATE.settings.ftp) || 180;
+  const athPill = document.getElementById('fuel-athlete-pill');
+  if (athPill) athPill.textContent = `${wKg}kg · FTP ${ftp}W`;
+
+  const plan = calcFuelingPlan(STATE.fuelingConfig, wKg, ftp);
+  _lastFuelingPlan = plan;
+
+  const rbfProg = document.getElementById('fuel-race-bf-progress');
+  const rbfList = document.getElementById('fuel-race-bf-list');
+  if (rbfProg && rbfList && plan.mode === 'race') {
+    const rb = plan.raceBreakfast;
+    const barW = Math.min(100, rb.pct);
+    const barCol = rb.pct >= 85 && rb.pct <= 120 ? 'bg-[#2ECC71]' : (rb.pct > 120 ? 'bg-[#F39C12]' : 'bg-[#007CC3]');
+    rbfProg.innerHTML = `
+      <div class="flex items-center justify-between text-[11px] font-mono">
+        <span class="text-[#F3F4F6]">已选碳水 <b class="text-[#2ECC71]">${rb.actualG}g</b> / 目标 <b>${rb.targetG}g</b> (${rb.pct}%)</span>
+        <span class="text-[#8B949E]">蛋白 ${rb.proteinG}g · 脂肪 ${rb.fatG}g</span>
+      </div>
+      <div class="w-full h-1.5 rounded bg-[#1E252F] overflow-hidden"><div class="h-full ${barCol}" style="width:${barW}%"></div></div>
+    `;
+    rbfList.innerHTML = RACE_BREAKFAST_ITEMS.map(it => {
+      const q = Math.max(0, Math.round(+(STATE.fuelingConfig.raceBreakfast[it.id] || 0)));
+      return `<div class="flex items-center justify-between gap-1.5 bg-[#151A21] border border-[#262E3A] rounded px-2 py-1 text-[11px]">
+        <div class="min-w-0 truncate"><span class="text-[#F3F4F6]">${esc(it.name)}</span><span class="text-[#8B949E] font-mono ml-1">${it.carb}g</span></div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" data-rbf-dec="${it.id}" class="w-6 h-6 rounded bg-[#0B0E11] border border-[#262E3A] text-[#F3F4F6] font-mono">-</button>
+          <span class="w-5 text-center font-mono ${q > 0 ? 'text-[#2ECC71] font-bold' : 'text-[#8B949E]'}">${q}</span>
+          <button type="button" data-rbf-inc="${it.id}" class="w-6 h-6 rounded bg-[#0B0E11] border border-[#262E3A] text-[#F3F4F6] font-mono">+</button>
+        </div>
+      </div>`;
+    }).join('');
+    rbfList.querySelectorAll('[data-rbf-dec]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.rbfDec;
+      STATE.fuelingConfig.raceBreakfast[id] = Math.max(0, (STATE.fuelingConfig.raceBreakfast[id] || 0) - 1);
+      saveState(); renderFuelingTab();
+    }));
+    rbfList.querySelectorAll('[data-rbf-inc]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.rbfInc;
+      STATE.fuelingConfig.raceBreakfast[id] = Math.min(6, (STATE.fuelingConfig.raceBreakfast[id] || 0) + 1);
+      saveState(); renderFuelingTab();
+    }));
+  }
+
+  const kpiEl = document.getElementById('fuel-kpi-grid');
+  if (kpiEl) {
+    const durH = Math.floor(plan.durationMin / 60), durM = plan.durationMin % 60;
+    const concCol = plan.bottleConcPct > 8 ? 'text-[#E74C3C]' : (plan.bottleConcPct > 6 ? 'text-[#F39C12]' : 'text-[#2ECC71]');
+    kpiEl.innerHTML = `
+      <div class="card p-3"><div class="gc-label">预计时长 / 消耗</div><div class="text-lg font-bold font-mono text-[#F3F4F6] mt-0.5">${durH}h ${String(durM).padStart(2,'0')}m</div><div class="text-[11px] font-mono text-[#8B949E]">约 ${plan.estKj} kJ · ${plan.zone}</div></div>
+      <div class="card p-3"><div class="gc-label">碳水目标</div><div class="text-lg font-bold font-mono text-[#00A8E8] mt-0.5">${plan.carbPerHr}<span class="gc-unit">g/h</span></div><div class="text-[11px] font-mono text-[#8B949E]">总目标 ${plan.totalCarbTarget}g · 已配 ${plan.totalCarbPlanned}g</div></div>
+      <div class="card p-3"><div class="gc-label">补水与水壶</div><div class="text-lg font-bold font-mono text-[#2ECC71] mt-0.5">${(plan.totalFluidMl/1000).toFixed(2)}<span class="gc-unit">L</span></div><div class="text-[11px] font-mono text-[#8B949E]">${plan.fluidPerHr}ml/h · 共 ${plan.bottlesTotal} 壶 (${plan.bottleMl}ml)</div></div>
+      <div class="card p-3"><div class="gc-label">汗钠需求</div><div class="text-lg font-bold font-mono text-[#F39C12] mt-0.5">${plan.totalSodiumTarget}<span class="gc-unit">mg</span></div><div class="text-[11px] font-mono text-[#8B949E]">${plan.sodiumPerHr}mg/h · 已配 ${plan.totalSodiumPlanned}mg</div></div>
+      <div class="card p-3"><div class="gc-label">水壶渗透压浓度</div><div class="text-lg font-bold font-mono ${concCol} mt-0.5">${plan.bottleConcPct}%</div><div class="text-[11px] font-mono text-[#8B949E]">理想 4–6% · 警戒 &gt;8%</div></div>
+      <div class="card p-3"><div class="gc-label">咖啡因总量</div><div class="text-lg font-bold font-mono text-[#F3F4F6] mt-0.5">${plan.caffTotalMg}<span class="gc-unit">mg</span></div><div class="text-[11px] font-mono text-[#8B949E]">体重上限 ≤ ${plan.maxSafeCaffMg}mg</div></div>
+    `;
+  }
+
+  const warnEl = document.getElementById('fuel-warnings-box');
+  if (warnEl) {
+    if (!plan.warnings.length) {
+      warnEl.classList.add('hidden');
+      warnEl.innerHTML = '';
+    } else {
+      warnEl.classList.remove('hidden');
+      warnEl.innerHTML = plan.warnings.map(w => {
+        const cls = w.level === 'err'
+          ? 'bg-[#E74C3C]/10 border-[#E74C3C]/50 text-[#F3F4F6]'
+          : (w.level === 'warn' ? 'bg-[#F39C12]/10 border-[#F39C12]/50 text-[#F3F4F6]' : 'bg-[#007CC3]/10 border-[#007CC3]/40 text-[#F3F4F6]');
+        const badge = w.level === 'err' ? '营养警戒' : (w.level === 'warn' ? '注意' : '营养提示');
+        return `<div class="rounded border px-3 py-2 text-xs leading-relaxed ${cls}"><span class="font-bold mr-1.5">[${badge}]</span>${esc(w.text)}</div>`;
+      }).join('');
+    }
+  }
+
+  const pkSub = document.getElementById('fuel-packing-sub');
+  const pkGrid = document.getElementById('fuel-packing-grid');
+  if (pkSub) {
+    pkSub.textContent = plan.refillStops > 0
+      ? `含 ${plan.refillStops} 次补水点：单段随车携带 ${plan.packing.drink.bottlesPerLeg} 壶，另备 ${Math.max(0, plan.packing.drink.bottlesTotal - plan.packing.drink.bottlesPerLeg)} 份分装粉包`
+      : `全程自备共 ${plan.packing.drink.bottlesTotal} 壶（每壶 ${plan.bottleMl}ml）`;
+  }
+  if (pkGrid) {
+    const p = plan.packing;
+    pkGrid.innerHTML = `
+      <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5"><div class="text-[11px] text-[#8B949E]">主力能量胶</div><div class="text-base font-bold font-mono text-[#00A8E8] mt-0.5">${p.mainGel.count} 支${p.mainGel.spare ? ` <span class="text-xs text-[#2ECC71]">+${p.mainGel.spare}备</span>` : ''}</div><div class="text-[11px] text-[#8B949E] truncate">${esc(p.mainGel.label)}</div></div>
+      <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5"><div class="text-[11px] text-[#8B949E]">咖啡因胶</div><div class="text-base font-bold font-mono text-[#F39C12] mt-0.5">${p.caffGel.count} 支</div><div class="text-[11px] text-[#8B949E] truncate">${p.caffGel.count ? `${p.caffGel.caff}mg/支 · 后程提神` : '本场未启用'}</div></div>
+      <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5"><div class="text-[11px] text-[#8B949E]">水壶 / 冲剂</div><div class="text-base font-bold font-mono text-[#2ECC71] mt-0.5">${p.drink.bottlesPerLeg} 壶随车</div><div class="text-[11px] text-[#8B949E] truncate">共 ${p.drink.bottlesTotal} 份 · ${esc(p.drink.label)}</div></div>
+      <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5"><div class="text-[11px] text-[#8B949E]">固态补给</div><div class="text-base font-bold font-mono text-[#F3F4F6] mt-0.5">${p.solid.count} 份</div><div class="text-[11px] text-[#8B949E] truncate">${p.solid.count ? esc(p.solid.label) : '无需/高强度归零'}</div></div>
+      <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5"><div class="text-[11px] text-[#8B949E]">盐丸补钠</div><div class="text-base font-bold font-mono text-[#F3F4F6] mt-0.5">${p.saltCap.count} 粒</div><div class="text-[11px] text-[#8B949E] truncate">${p.saltCap.count ? `${p.saltCap.sodium}mg钠/粒` : '水壶+胶钠量已足'}</div></div>
+      <div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5"><div class="text-[11px] text-[#8B949E]">补水节律</div><div class="text-base font-bold font-mono text-[#00A8E8] mt-0.5">每 15–20m</div><div class="text-[11px] text-[#8B949E] truncate">每次 2–3 大口 (~${Math.round(plan.fluidPerHr / 3.5)}ml)</div></div>
+    `;
+  }
+
+  const tlEl = document.getElementById('fuel-timeline-list');
+  const tlBadge = document.getElementById('fuel-timeline-badge');
+  if (tlBadge) tlBadge.textContent = `${plan.timeline.length} 个节点`;
+  if (tlEl) {
+    tlEl.innerHTML = plan.timeline.map(it => {
+      const tagCol = it.tag === '咖啡因' ? 'text-[#F39C12] border-[#F39C12]/40'
+        : (it.tag === '早餐站' || it.tag === '早餐' ? 'text-[#2ECC71] border-[#2ECC71]/40'
+        : (it.tag === '补水点' ? 'text-[#00A8E8] border-[#00A8E8]/40' : 'text-[#F3F4F6] border-[#262E3A]'));
+      return `<div class="flex items-start gap-2.5 bg-[#0B0E11] border border-[#262E3A] rounded px-2.5 py-2 text-xs">
+        <div class="w-16 shrink-0 font-mono">
+          <div class="font-bold text-[#00A8E8]">${esc(it.timeStr)}</div>
+          ${it.km ? `<div class="text-[10px] text-[#8B949E]">${esc(it.km)}</div>` : ''}
+        </div>
+        <span class="pill bg-[#151A21] border ${tagCol} shrink-0">${esc(it.tag)}</span>
+        <div class="flex-1 min-w-0">
+          <div class="font-semibold text-[#F3F4F6]">${esc(it.title)}</div>
+          <div class="text-[11px] text-[#8B949E] mt-0.5">${esc(it.detail)}</div>
+        </div>
+        ${!it.isPre ? `<div class="text-right font-mono text-[10px] text-[#8B949E] shrink-0"><div>累计 ${it.cumCarb}g</div><div>${it.cumSodium}mg钠</div></div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  const recEl = document.getElementById('fuel-recovery-card');
+  if (recEl) {
+    const r = plan.recovery;
+    recEl.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-[#2ECC71]">骑后 30 分钟恢复补给建议</h3>
+        <span class="pill bg-[#0B0E11] text-[#2ECC71] border border-[#262E3A] font-mono">${esc(r.level)} · 碳水 ${r.carbG}g / 蛋白 ${r.proteinG}g</span>
+      </div>
+      <p class="text-xs text-[#F3F4F6] leading-relaxed">${esc(r.note)}</p>
+    `;
+  }
+}
+
+function bindFuelingEvents() {
+  const onChange = (id, fn, evt = 'change') => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener(evt, () => { fn(el); saveState(); renderFuelingTab(); });
+  };
+  document.querySelectorAll('#fuel-mode-group [data-fuel-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      STATE.fuelingConfig.mode = btn.dataset.fuelMode;
+      saveState(); renderFuelingTab();
+    });
+  });
+  onChange('fuel-in-dur', el => { STATE.fuelingConfig.indoorDurMin = +el.value || 60; }, 'input');
+  onChange('fuel-in-zone', el => { STATE.fuelingConfig.indoorZone = el.value; });
+  onChange('fuel-in-heat', el => { STATE.fuelingConfig.indoorHeat = el.value; });
+  onChange('fuel-in-mealgap', el => { STATE.fuelingConfig.mealGap = el.value; });
+  onChange('fuel-in-hour', el => { STATE.fuelingConfig.indoorStartHour = +el.value || 0; }, 'input');
+  onChange('fuel-in-caff', el => { STATE.fuelingConfig.indoorCaffEnabled = el.checked; });
+
+  onChange('fuel-out-dist', el => { STATE.fuelingConfig.distanceKm = +el.value || 50; }, 'input');
+  onChange('fuel-out-elev', el => { STATE.fuelingConfig.elevationM = +el.value || 0; }, 'input');
+  onChange('fuel-out-speed', el => { STATE.fuelingConfig.avgSpeedKmh = +el.value || 25; }, 'input');
+  onChange('fuel-out-zone', el => { STATE.fuelingConfig.zone = el.value; });
+  onChange('fuel-out-temp', el => { STATE.fuelingConfig.temp = el.value; });
+  onChange('fuel-out-sweat', el => { STATE.fuelingConfig.sweatRate = el.value; });
+  onChange('fuel-bottle-ml', el => { STATE.fuelingConfig.bottleMl = +el.value || 600; });
+  onChange('fuel-refill-stops', el => { STATE.fuelingConfig.refillStops = +el.value || 0; });
+  onChange('fuel-dur-override', el => { STATE.fuelingConfig.durationOverrideMin = +el.value || 0; }, 'input');
+  onChange('fuel-salty-sweat', el => { STATE.fuelingConfig.saltySweat = el.checked; });
+  onChange('fuel-spare-gel', el => { STATE.fuelingConfig.carrySpareGel = el.checked; });
+
+  onChange('fuel-mid-bf-en', el => { STATE.fuelingConfig.midBreakfast = el.checked; });
+  onChange('fuel-mid-bf-min', el => { STATE.fuelingConfig.midBreakfastMin = +el.value || 90; }, 'input');
+  onChange('fuel-mid-bf-type', el => { STATE.fuelingConfig.midBreakfastType = el.value; });
+  onChange('fuel-mid-bf-carb', el => { STATE.fuelingConfig.midBreakfastCarb = +el.value || 70; });
+  onChange('fuel-race-pre-hrs', el => { STATE.fuelingConfig.racePreHours = +el.value || 2; });
+
+  onChange('fuel-gel-main-preset', el => {
+    const p = FUEL_PRESETS.gelMain[el.value];
+    if (p) STATE.fuelingConfig.gelMain = { preset: el.value, carb: p.carb, sodium: p.sodium, dual: p.dual };
+  });
+  onChange('fuel-gel-main-carb', el => { STATE.fuelingConfig.gelMain.carb = +el.value || 22; }, 'input');
+  onChange('fuel-gel-main-na', el => { STATE.fuelingConfig.gelMain.sodium = +el.value || 0; }, 'input');
+  onChange('fuel-gel-main-dual', el => { STATE.fuelingConfig.gelMain.dual = el.checked; });
+
+  onChange('fuel-gel-caff-en', el => { STATE.fuelingConfig.gelCaff.enabled = el.checked; });
+  onChange('fuel-gel-caff-preset', el => {
+    const p = FUEL_PRESETS.gelCaff[el.value];
+    if (p) STATE.fuelingConfig.gelCaff = { ...STATE.fuelingConfig.gelCaff, preset: el.value, carb: p.carb, sodium: p.sodium, caff: p.caff, dual: p.dual };
+  });
+  onChange('fuel-gel-caff-carb', el => { STATE.fuelingConfig.gelCaff.carb = +el.value || 25; }, 'input');
+  onChange('fuel-gel-caff-na', el => { STATE.fuelingConfig.gelCaff.sodium = +el.value || 0; }, 'input');
+  onChange('fuel-gel-caff-mg', el => { STATE.fuelingConfig.gelCaff.caff = +el.value || 75; }, 'input');
+
+  onChange('fuel-drink-preset', el => {
+    const p = FUEL_PRESETS.drink[el.value];
+    if (p) STATE.fuelingConfig.drink = { preset: el.value, carb: p.carb, sodium: p.sodium };
+  });
+  onChange('fuel-drink-carb', el => { STATE.fuelingConfig.drink.carb = +el.value || 0; }, 'input');
+  onChange('fuel-drink-na', el => { STATE.fuelingConfig.drink.sodium = +el.value || 0; }, 'input');
+
+  onChange('fuel-salt-en', el => { STATE.fuelingConfig.saltCap.enabled = el.checked; });
+  onChange('fuel-salt-preset', el => {
+    const p = FUEL_PRESETS.saltCap[el.value];
+    if (p) STATE.fuelingConfig.saltCap = { ...STATE.fuelingConfig.saltCap, preset: el.value, sodium: p.sodium };
+  });
+  onChange('fuel-salt-na', el => { STATE.fuelingConfig.saltCap.sodium = +el.value || 250; }, 'input');
+
+  onChange('fuel-solid-en', el => { STATE.fuelingConfig.solid.enabled = el.checked; });
+  onChange('fuel-solid-preset', el => {
+    const p = FUEL_PRESETS.solid[el.value];
+    if (p) STATE.fuelingConfig.solid = { ...STATE.fuelingConfig.solid, preset: el.value, carb: p.carb, sodium: p.sodium };
+  });
+  onChange('fuel-solid-carb', el => { STATE.fuelingConfig.solid.carb = +el.value || 30; }, 'input');
+  onChange('fuel-solid-na', el => { STATE.fuelingConfig.solid.sodium = +el.value || 0; }, 'input');
+
+  const btnCopySticker = document.getElementById('btn-copy-fuel-sticker');
+  if (btnCopySticker) {
+    btnCopySticker.addEventListener('click', () => {
+      if (!_lastFuelingPlan) renderFuelingTab();
+      const txt = _lastFuelingPlan ? _lastFuelingPlan.stickerText : '';
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast('已复制「上管补给贴纸」到剪贴板！', 'ok')).catch(() => toast('复制失败，请手动复制', 'err'));
+      } else {
+        toast('当前环境不支持自动剪贴板，请直接查看时间轴', 'info');
+      }
+    });
+  }
+
+  const btnGotoFuel = document.getElementById('btn-goto-fueling');
+  if (btnGotoFuel) {
+    btnGotoFuel.addEventListener('click', () => {
+      const wk = getActiveWeek();
+      const d = wk && wk.days ? wk.days[STATE.selectedDayIdx] : null;
+      const w = d && d.workoutId ? CATALOG_BY_ID[d.workoutId] : null;
+      if (w) {
+        const m = calcMetricsFromSegments(getEffectiveSegments(w, STATE.planConfig.filters, d.mod));
+        const isOut = d.role === 'LONG' || w.p === 'OUTDOOR_55KM';
+        const z = m.ifVal >= 0.96 ? 'Z5+' : (m.ifVal >= 0.87 ? 'Z4' : (m.ifVal >= 0.76 ? 'Z3' : 'Z2'));
+        STATE.fuelingConfig = mergeFuelingConfig(STATE.fuelingConfig);
+        if (isOut) {
+          STATE.fuelingConfig.mode = 'outdoor';
+          STATE.fuelingConfig.durationOverrideMin = m.durationMin;
+          STATE.fuelingConfig.zone = z;
+        } else {
+          STATE.fuelingConfig.mode = 'indoor';
+          STATE.fuelingConfig.indoorDurMin = m.durationMin;
+          STATE.fuelingConfig.indoorZone = z;
+        }
+        saveState();
+        toast(`已带入当日课程「${w.n}」（${m.durationMin}m · ${z}）至补给计算器`, 'ok');
+      }
+      switchTab('fueling');
+    });
+  }
+}
+
 // ==================== 11. NAVIGATION & EVENT BINDINGS ====================
 function switchTab(tabName) {
   if (tabName === 'coach' && !isLlmEnabled()) tabName = 'workouts';
-  ['workouts','planner','history','analytics','settings','coach'].forEach(t => {
+  ['workouts','planner','fueling','history','analytics','settings','coach'].forEach(t => {
     const sec = document.getElementById(`tab-${t}`);
     if (sec) sec.classList.toggle('hidden', t !== tabName);
   });
@@ -6647,6 +7801,7 @@ function switchTab(tabName) {
   if (tabName === 'analytics') renderAnalyticsTab();
   if (tabName === 'history') renderHistoryTab();
   if (tabName === 'planner') renderPlannerTab();
+  if (tabName === 'fueling') renderFuelingTab();
   if (tabName === 'coach') renderCoachTab();
 }
 
@@ -7015,22 +8170,23 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
       const raw = await callLlmCoach(prompt, { contextPacket: buildCoachContextPacket() });
       const parsed = extractJsonFromLlm(raw);
       const res = dryRunPlanEditIntent(parsed, STATE.plan, STATE.planConfig);
-      if (!res.ok) {
+      if (!res.applied.length) {
         toast(`改课被引擎拦截：${res.rejected.join('；') || '无有效变更'}`, 'warn');
         return;
       }
-      const auditColor = res.afterAudit.passed === res.afterAudit.total ? 'text-[#2ECC71]' : 'text-[#F39C12]';
+      const auditColor = res.auditDegraded ? 'text-[#E74C3C]' : (res.afterAudit.passed === res.afterAudit.total ? 'text-[#2ECC71]' : 'text-[#F39C12]');
       const failedDiff = res.afterAudit.items.filter(x => !x.ok).map(x => `${x.name}(${x.detail})`).join('；');
       const previewHtml = `
         ${parsed.summary ? `<div class="text-xs text-[#00A8E8]">解析意图：${esc(parsed.summary)}</div>` : ''}
         <ul class="space-y-1 text-xs font-mono bg-[#0B0E11] border border-[#262E3A] rounded p-2.5 text-[#F3F4F6]">
           ${res.applied.map(s => `<li>• ${esc(s)}</li>`).join('')}
         </ul>
-        ${res.rejected.length ? `<div class="text-xs text-[#F39C12]">已自动拦截项：${esc(res.rejected.join('；'))}</div>` : ''}
-        <div class="text-xs font-mono ${auditColor}">12 项不变量预演：${res.beforeAudit.passed}/${res.beforeAudit.total} → ${res.afterAudit.passed}/${res.afterAudit.total}${failedDiff ? '（告警：' + esc(failedDiff) + '）' : '（全部通过）'}</div>`;
-      openModal('AI 自然语言改课预演确认', previewHtml, [
-        { label: '取消' },
-        {
+        ${(res.warnings && res.warnings.length) ? `<div class="text-xs text-[#F39C12]">⚠️ 提示：${esc(res.warnings.join('；'))}</div>` : ''}
+        ${res.rejected.length ? `<div class="text-xs text-[#E74C3C]">已自动拦截项：${esc(res.rejected.join('；'))}</div>` : ''}
+        <div class="text-xs font-mono ${auditColor}">12 项不变量预演：${res.beforeAudit.passed}/${res.beforeAudit.total} → ${res.afterAudit.passed}/${res.afterAudit.total}${failedDiff ? '（违例：' + esc(failedDiff) + '）' : '（全部通过）'}</div>`;
+      const modalBtns = [{ label: '关闭' }];
+      if (res.ok) {
+        modalBtns.push({
           label: '确认应用变更',
           cls: 'px-4 py-1.5 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white',
           onClick: () => {
@@ -7040,8 +8196,9 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
             saveState(); renderAll();
             toast(`已应用 ${res.applied.length} 项改课（可在微调页一键撤销）`, 'ok');
           }
-        }
-      ]);
+        });
+      }
+      openModal(res.auditDegraded ? 'AI 改课未通过审计门禁（已拦截）' : 'AI 自然语言改课预演确认', previewHtml, modalBtns);
     } catch (err) {
       toast(`AI 改课解析失败：${err.message}`, 'err');
     } finally {
@@ -7083,7 +8240,8 @@ bindAutoSave('set-garmin-key', v => STATE.settings.garminKey = v);
               ? '<div class="p-2.5 rounded bg-[#E74C3C]/15 border border-[#E74C3C]/50 text-xs text-[#E74C3C]">⚠️ 检测到医学红旗描述（发热/胸痛/急性关节红肿或术后）：本工具非医疗系统，建议先咨询医生确认安全后再开始训练。</div>'
               : '';
             if (prevBox) {
-              prevBox.innerHTML = `${medBanner}${note ? `<div class="text-xs text-[#F3F4F6]">${esc(note)}</div>` : ''}<div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5">${rows || '<div class="text-xs text-[#8B949E]">未提取到需要修改的字段</div>'}</div>${entries.length ? '<button type="button" id="btn-ai-onboard-apply" class="w-full py-2 rounded bg-[#2ECC71]/20 hover:bg-[#2ECC71]/30 border border-[#2ECC71]/60 text-xs font-semibold text-[#2ECC71]">确认填入排课参数（不覆盖当前计划）</button>' : ''}`;
+              const canApplyOb = entries.length > 0 && !medicalWarning;
+              prevBox.innerHTML = `${medBanner}${note ? `<div class="text-xs text-[#F3F4F6]">${esc(note)}</div>` : ''}<div class="bg-[#0B0E11] border border-[#262E3A] rounded p-2.5">${rows || '<div class="text-xs text-[#8B949E]">未提取到需要修改的字段</div>'}</div>${canApplyOb ? '<button type="button" id="btn-ai-onboard-apply" class="w-full py-2 rounded bg-[#2ECC71]/20 hover:bg-[#2ECC71]/30 border border-[#2ECC71]/60 text-xs font-semibold text-[#2ECC71]">确认填入排课参数（不覆盖当前计划）</button>' : (medicalWarning ? '<div class="text-xs text-[#E74C3C] font-semibold">已触发医学红旗保护：禁止一键填入训练参数，请先咨询医生确认安全。</div>' : '')}`;
               const appBtn = document.getElementById('btn-ai-onboard-apply');
               if (appBtn) {
                 appBtn.addEventListener('click', () => {
@@ -7452,13 +8610,16 @@ function fallbackCopy(t) {
   ta.remove();
 }
 
-// Swap workout from full 136-workout pool modal (+ v18.0 Module 2: AI Intent Workout Search)
+// Swap workout from full 136-workout pool modal (+ v18.0.1 locked/past guard & daily-cap AI search)
 document.getElementById('btn-swap-day-open').addEventListener('click', () => {
   const wk = getActiveWeek();
   if (!wk) return;
+  if (wk.locked) { toast('当前周为云端锁定锚定周，不可换课', 'warn'); return; }
+  const d = wk.days[STATE.selectedDayIdx];
+  if (!d) return;
+  if (d.past) { toast('已过去的日期不可换课', 'warn'); return; }
   document.getElementById('adj-week-label').textContent = wk.weekNum;
   const pool = getFilteredPool(STATE.planConfig.filters);
-  const d = wk.days[STATE.selectedDayIdx];
   const aiRow = isLlmEnabled()
     ? `<div id="swap-ai-row" class="flex items-center gap-1.5 mb-2"><input type="text" id="swap-ai-input" placeholder="AI 意图找课（如：45分钟以内轻松有氧、自由踏频）" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs"><button type="button" id="btn-swap-ai-search" class="px-3 py-1.5 rounded bg-[#007CC3] hover:bg-[#0095E8] text-xs font-semibold text-white shrink-0">AI 找课</button></div><div id="swap-ai-note" class="hidden text-[11px] text-[#00A8E8] mb-2"></div>`
     : '';
@@ -7470,11 +8631,12 @@ document.getElementById('btn-swap-day-open').addEventListener('click', () => {
   const renderSwapItems = items => {
     const box = document.getElementById('swap-list');
     box.innerHTML = '';
-    items.forEach(({ w, spacingWarn }) => {
+    items.forEach(({ w, spacingWarn, qualityDropWarn }) => {
       const b = document.createElement('button');
       b.className = 'w-full text-left p-2.5 rounded bg-[#0B0E11] hover:bg-[#1E252F] border border-[#262E3A] flex items-center justify-between text-xs gap-2';
-      b.innerHTML = `<div class="min-w-0"><div class="font-semibold text-[#F3F4F6] truncate">${esc(w.n)}</div><div class="text-[11px] text-[#8B949E] font-mono">${esc(w.id)} · ${esc(w.p)} · Lv${w.lv}${spacingWarn ? ' · <span class="text-[#F39C12]">相邻高强注意48h</span>' : ''}</div></div><div class="font-mono text-[#00A8E8] shrink-0">${w.realDm || w.dm}m · ${w.realTss || w.tss} TSS</div>`;
+      b.innerHTML = `<div class="min-w-0"><div class="font-semibold text-[#F3F4F6] truncate">${esc(w.n)}</div><div class="text-[11px] text-[#8B949E] font-mono">${esc(w.id)} · ${esc(w.p)} · Lv${w.lv}${spacingWarn ? ' · <span class="text-[#F39C12]">相邻高强注意48h</span>' : ''}${qualityDropWarn ? ' · <span class="text-[#F39C12]">将替换关键高强课</span>' : ''}</div></div><div class="font-mono text-[#00A8E8] shrink-0">${w.realDm || w.dm}m · ${w.realTss || w.tss} TSS</div>`;
       b.addEventListener('click', () => {
+        if (wk.locked || d.past) { toast('锁定或过去日期不可换课', 'warn'); return; }
         pushUndoSnapshot(wk);
         d.workoutId = w.id; d.skipped = false; d.mod = { stretchBand: 5, repDelta: 0, z2DeltaMin: 0 };
         d.role = (w.realDm || w.dm) >= 105 ? 'LONG' : (w.int === 'HIGH' ? 'HI' : 'LOW');
@@ -7485,7 +8647,7 @@ document.getElementById('btn-swap-day-open').addEventListener('click', () => {
   };
   const renderSwap = q => {
     const qq = (q || '').toLowerCase();
-    const list = pool.filter(w => !qq || w.id.toLowerCase().includes(qq) || w.n.toLowerCase().includes(qq) || w.p.toLowerCase().includes(qq)).slice(0, 45).map(w => ({ w, spacingWarn: false }));
+    const list = pool.filter(w => !qq || w.id.toLowerCase().includes(qq) || w.n.toLowerCase().includes(qq) || w.p.toLowerCase().includes(qq)).slice(0, 45).map(w => ({ w, spacingWarn: false, qualityDropWarn: false }));
     renderSwapItems(list);
   };
   renderSwap('');
@@ -7501,9 +8663,9 @@ document.getElementById('btn-swap-day-open').addEventListener('click', () => {
         const prompt = `用户换课诉求：「${cleanUntrustedText(q, 160)}」。请仅输出 JSON 筛选条件：{"minMin":数字,"maxMin":数字,"intensity":"LOW"|"MEDIUM"|"HIGH"|null,"purposes":["BASE"|"RECOVERY"|"ENDURANCE"|"SST"|"THRD"|"VO2MAX"|"TEMPO"|"HILL_REPEATS"],"preferFreeCadence":bool,"avoidVo2":bool,"summary":"一句推荐理由"}`;
         const raw = await callLlmCoach(prompt, { contextPacket: { dayIdx: d.dayIdx, currentRole: d.role, ftp: STATE.settings.ftp } });
         const crit = extractJsonFromLlm(raw);
-        const top5 = filterWorkoutsByIntent(crit, pool, d.dayIdx, wk);
+        const top5 = filterWorkoutsByIntent(crit, pool, d.dayIdx, wk, STATE.planConfig.limits);
         renderSwapItems(top5);
-        if (noteEl) { noteEl.classList.remove('hidden'); noteEl.textContent = `AI 筛选 Top ${top5.length}：${crit.summary || '已按你的需求从合规课池匹配'}`; }
+        if (noteEl) { noteEl.classList.remove('hidden'); noteEl.textContent = `AI 筛选 Top ${top5.length}（已按单日时长/TSS 上限过滤）：${crit.summary || '已按你的需求从合规课池匹配'}`; }
       } catch (err) {
         toast(`AI 找课失败：${err.message}`, 'err');
       } finally {
@@ -7655,7 +8817,8 @@ if (btnImpBk && inpImpBk) {
           ...(parsed.planConfig || {}),
           filters: { ...defaultState().planConfig.filters, ...((parsed.planConfig || {}).filters || {}) },
           limits: { ...defaultState().planConfig.limits, ...((parsed.planConfig || {}).limits || {}) }
-        }
+        },
+        fuelingConfig: mergeFuelingConfig(parsed.fuelingConfig)
       };
       if (STATE.remoteWorkoutStubs && typeof STATE.remoteWorkoutStubs === 'object') {
         Object.values(STATE.remoteWorkoutStubs).forEach(st => { if (st && st.id && !CATALOG_BY_ID[st.id]) CATALOG_BY_ID[st.id] = st; });
@@ -7738,6 +8901,7 @@ function renderAll() {
   document.getElementById('hdr-subline').textContent = `FTP ${STATE.settings.ftp}W · ${WORKOUT_CATALOG.length} 堂课程池就绪${STATE.activities.length ? ` · 已同步 ${STATE.activities.length} 条记录` : ''}`;
   renderWorkoutsTab();
   renderPlannerTab();
+  renderFuelingTab();
   renderHistoryTab();
   renderAnalyticsTab();
   renderCoachTab();
@@ -7819,6 +8983,7 @@ window.runSelfTest = function() {
 
 // Init (never auto-generate plan on fresh load; restore saved plan/credentials from localStorage only)
 loadState();
+bindFuelingEvents();
 renderAll();
 </script>
 </body>
